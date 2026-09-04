@@ -3,6 +3,7 @@
 
 import { defineConfig } from '#q-app/wrappers';
 import path from 'path';
+import { fileURLToPath } from 'node:url';
 
 export default defineConfig((/* ctx */) => {
   return {
@@ -15,7 +16,7 @@ export default defineConfig((/* ctx */) => {
     boot: ['axios', 'notify'],
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#css
-    css: ['app.scss'],
+    css: ['app.scss', 'custom.css'],
 
     // https://github.com/quasarframework/quasar/tree/dev/extras
     extras: [
@@ -45,6 +46,7 @@ export default defineConfig((/* ctx */) => {
         composables: path.resolve(__dirname, 'src/composables'),
         layouts: path.resolve(__dirname, 'src/layouts'),
         components: path.resolve(__dirname, 'src/components'),
+        viewsManage: fileURLToPath(new URL('./src/pages/manage/', import.meta.url)),
       },
 
       typescript: {
