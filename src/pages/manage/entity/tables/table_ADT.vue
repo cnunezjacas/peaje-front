@@ -22,25 +22,36 @@
     </div>
     <!-- Mostrar la tabla cuando no está cargando -->
 
-    <q-table v-else class="shadow-2 custom-horizontal-lines" table-header-class="bg-green-10 text-white"
-      ref="tableAddProvincia" :rows-per-page-label="STRINGS.record_page" :rows="row" :columns="columns"
-      :rows-per-page-options="numberForPage" :no-data-label="STRINGS.no_data_available" row-key="_id"
-      :separator="separator" selection="single" v-model:selected="selectedRows"
-      @update:selected="onSelectedRowsChange" />
+    <q-table
+      v-else
+      class="shadow-2 custom-horizontal-lines"
+      table-header-class="bg-green-10 text-white"
+      ref="tableAddProvincia"
+      :rows-per-page-label="STRINGS.record_page"
+      :rows="row"
+      :columns="columns"
+      :rows-per-page-options="numberForPage"
+      :no-data-label="STRINGS.no_data_available"
+      row-key="_id"
+      :separator="separator"
+      selection="single"
+      v-model:selected="selectedRows"
+      @update:selected="onSelectedRowsChange"
+    />
   </div>
 </template>
 
 <script setup>
-import { ref, onBeforeMount } from 'vue'
-import { STRINGS } from 'utils/string.js'
+import { ref, onBeforeMount } from 'vue';
+import { STRINGS } from 'utils/string.js';
 //import api from 'src/axios.js'
-import imports from 'src/utils/imports.js'
+import imports from 'src/utils/imports.js';
 
 // Datos
-const numberForPage = imports.getNumberForPage()
+const numberForPage = imports.getNumberForPage();
 //Spinner Carga Datos
-const isLoading = ref(true)
-const Titulo = ref('')
+const isLoading = ref(true);
+const Titulo = ref('');
 
 const columns = [
   {
@@ -59,7 +70,7 @@ const columns = [
     field: 'codigo',
     sortable: true,
   },
-]
+];
 
 const row = [
   {
@@ -67,18 +78,17 @@ const row = [
     codigo: 'DSGRTS',
     _id: '12345678',
   },
-]
-
+];
 
 onBeforeMount(() => {
   //InitDataTable()
-  isLoading.value = false
-  Titulo.value = imports.JoinCamelCase(STRINGS.areasDeTrabajoLowercase)
-})
+  isLoading.value = false;
+  Titulo.value = imports.JoinCamelCase(STRINGS.areasDeTrabajoLowercase);
+});
 
 //const rows = ref([])
-const separator = ref('vertical')
-const selectedRows = ref([])
+const separator = ref('vertical');
+const selectedRows = ref([]);
 
 // Props
 /*const props = defineProps({
@@ -100,19 +110,19 @@ const selectedRows = ref([])
 })*/
 
 // Emite eventos
-const emit = defineEmits(['seleccionado', 'onBlockTabs'])
+const emit = defineEmits(['seleccionado', 'onBlockTabs']);
 //Manejador de los botones de la navBottom
-var EnableItemsTabs = ref(true)
+const EnableItemsTabs = ref(true);
 
 // Manejador de selección
 const onSelectedRowsChange = (newSelected) => {
   if (newSelected.length > 0) {
-    emit('seleccionado', newSelected.length > 0 ? newSelected[0] : null)
-    emit('onBlockTabs', (EnableItemsTabs.value = false))
+    emit('seleccionado', newSelected.length > 0 ? newSelected[0] : null);
+    emit('onBlockTabs', (EnableItemsTabs.value = false));
   } else {
-    emit('onBlockTabs', (EnableItemsTabs.value = true))
+    emit('onBlockTabs', (EnableItemsTabs.value = true));
   }
-}
+};
 
 /*const UpdateTable = async () => {
   InitDataTable()

@@ -308,9 +308,9 @@
 /* =================================================== */
 /*  ===== IMPORTACIONES ===== */
 /* =================================================== */
-import { ref, watchEffect } from 'vue'
-import { useRoute } from 'vue-router'
-const route = useRoute()
+import { ref, watchEffect } from 'vue';
+import { useRoute } from 'vue-router';
+const route = useRoute();
 import {
   STRINGS,
   /* IMPORTACIONES Nomencladores */
@@ -345,128 +345,128 @@ import {
   TableExento,
   TableComprobante,
   TableFormaDePago,
-} from 'src/utils/import_files_nomenclador.js'
+} from 'src/utils/import_files_nomenclador.js';
 //Importar componente y config
-import DialogDetails from 'src/components/shared/DialogDetails.vue'
-import { getDetailsConfig } from 'src/config/detailsConfig.js'
-import { useNotify } from 'src/utils/notify/notify.js'
-import { getPath } from 'utils/utils_routs/utils_routs'
-import { useTableExport } from 'src/composables/useTableExport.js'
+import DialogDetails from 'src/components/shared/DialogDetails.vue';
+import { getDetailsConfig } from 'src/config/detailsConfig.js';
+import { useNotify } from 'src/utils/notify/notify.js';
+import { getPath } from 'utils/utils_routs/utils_routs';
+import { useTableExport } from 'src/composables/useTableExport.js';
 
 /* =================================================== */
 /*  ===== DECLARACIONES REF ===== */
 /* =================================================== */
-const { notify_success, /* notify_warning,*/ notify_error } = useNotify()
+const { notify_success, /* notify_warning,*/ notify_error } = useNotify();
 
-const { exportToExcel } = useTableExport()
+const { exportToExcel } = useTableExport();
 
-const tab = ref('')
-const TextSearch = ref('')
+const tab = ref('');
+const TextSearch = ref('');
 
 /* =================================================== */
 /*  ===== FOCUS OF ALL TABLES ===== */
 /* =================================================== */
-const focusProvincia = ref('display: none')
-const focusMunicipio = ref('display: none')
-const focusOrganismo = ref('display: none')
-const focusBanco = ref('display: none')
-const focusTipoCuenta = ref('display: none')
-const focusMoneda = ref('display: none')
-const focusVehiculo = ref('display: none')
-const focusExento = ref('display: none')
-const focusComprobante = ref('display: none')
-const focusFdp = ref('display: none')
+const focusProvincia = ref('display: none');
+const focusMunicipio = ref('display: none');
+const focusOrganismo = ref('display: none');
+const focusBanco = ref('display: none');
+const focusTipoCuenta = ref('display: none');
+const focusMoneda = ref('display: none');
+const focusVehiculo = ref('display: none');
+const focusExento = ref('display: none');
+const focusComprobante = ref('display: none');
+const focusFdp = ref('display: none');
 
 /* =================================================== */
 /*  ===== Constantes referencias de los dialogos Provincia ===== */
 /* =================================================== */
-const dialogoAddProvincia = ref(null)
-const dialogoEditProvincia = ref(null)
+const dialogoAddProvincia = ref(null);
+const dialogoEditProvincia = ref(null);
 
 /* =================================================== */
 /*  ===== Constantes referencias de los dialogos Municipio ===== */
 /* =================================================== */
-const dialogoAddMunicipio = ref(null)
-const dialogoEditMunicipio = ref(null)
+const dialogoAddMunicipio = ref(null);
+const dialogoEditMunicipio = ref(null);
 
 /* =================================================== */
 /*  ===== Constantes referencias de los dialogos Organismo ===== */
 /* =================================================== */
-const dialogoAddOrganismo = ref(null)
-const dialogUpdateOrganismo = ref(null)
+const dialogoAddOrganismo = ref(null);
+const dialogUpdateOrganismo = ref(null);
 
 /* =================================================== */
 /*  ===== Constantes referencias de los dialogos Banco ===== */
 /* =================================================== */
-const dialogoAddBanco = ref(null)
-const dialogEditBanco = ref(null)
+const dialogoAddBanco = ref(null);
+const dialogEditBanco = ref(null);
 
 /* =================================================== */
 /*  ===== Constantes referencias de los dialogos Tipo de cuenta ===== */
 /* =================================================== */
-const dialogoAddTipoCuenta = ref(null)
-const dialogoEditTipoCuenta = ref(null)
+const dialogoAddTipoCuenta = ref(null);
+const dialogoEditTipoCuenta = ref(null);
 
 /* =================================================== */
 /*  ===== Constantes referencias de los dialogos Moneda ===== */
 /* =================================================== */
-const dialogoAddMoneda = ref(null)
-const dialogoEditMoneda = ref(null)
+const dialogoAddMoneda = ref(null);
+const dialogoEditMoneda = ref(null);
 
 /* =================================================== */
 /*  ===== Constantes referencias de los dialogos Vehiculo ===== */
 /* =================================================== */
-const dialogoAddVehiculo = ref(null)
-const dialogoEditVehiculo = ref(null)
+const dialogoAddVehiculo = ref(null);
+const dialogoEditVehiculo = ref(null);
 
 /* =================================================== */
 /*  ===== Constantes referencias de los dialogos Exento ===== */
 /* =================================================== */
-const dialogoAddExento = ref(null)
-const dialogoEditExento = ref(null)
+const dialogoAddExento = ref(null);
+const dialogoEditExento = ref(null);
 
 /* =================================================== */
 /*  ===== Constantes referencias de los dialogos Comprobante ===== */
 /* =================================================== */
-const dialogoAddComprobante = ref(null)
-const dialogoEditComprobante = ref(null)
+const dialogoAddComprobante = ref(null);
+const dialogoEditComprobante = ref(null);
 
 /* =================================================== */
 /*  ===== Constantes referencias de los dialogos FORMA DE PAGO ===== */
 /* =================================================== */
-const dialogoAddFdp = ref(null)
-const dialogoEditFdp = ref(null)
+const dialogoAddFdp = ref(null);
+const dialogoEditFdp = ref(null);
 
 /* =================================================== */
 /*  ===== Constantes referencias de Dialogo Generico Delete ===== */
 /* =================================================== */
-const dialogoDelete = ref(null)
+const dialogoDelete = ref(null);
 
 /* =================================================== */
 /*  ===== Constantes referencias de tablas de Nomencladores ===== */
 /* =================================================== */
-const tableProvincia = ref(null)
-const tableMunicipio = ref(null)
-const tableOrganismo = ref(null)
-const tableBanco = ref(null)
-const tableTipoCuenta = ref(null)
-const tableMoneda = ref(null)
-const tableVehiculo = ref(null)
-const tableExento = ref(null)
-const tableComprobante = ref(null)
-const tableFdp = ref(null)
+const tableProvincia = ref(null);
+const tableMunicipio = ref(null);
+const tableOrganismo = ref(null);
+const tableBanco = ref(null);
+const tableTipoCuenta = ref(null);
+const tableMoneda = ref(null);
+const tableVehiculo = ref(null);
+const tableExento = ref(null);
+const tableComprobante = ref(null);
+const tableFdp = ref(null);
 
 /* =================================================== */
 /*  ===== OBJETO GLOBAL-CONTIENE LOS DATOS SELECIONADOS EN LA TABLA ===== */
 /* =================================================== */
-const objectSelected = ref({})
+const objectSelected = ref({});
 
 /* =================================================== */
 //===== Referencia del Dialogo de detalles dinámico =====
 /* =================================================== */
-const detailsDialog = ref(null)
-const detailsDialogOpen = ref(false)
-const config = ref({})
+const detailsDialog = ref(null);
+const detailsDialogOpen = ref(false);
+const config = ref({});
 
 /* =================================================== */
 /*  ===== OBJETO CONFIG- PARA HACER SHOW SOLO A UNA TABLA SEGUN URL ===== */
@@ -592,23 +592,23 @@ const routeStylesMap = {
     fdp: false,
     tipoCuenta: true,
   },
-}
+};
 
 // Referencias a tus tablas (ajusta según tus refs)
 const tableRefs = {
   [STRINGS.province.toLowerCase()]: tableProvincia,
   [STRINGS.municipality.toLowerCase()]: tableMunicipio,
   // ... agrega las demás
-}
+};
 
 /* =================================================== */
 /*  ===== FUNCION QUE PERMITE SABER SI LA RUTA FUE CAMBIADA
  Y MOSTRAR O OCULAR MEDIENTE EL OBJETO CONFIG LA TABLA EN CUESTION  ===== */
 /* =================================================== */
 const changeRoute = () => {
-  const path = getPath(route)
+  const path = getPath(route);
 
-  const keyEncontrada = Object.keys(routeStylesMap).find((k) => path.includes(k))
+  const keyEncontrada = Object.keys(routeStylesMap).find((k) => path.includes(k));
 
   const config = keyEncontrada
     ? routeStylesMap[keyEncontrada]
@@ -623,248 +623,248 @@ const changeRoute = () => {
         exento: false,
         fdp: false,
         tipoCuenta: false,
-      }
+      };
 
-  focusProvincia.value = config.provincia ? '' : 'display: none'
-  focusMunicipio.value = config.municipio ? '' : 'display: none'
-  focusOrganismo.value = config.organismo ? '' : 'display: none'
-  focusBanco.value = config.banco ? '' : 'display: none'
-  focusTipoCuenta.value = config.tipoCuenta ? '' : 'display: none'
-  focusMoneda.value = config.monedas ? '' : 'display: none'
-  focusVehiculo.value = config.vehiculos ? '' : 'display: none'
-  focusExento.value = config.exento ? '' : 'display: none'
-  focusComprobante.value = config.comprobante ? '' : 'display: none'
-  focusFdp.value = config.fdp ? '' : 'display: none'
-}
+  focusProvincia.value = config.provincia ? '' : 'display: none';
+  focusMunicipio.value = config.municipio ? '' : 'display: none';
+  focusOrganismo.value = config.organismo ? '' : 'display: none';
+  focusBanco.value = config.banco ? '' : 'display: none';
+  focusTipoCuenta.value = config.tipoCuenta ? '' : 'display: none';
+  focusMoneda.value = config.monedas ? '' : 'display: none';
+  focusVehiculo.value = config.vehiculos ? '' : 'display: none';
+  focusExento.value = config.exento ? '' : 'display: none';
+  focusComprobante.value = config.comprobante ? '' : 'display: none';
+  focusFdp.value = config.fdp ? '' : 'display: none';
+};
 
 /* =================================================== */
 /*  ===== Variables REF PARA evaluar LA CLASE DEL TAB  ===== */
 /* =================================================== */
-const disabledEdit = ref('text-xs text-bold disabled')
-const disabledDelete = ref('text-xs text-bold disabled')
-const disabledDetails = ref('text-xs text-bold disabled')
-const disabledUpdate = ref('text-xs text-bold')
+const disabledEdit = ref('text-xs text-bold disabled');
+const disabledDelete = ref('text-xs text-bold disabled');
+const disabledDetails = ref('text-xs text-bold disabled');
+const disabledUpdate = ref('text-xs text-bold');
 
 /* =================================================== */
 /*  ===== Función que permite la actualización de la tabla
  en cuestion del COMPONENTE  ===== */
 /* =================================================== */
 const tableUpdater = (isConfirm) => {
-  const current_rout = getPath(route)
+  const current_rout = getPath(route);
 
   if (current_rout.includes(STRINGS.provinciaLowercase) && isConfirm) {
-    const result = tableProvincia.value.UpdateTable()
-    return result
+    const result = tableProvincia.value.UpdateTable();
+    return result;
   } else if (current_rout.includes(STRINGS.municipioLowercase) && isConfirm) {
-    const result = tableMunicipio.value.init()
-    return result
+    const result = tableMunicipio.value.init();
+    return result;
   } else if (current_rout.includes(STRINGS.organismoLowercase) && isConfirm) {
-    const result = tableOrganismo.value.UpdateTable()
-    return result
+    const result = tableOrganismo.value.UpdateTable();
+    return result;
   } else if (current_rout.includes(STRINGS.bancoLowercase) && isConfirm) {
-    const result = tableBanco.value.UpdateTable()
-    return result
+    const result = tableBanco.value.UpdateTable();
+    return result;
   } else if (current_rout.includes(STRINGS.tipoCuentaLowercaseURL) && isConfirm) {
-    const result = tableTipoCuenta.value.UpdateTable()
-    return result
+    const result = tableTipoCuenta.value.UpdateTable();
+    return result;
   } else if (current_rout.includes(STRINGS.monedasLowercase) && isConfirm) {
-    const result = tableMoneda.value.UpdateTable()
-    return result
+    const result = tableMoneda.value.UpdateTable();
+    return result;
   } else if (current_rout.includes(STRINGS.vehiculosLowercase) && isConfirm) {
-    const result = tableVehiculo.value.UpdateTable()
-    return result
+    const result = tableVehiculo.value.UpdateTable();
+    return result;
   } else if (current_rout.includes(STRINGS.exentoLowercase) && isConfirm) {
-    const result = tableExento.value.UpdateTable()
-    return result
+    const result = tableExento.value.UpdateTable();
+    return result;
   } else if (current_rout.includes(STRINGS.comprobanteLowercase) && isConfirm) {
-    const result = tableComprobante.value.UpdateTable()
-    return result
+    const result = tableComprobante.value.UpdateTable();
+    return result;
   } else if (current_rout.includes(STRINGS.formaDePagoLowercaseURL) && isConfirm) {
-    const result = tableFdp.value.UpdateTable()
-    return result
+    const result = tableFdp.value.UpdateTable();
+    return result;
   }
 
-  return false
-}
+  return false;
+};
 
 /* =================================================== */
 /*  ===== Función ENCARGADA DE MOSTRAR UN ERROR REFERENTE A LA TABLA  ===== */
 /* =================================================== */
-const ErrorUpdateTable = () => notify_error(STRINGS.errorUpdate)
+const ErrorUpdateTable = () => notify_error(STRINGS.errorUpdate);
 
 /* =================================================== */
 /*  ===== Función ENCARGADA DE BLOQUEAR O DESBLOQUEAR
 LOS TABS DEPENDIENDO DE LA SELECCION O NO DE LAS FILAS DE LA TABLA  ===== */
 /* =================================================== */
 const BlockTabs = (value) => {
-  const style = 'text-xs text-bold'
-  const disabled = 'disabled'
+  const style = 'text-xs text-bold';
+  const disabled = 'disabled';
 
-  disabledEdit.value = value ? `${style} ${disabled}` : `${style}`
-  disabledDelete.value = value ? `${style} ${disabled}` : `${style}`
-  disabledDetails.value = value ? `${style} ${disabled}` : `${style}`
-}
+  disabledEdit.value = value ? `${style} ${disabled}` : `${style}`;
+  disabledDelete.value = value ? `${style} ${disabled}` : `${style}`;
+  disabledDetails.value = value ? `${style} ${disabled}` : `${style}`;
+};
 
 //Captura los datos del elemento seleccionado en las tablas
 const RowSelection = (row) => {
   if (!row) {
-    objectSelected.value = {}
-    BlockTabs(true)
-    return
+    objectSelected.value = {};
+    BlockTabs(true);
+    return;
   }
 
-  objectSelected.value.row = row
+  objectSelected.value.row = row;
 
   if (objectSelected.value.row != null) {
-    BlockTabs(false)
+    BlockTabs(false);
   } else {
-    notify_error(STRINGS.errorSelected)
+    notify_error(STRINGS.errorSelected);
   }
-}
+};
 
 const onItemClick = async (value) => {
-  const current_rout = getPath(route)
+  const current_rout = getPath(route);
   switch (value) {
     /* ********************************************** */
     /*  ADD */
     /* ********************************************** */
     case STRINGS.add: //Caso de Tabs "Add"
       if (current_rout.includes(STRINGS.province.toLowerCase())) {
-        dialogoAddProvincia.value.getUpDialogAdd()
+        dialogoAddProvincia.value.getUpDialogAdd();
       } else if (current_rout.includes(STRINGS.municipality.toLowerCase())) {
-        dialogoAddMunicipio.value.getUpDialogAdd()
+        dialogoAddMunicipio.value.getUpDialogAdd();
       } else if (current_rout.includes(STRINGS.organismoLowercase)) {
-        dialogoAddOrganismo.value.getUpDialogAdd()
+        dialogoAddOrganismo.value.getUpDialogAdd();
       } else if (current_rout.includes(STRINGS.bancoLowercase)) {
-        dialogoAddBanco.value.getUpDialogAdd()
+        dialogoAddBanco.value.getUpDialogAdd();
       } else if (current_rout.includes(STRINGS.tipoCuentaLowercaseURL)) {
-        dialogoAddTipoCuenta.value.getUpDialogAdd()
+        dialogoAddTipoCuenta.value.getUpDialogAdd();
       } else if (current_rout.includes(STRINGS.monedasLowercase)) {
-        dialogoAddMoneda.value.getUpDialogAdd()
+        dialogoAddMoneda.value.getUpDialogAdd();
       } else if (current_rout.includes(STRINGS.vehiculosLowercase)) {
-        dialogoAddVehiculo.value.getUpDialogAdd()
+        dialogoAddVehiculo.value.getUpDialogAdd();
       } else if (current_rout.includes(STRINGS.exentoLowercase)) {
-        dialogoAddExento.value.getUpDialogAdd()
+        dialogoAddExento.value.getUpDialogAdd();
       } else if (current_rout.includes(STRINGS.comprobanteLowercase)) {
-        dialogoAddComprobante.value.getUpDialogAdd()
+        dialogoAddComprobante.value.getUpDialogAdd();
       } else if (current_rout.includes(STRINGS.formaDePagoLowercaseURL)) {
-        dialogoAddFdp.value.getUpDialogAdd()
+        dialogoAddFdp.value.getUpDialogAdd();
       }
-      break
+      break;
     /* ********************************************** */
     /*  EDIT */
     /* ********************************************** */
     case STRINGS.edit: //Caso de Tabs "Edit"
-      if (disabledEdit.value.includes(STRINGS.desabilitar)) return
+      if (disabledEdit.value.includes(STRINGS.desabilitar)) return;
 
       if (!objectSelected.value) {
-        notify_error('Los datos seleccionados no han sido cargados')
-        return
+        notify_error('Los datos seleccionados no han sido cargados');
+        return;
       }
 
       if (current_rout.includes(STRINGS.province.toLowerCase())) {
         /*Se levanta el modal de editar*/
-        dialogoEditProvincia.value.getUpDialogEdit(objectSelected.value.row)
+        dialogoEditProvincia.value.getUpDialogEdit(objectSelected.value.row);
       } else if (current_rout.includes(STRINGS.municipality.toLowerCase())) {
         /*Se levanta el modal de editar*/
-        dialogoEditMunicipio.value.getUpDialogEdit(objectSelected.value.row)
+        dialogoEditMunicipio.value.getUpDialogEdit(objectSelected.value.row);
       } else if (current_rout.includes(STRINGS.organismoLowercase)) {
         /*Se levanta el modal de editar*/
-        dialogUpdateOrganismo.value.getUpDialogEdit(objectSelected.value.row)
+        dialogUpdateOrganismo.value.getUpDialogEdit(objectSelected.value.row);
       } else if (current_rout.includes(STRINGS.bancoLowercase)) {
         /*Se levanta el modal de editar*/
-        dialogEditBanco.value.getUpDialogEdit(objectSelected.value.row)
+        dialogEditBanco.value.getUpDialogEdit(objectSelected.value.row);
       } else if (current_rout.includes(STRINGS.tipoCuentaLowercaseURL)) {
         /*Se levanta el modal de editar*/
-        dialogoEditTipoCuenta.value.getUpDialogEdit(objectSelected.value.row)
+        dialogoEditTipoCuenta.value.getUpDialogEdit(objectSelected.value.row);
       } else if (current_rout.includes(STRINGS.monedasLowercase)) {
         /*Se levanta el modal de editar*/
-        dialogoEditMoneda.value.getUpDialogEdit(objectSelected.value.row)
+        dialogoEditMoneda.value.getUpDialogEdit(objectSelected.value.row);
       } else if (current_rout.includes(STRINGS.vehiculosLowercase)) {
         /*Se levanta el modal de editar*/
-        dialogoEditVehiculo.value.getUpDialogEdit(objectSelected.value.row)
+        dialogoEditVehiculo.value.getUpDialogEdit(objectSelected.value.row);
       } else if (current_rout.includes(STRINGS.exentoLowercase)) {
         /*Se levanta el modal de editar*/
-        dialogoEditExento.value.getUpDialogEdit(objectSelected.value.row)
+        dialogoEditExento.value.getUpDialogEdit(objectSelected.value.row);
       } else if (current_rout.includes(STRINGS.comprobanteLowercase)) {
         /*Se levanta el modal de editar*/
-        dialogoEditComprobante.value.getUpDialogEdit(objectSelected.value.row)
+        dialogoEditComprobante.value.getUpDialogEdit(objectSelected.value.row);
       } else if (current_rout.includes(STRINGS.formaDePagoLowercaseURL)) {
         /*Se levanta el modal de editar*/
-        dialogoEditFdp.value.getUpDialogEdit(objectSelected.value.row)
+        dialogoEditFdp.value.getUpDialogEdit(objectSelected.value.row);
       }
-      break
+      break;
     /* ********************************************** */
     /*  DELETE */
     /* ********************************************** */
     case STRINGS.delete:
       if (!disabledDelete.value.includes(STRINGS.desabilitar)) {
-        dialogoDelete.value.getUpDialogDelete(objectSelected.value.row, getPath(route))
+        dialogoDelete.value.getUpDialogDelete(objectSelected.value.row, getPath(route));
       }
-      break
+      break;
     /* ********************************************** */
     /*  EXPORT */
     /* ********************************************** */
     case STRINGS.export:
-      await handleExport()
-      break
+      await handleExport();
+      break;
     /* =================================== */
     /*  DETAILS */
     /* =================================== */
     case STRINGS.details:
-      if (disabledDetails.value.includes(STRINGS.desabilitar)) return
+      if (disabledDetails.value.includes(STRINGS.desabilitar)) return;
 
-      config.value = getDetailsConfig(route.fullPath)
+      config.value = getDetailsConfig(route.fullPath);
       if (!config.value || !objectSelected.value?.row) {
-        notify_error(STRINGS.fila_no_selected)
-        return
+        notify_error(STRINGS.fila_no_selected);
+        return;
       }
       // Abrir diálogo genérico con configuración dinámica
-      detailsDialog.value?.show(objectSelected.value.row, config.value)
-      break
+      detailsDialog.value?.show(objectSelected.value.row, config.value);
+      break;
 
     /* =================================== */
     /*  UPDATE */
     /* =================================== */
     case STRINGS.update:
-      if (tableUpdater(true)) notify_success(STRINGS.updateTable)
-      else ErrorUpdateTable()
-      break
+      if (tableUpdater(true)) notify_success(STRINGS.updateTable);
+      else ErrorUpdateTable();
+      break;
 
     default:
-      break
+      break;
   }
-}
+};
 
 const resetSearch = () => {
-  TextSearch.value = ''
-}
+  TextSearch.value = '';
+};
 
 // Función genérica de exportación - VERSIÓN FINAL
 const handleExport = async () => {
-  console.log('🔍 [1] handleExport iniciado')
+  console.log('🔍 [1] handleExport iniciado');
 
   // 1. Obtener módulo actual desde la ruta
-  const currentRoute = route.fullPath.toLowerCase()
-  console.log('🔍 [2] currentRoute:', currentRoute)
+  const currentRoute = route.fullPath.toLowerCase();
+  console.log('🔍 [2] currentRoute:', currentRoute);
 
   // 2. Encontrar key del módulo en tableRefs
-  const moduleKey = Object.keys(tableRefs).find((key) => currentRoute.includes(key))
-  console.log('🔍 [3] moduleKey:', moduleKey)
+  const moduleKey = Object.keys(tableRefs).find((key) => currentRoute.includes(key));
+  console.log('🔍 [3] moduleKey:', moduleKey);
 
   if (!moduleKey) {
-    console.error('❌ Keys disponibles en tableRefs:', Object.keys(tableRefs))
-    notify_error('Módulo no reconocido para exportar')
-    return
+    console.error('❌ Keys disponibles en tableRefs:', Object.keys(tableRefs));
+    notify_error('Módulo no reconocido para exportar');
+    return;
   }
 
   // 3. Obtener referencia a la tabla
-  const tableRef = tableRefs[moduleKey]?.value
-  console.log('🔍 [4] tableRef:', tableRef ? 'OK' : 'NULL')
+  const tableRef = tableRefs[moduleKey]?.value;
+  console.log('🔍 [4] tableRef:', tableRef ? 'OK' : 'NULL');
 
   if (!tableRef) {
-    notify_error('Tabla no disponible')
-    return
+    notify_error('Tabla no disponible');
+    return;
   }
 
   // 4. 🔥 Obtener datos y columnas (con fallback seguro)
@@ -873,67 +873,67 @@ const handleExport = async () => {
     tableRef.filteredRows ||
     tableRef.rows ||
     (typeof tableRef.getRows === 'function' ? tableRef.getRows() : []) ||
-    []
+    [];
 
   // Prioridad: columns > getColumns() > []
   const columns =
     tableRef.columns ||
     (typeof tableRef.getColumns === 'function' ? tableRef.getColumns() : []) ||
-    []
+    [];
 
   console.log('🔍 [5] Datos:', {
     count: data.length,
     columns: columns.length,
     firstRow: data[0],
     firstColumn: columns[0],
-  })
+  });
 
   if (data.length === 0) {
-    notify_error('No hay datos para exportar')
-    return
+    notify_error('No hay datos para exportar');
+    return;
   }
 
-  let time = new Date()
-  let key = time.getTime()
+  const time = new Date();
+  const key = time.getTime();
 
   // 5. Configurar nombre del archivo
-  const moduleName = STRINGS[moduleKey] || moduleKey
-  const filename = `${moduleName}_${new Date().toISOString().slice(0, 10)}_${key}`
+  const moduleName = STRINGS[moduleKey] || moduleKey;
+  const filename = `${moduleName}_${new Date().toISOString().slice(0, 10)}_${key}`;
 
   // 6. Exportar a Excel
-  const result = await exportToExcel(data, columns, filename)
+  const result = await exportToExcel(data, columns, filename);
 
   if (result.success) {
-    console.log(`Listo para descargar con éxito: ${filename}.xlsx`)
-    notify_success(`Fichero listo para descargar`)
+    console.log(`Listo para descargar con éxito: ${filename}.xlsx`);
+    notify_success(`Fichero listo para descargar`);
     /* notify_success(STRINGS.exportSuccess || 'Exportación exitosa') */
   } else {
-    notify_error(result.error || 'Error al generar el archivo')
+    notify_error(result.error || 'Error al generar el archivo');
   }
-}
+};
 
 const EmptySelected = () => {
-  BlockTabs(true)
-  tableProvincia.value.EmptySelected()
-  tableMunicipio.value.EmptySelected()
-  tableOrganismo.value.EmptySelected()
-  tableBanco.value.EmptySelected()
-  tableTipoCuenta.value.EmptySelected()
-  tableMoneda.value.EmptySelected()
-  tableVehiculo.value.EmptySelected()
-  tableExento.value.EmptySelected()
-  tableComprobante.value.EmptySelected()
-  tableFdp.value.EmptySelected()
-}
+  BlockTabs(true);
+  tableProvincia.value.EmptySelected();
+  tableMunicipio.value.EmptySelected();
+  tableOrganismo.value.EmptySelected();
+  tableBanco.value.EmptySelected();
+  tableTipoCuenta.value.EmptySelected();
+  tableMoneda.value.EmptySelected();
+  tableVehiculo.value.EmptySelected();
+  tableExento.value.EmptySelected();
+  tableComprobante.value.EmptySelected();
+  tableFdp.value.EmptySelected();
+};
 
 watchEffect(() => {
-  changeRoute()
-  RowSelection()
-})
+  changeRoute();
+  RowSelection();
+});
 
 defineExpose({
   EmptySelected,
-})
+});
 </script>
 
 <style scoped>

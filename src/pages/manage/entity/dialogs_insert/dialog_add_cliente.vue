@@ -252,41 +252,41 @@
 </template>
 
 <script setup>
-import { ref, watch, onBeforeMount } from 'vue'
-import { STRINGS } from 'utils/string.js'
+import { ref, watch, onBeforeMount } from 'vue';
+import { STRINGS } from 'utils/string.js';
 //import api from 'src/axios.js'
 //import CheckBankAccount from 'utils/utils_axios/entity/CheckBankAccount.js'
-import { expRegulares } from 'src/utils/expresiones_regulares.js'
-import validacionesGenerales from 'utils/validaciones_generales.js'
-import getNomenclator from 'src/utils/utils_axios/nomencladores/getNomenclator.js'
-import imports from 'src/utils/imports'
-import Phone from 'src/pages/utils/PhoneNumberInput.vue'
-import { useNotify } from 'src/utils/notify/notify.js'
+import { expRegulares } from 'src/utils/expresiones_regulares.js';
+import validacionesGenerales from 'utils/validaciones_generales.js';
+import getNomenclator from 'src/utils/utils_axios/nomencladores/getNomenclator.js';
+import imports from 'src/utils/imports';
+import Phone from 'src/pages/utils/PhoneNumberInput.vue';
+import { useNotify } from 'src/utils/notify/notify.js';
 
 /* =================================================== */
 /*  ===== DECLARACIONES REF ===== */
 /* =================================================== */
-const { notify_success /*, notify_warning, notify_error*/ } = useNotify()
+const { notify_success /*, notify_warning, notify_error*/ } = useNotify();
 
-const options = ref([])
-const optionsOrganismo = ref([])
-const optionsProvincia = ref([])
-const optionsMunicipio = ref([])
+const options = ref([]);
+const optionsOrganismo = ref([]);
+const optionsProvincia = ref([]);
+const optionsMunicipio = ref([]);
 
 const loadOrganismo = async () => {
-  optionsOrganismo.value = await getNomenclator.loadOrganismo()
-}
+  optionsOrganismo.value = await getNomenclator.loadOrganismo();
+};
 
 const loadProvincias = async () => {
-  optionsProvincia.value = await getNomenclator.loadProvincias()
-}
+  optionsProvincia.value = await getNomenclator.loadProvincias();
+};
 
 onBeforeMount(() => {
-  loadOrganismo()
-  loadProvincias()
-})
+  loadOrganismo();
+  loadProvincias();
+});
 
-options.value = ['Empresa', 'Persona']
+options.value = ['Empresa', 'Persona'];
 
 //const emit = defineEmits(['ActualizarTabla'])
 
@@ -294,34 +294,34 @@ options.value = ['Empresa', 'Persona']
 const SendData = async () => {
   //TODO: Send Add
   if (disabledBtnSave.value !== STRINGS.desabilitar) {
-    notify_success('Correcto!')
-    Reset()
+    notify_success('Correcto!');
+    Reset();
   }
-}
+};
 
 /*Función que levanta el dialogo*/
 const getUpDialogAdd = () => {
-  backdropFilter.value = list
-  dialog.value = true
-}
+  backdropFilter.value = list;
+  dialog.value = true;
+};
 
 /*Función para limpiar los campos del dialogo luego del submit*/
 const Reset = () => {
-  dialog.value = false
-  TextNombre_cliente.value = ''
-  TextCodigo_cliente.value = ''
-  TextCategoria_cliente.value = ''
-  TextSiglas_cliente.value = ''
-  TextEstacion_cliente.value = ''
-  TextOrganismo_cliente.value = ''
-  TextCuenta_CUC.value = ''
-  TextCuenta_CUP.value = ''
-  TextIdTributaria_cliente.value = ''
-  TextRegistroComercial_cliente.value = ''
-  TextRegistroMercantil_cliente.value = ''
-  TextSelectNombre_prov.value = ''
-  TextDireccion_cliente.value = ''
-}
+  dialog.value = false;
+  TextNombre_cliente.value = '';
+  TextCodigo_cliente.value = '';
+  TextCategoria_cliente.value = '';
+  TextSiglas_cliente.value = '';
+  TextEstacion_cliente.value = '';
+  TextOrganismo_cliente.value = '';
+  TextCuenta_CUC.value = '';
+  TextCuenta_CUP.value = '';
+  TextIdTributaria_cliente.value = '';
+  TextRegistroComercial_cliente.value = '';
+  TextRegistroMercantil_cliente.value = '';
+  TextSelectNombre_prov.value = '';
+  TextDireccion_cliente.value = '';
+};
 
 const InputEmpty = () => {
   if (
@@ -341,9 +341,9 @@ const InputEmpty = () => {
     TextSelectNombre_mun.value !== '' &&
     TextDireccion_cliente.value !== ''
   )
-    return true
-  else return false
-}
+    return true;
+  else return false;
+};
 
 const InputRegularExpressions = () => {
   if (
@@ -357,79 +357,79 @@ const InputRegularExpressions = () => {
     expRegulares.TextAndNumber.test(TextRegistroMercantil_cliente.value) &&
     expRegulares.numberPhoneSlash.test(TextNumerosTelefonicos_cliente.value)
   )
-    return true
-  else return false
-}
+    return true;
+  else return false;
+};
 
 const checkStatusInputs = () => {
-  const isValid = InputEmpty() && InputRegularExpressions()
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar
-  return disabledBtnSave.value
-}
+  const isValid = InputEmpty() && InputRegularExpressions();
+  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  return disabledBtnSave.value;
+};
 
 //Variables Cliente
-const TextCodigo_cliente = ref('')
-const TextNombre_cliente = ref('')
-const TextCategoria_cliente = ref('')
-const TextSiglas_cliente = ref('')
-const TextEstacion_cliente = ref('')
-const TextOrganismo_cliente = ref('')
-const TextCuenta_CUC = ref('')
-const TextCuenta_CUP = ref('')
-const TextSelectNombre_prov = ref('')
-const TextSelectNombre_mun = ref('')
-const TextDireccion_cliente = ref('')
-const TextIdTributaria_cliente = ref('')
-const TextRegistroComercial_cliente = ref('')
-const TextRegistroMercantil_cliente = ref('')
-var TextNumerosTelefonicos_cliente = ref('')
+const TextCodigo_cliente = ref('');
+const TextNombre_cliente = ref('');
+const TextCategoria_cliente = ref('');
+const TextSiglas_cliente = ref('');
+const TextEstacion_cliente = ref('');
+const TextOrganismo_cliente = ref('');
+const TextCuenta_CUC = ref('');
+const TextCuenta_CUP = ref('');
+const TextSelectNombre_prov = ref('');
+const TextSelectNombre_mun = ref('');
+const TextDireccion_cliente = ref('');
+const TextIdTributaria_cliente = ref('');
+const TextRegistroComercial_cliente = ref('');
+const TextRegistroMercantil_cliente = ref('');
+const TextNumerosTelefonicos_cliente = ref('');
 
-const refPhone = ref(null)
+const refPhone = ref(null);
 
-const disabledSelectMun = ref(true)
+const disabledSelectMun = ref(true);
 
 //REF Banco
 
-const disabledBtnSave = ref(STRINGS.desabilitar)
+const disabledBtnSave = ref(STRINGS.desabilitar);
 
 //Ref Dialog
-const dialog = ref(false)
-const refDialogoAdd = ref(null)
-const list = STRINGS.OpacityDialog
-const backdropFilter = ref(null)
+const dialog = ref(false);
+const refDialogoAdd = ref(null);
+const list = STRINGS.OpacityDialog;
+const backdropFilter = ref(null);
 
 //Casos Especiales
 watch(TextSelectNombre_prov, async (newVal) => {
   if (newVal) {
-    optionsMunicipio.value = await getNomenclator.loadMunicipiosByProvincia(newVal)
+    optionsMunicipio.value = await getNomenclator.loadMunicipiosByProvincia(newVal);
   }
-  disabledSelectMun.value = false
-  TextSelectNombre_mun.value = ''
-  checkStatusInputs()
-})
+  disabledSelectMun.value = false;
+  TextSelectNombre_mun.value = '';
+  checkStatusInputs();
+});
 
 watch(TextSelectNombre_mun, () => {
-  checkStatusInputs()
-})
+  checkStatusInputs();
+});
 
 watch(TextOrganismo_cliente, () => {
-  checkStatusInputs()
-})
+  checkStatusInputs();
+});
 
 watch(TextCategoria_cliente, () => {
-  checkStatusInputs()
-})
+  checkStatusInputs();
+});
 
 watch(TextNumerosTelefonicos_cliente, (newVal) => {
-  console.log('newVal:' + newVal)
-  checkStatusInputs()
-})
+  console.log('newVal:' + newVal);
+  checkStatusInputs();
+});
 
 const UpdatePhone = (value) => {
-  if (value !== null) TextNumerosTelefonicos_cliente.value = refPhone.value.getPhone()
-}
+  if (value !== null) TextNumerosTelefonicos_cliente.value = refPhone.value.getPhone();
+};
 
 defineExpose({
   getUpDialogAdd,
-})
+});
 </script>

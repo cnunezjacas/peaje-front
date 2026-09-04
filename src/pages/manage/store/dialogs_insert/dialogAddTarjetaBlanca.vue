@@ -8,15 +8,20 @@
           </span>
           <span class="icon-text">{{
             imports.JoinCamelCase(STRINGS.tarjeta_blancaLowercase, true).toUpperCase()
-            }}</span>
+          }}</span>
         </q-card-section>
 
         <q-card-section>
           <div class="row flex justify-between">
             <div class="col-7">
-              <q-input v-model="TextCodigoProducto_TB" color="green"
-                :rules="validaciones_generales.rulesFullTextAndNumber" type="text" :label="STRINGS.codigo_tarjetaBanca"
-                @keyup="checkStatusInputs" />
+              <q-input
+                v-model="TextCodigoProducto_TB"
+                color="green"
+                :rules="validaciones_generales.rulesFullTextAndNumber"
+                type="text"
+                :label="STRINGS.codigo_tarjetaBanca"
+                @keyup="checkStatusInputs"
+              />
             </div>
             <div class="col-3">
               <div class="row border-box-radio">
@@ -25,7 +30,12 @@
                 </div>
 
                 <div class="col-6 text-center">
-                  <q-checkbox v-model="TextSam_TB" keep-color color="green-5" @change="checkStatusInputs" />
+                  <q-checkbox
+                    v-model="TextSam_TB"
+                    keep-color
+                    color="green-5"
+                    @change="checkStatusInputs"
+                  />
                 </div>
               </div>
             </div>
@@ -44,11 +54,24 @@
         <q-card-section>
           <div class="flex justify-start">
             <div class="">
-              <q-btn icon="check" :class="disabledBtnSave" @click="SendData()" :label="STRINGS.save" color="green" />
+              <q-btn
+                icon="check"
+                :class="disabledBtnSave"
+                @click="SendData()"
+                :label="STRINGS.save"
+                color="green"
+              />
             </div>
 
             <div class="">
-              <q-btn flat icon="close" :label="STRINGS.close" v-on:click="Reset" color="dark" v-close-popup />
+              <q-btn
+                flat
+                icon="close"
+                :label="STRINGS.close"
+                v-on:click="Reset"
+                color="dark"
+                v-close-popup
+              />
             </div>
           </div>
         </q-card-section>
@@ -58,42 +81,41 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue'
-import { STRINGS } from 'utils/string.js'
-import { expRegulares } from 'src/utils/expresiones_regulares.js'
-import validaciones_generales from 'src/utils/validaciones_generales'
-import imports from 'src/utils/imports'
-validaciones_generales
-import { useNotify } from 'src/utils/notify/notify.js'
+import { ref, watch } from 'vue';
+import { STRINGS } from 'utils/string.js';
+import { expRegulares } from 'src/utils/expresiones_regulares.js';
+import validaciones_generales from 'src/utils/validaciones_generales';
+import imports from 'src/utils/imports';
+import { useNotify } from 'src/utils/notify/notify.js';
 
 /* =================================================== */
 /*  ===== DECLARACIONES ===== */
 /* =================================================== */
-const { notify_success/*, notify_error*/ } = useNotify()
+const { notify_success /*, notify_error*/ } = useNotify();
 
 /*Funcion de procesado de Datos*/
 const SendData = async () => {
   if (checkStatusInputs() != STRINGS.desabilitar) {
-    notify_success('Add con Exito')
-    dialog.value = false
-    Reset()
+    notify_success('Add con Exito');
+    dialog.value = false;
+    Reset();
   }
-}
+};
 
 /*Función que levanta el dialogo*/
 const getUpDialogAdd = () => {
-  backdropFilter.value = list
-  dialog.value = true
-}
+  backdropFilter.value = list;
+  dialog.value = true;
+};
 
 /*Función para limpiar los campos del dialogo luego del submit*/
 const Reset = () => {
-  dialog.value = false
-  TextSam_TB.value = ''
-  TextDescripcion_TB.value = ''
-  TextCodigoProducto_TB.value = ''
-  disabledBtnSave.value = STRINGS.desabilitar
-}
+  dialog.value = false;
+  TextSam_TB.value = '';
+  TextDescripcion_TB.value = '';
+  TextCodigoProducto_TB.value = '';
+  disabledBtnSave.value = STRINGS.desabilitar;
+};
 
 //Función para comprobar que los campos no estén vacíos
 const InputEmpty = () => {
@@ -102,42 +124,42 @@ const InputEmpty = () => {
     TextDescripcion_TB.value !== '' &&
     TextSam_TB.value !== false
   )
-    return true
-  else return false
-}
+    return true;
+  else return false;
+};
 
 //Función para comprobar que los campos sean válidos
 const InputRegularExpressions = () => {
-  if (expRegulares.TextAndNumber.test(TextCodigoProducto_TB.value)) return true
-  else return false
-}
+  if (expRegulares.TextAndNumber.test(TextCodigoProducto_TB.value)) return true;
+  else return false;
+};
 
 //Función para comprobar los campos y habilitar botón GUARDAR
 const checkStatusInputs = () => {
-  const isValid = InputEmpty() && InputRegularExpressions()
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar
-  return disabledBtnSave.value
-}
+  const isValid = InputEmpty() && InputRegularExpressions();
+  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  return disabledBtnSave.value;
+};
 
 //Ref dialogo
-const dialog = ref(false)
-const list = STRINGS.OpacityDialog
-const refDialogoAdd = ref(null)
+const dialog = ref(false);
+const list = STRINGS.OpacityDialog;
+const refDialogoAdd = ref(null);
 
 //Ref Variables
-const TextCodigoProducto_TB = ref('')
-const TextSam_TB = ref('')
-const TextDescripcion_TB = ref('')
-const backdropFilter = ref(null)
+const TextCodigoProducto_TB = ref('');
+const TextSam_TB = ref('');
+const TextDescripcion_TB = ref('');
+const backdropFilter = ref(null);
 
 //Ref BtnSave
-const disabledBtnSave = ref(STRINGS.desabilitar)
+const disabledBtnSave = ref(STRINGS.desabilitar);
 
 watch(TextSam_TB, () => {
-  checkStatusInputs()
-})
+  checkStatusInputs();
+});
 
 defineExpose({
   getUpDialogAdd,
-})
+});
 </script>
