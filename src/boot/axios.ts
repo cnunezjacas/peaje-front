@@ -27,7 +27,8 @@ api.interceptors.request.use(
     return config;
   },
   (error: unknown) => {
-    return Promise.reject(error instanceof Error ? error : new Error(String(error)));
+    const errorMessage = error instanceof Error ? error.message : JSON.stringify(error);
+    return Promise.reject(error instanceof Error ? error : new Error(errorMessage));
   },
 );
 

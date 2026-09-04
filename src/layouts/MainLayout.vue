@@ -11,7 +11,7 @@
         <!-- Menú de Gestión (dropdown) -->
         <q-btn-dropdown class="text-sm text-bold" stretch flat :label="STRINGS.gestion">
           <q-list>
-            <template v-for="item in linksNavLeft" :key="item.id">
+            <template v-for="(item, index) in linksNavLeft" :key="index">
               <treeItems :item="item" @navigate="handleNavigation" />
             </template>
           </q-list>
@@ -32,7 +32,7 @@
                 <!-- Nombre dinámico desde auth store -->
                 <p class="noStyle small-font-user">{{ user?.name || 'Usuario' }}</p>
                 <q-separator color="green-5" horizontal />
-                <p class="noStyle textSubtittle">{{ user?.data?.role || 'Usuario' }}</p>
+                <p class="noStyle textSubtittle">{{ user?.username || 'Usuario' }}</p>
               </div>
             </div>
           </div>
@@ -60,7 +60,7 @@
     <q-drawer v-model="leftDrawerOpen" show-if-above class="shadow-10 bg-green-10">
       <div class="bg-grey-5 flex flex-center">
         <div class="col-12 q-pa-xl">
-          <img src="../assets/img/logo.png" width="35" height="35" />
+          <img src="/images/logo.svg" width="35" height="35" />
         </div>
       </div>
 
@@ -101,7 +101,7 @@
 import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { storeToRefs } from 'pinia';
-import { useQuasar } from 'quasar';
+//import { useQuasar } from 'quasar';
 
 // Importaciones de componentes
 import treeItems from 'layouts/treeItems.vue';
@@ -112,13 +112,13 @@ import { AuthService } from 'src/services/auth.service';
 import { useAuthStore } from 'src/stores/auth';
 
 // Constantes globales
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/string.js';
 
 /* =================================================== */
 /*  ===== COMPOSABLES Y STORES ===== */
 /* =================================================== */
 const router = useRouter();
-const $q = useQuasar();
+//const $q = useQuasar();
 
 // Auth store (del proyecto nuevo)
 const authStore = useAuthStore();

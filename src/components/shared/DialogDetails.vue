@@ -48,51 +48,51 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue'
-import { STRINGS } from 'utils/string.js'
+import { ref, watch } from 'vue';
+import { STRINGS } from 'utils/string.js';
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
   config: { type: Object, default: () => ({}) },
   data: { type: [Object, Array], default: () => null },
-})
+});
 
-const emit = defineEmits(['update:modelValue', 'close'])
+const emit = defineEmits(['update:modelValue', 'close']);
 
-const dialog = ref(false)
-const backdropFilter = ref(STRINGS.OpacityDialog || 'blur(5px)')
+const dialog = ref(false);
+const backdropFilter = ref(STRINGS.OpacityDialog || 'blur(5px)');
 const currentConfig = ref({
   title: STRINGS.details,
   icon: 'receipt_long',
   minWidth: '300px',
   fields: [],
-})
-const currentData = ref(null)
+});
+const currentData = ref(null);
 
 watch(
   () => props.modelValue,
   (val) => (dialog.value = val),
-)
+);
 
 watch(
   () => props.config,
   (val) => {
     if (val && Object.keys(val).length > 0) {
-      currentConfig.value = { ...currentConfig.value, ...val }
+      currentConfig.value = { ...currentConfig.value, ...val };
     }
   },
   { deep: true, immediate: true },
-)
+);
 
 watch(
   () => props.data,
   (val) => {
     if (val) {
-      currentData.value = val
+      currentData.value = val;
     }
   },
   { deep: true, immediate: true },
-)
+);
 
 /**
  * Obtiene un valor de un objeto usando notación de punto (dot notation)
@@ -107,18 +107,18 @@ watch(
  * // => 'Granma'
  */
 const getNestedValue = (obj, path) => {
-  if (!obj || !path) return undefined
+  if (!obj || !path) return undefined;
 
   // Si no hay punto, acceso directo (caso simple)
   if (!path.includes('.')) {
-    return obj[path]
+    return obj[path];
   }
 
   // Dividir el path por puntos y recorrer el objeto anidado
   return path.split('.').reduce((current, key) => {
-    return current && current[key] !== undefined ? current[key] : undefined
-  }, obj)
-}
+    return current && current[key] !== undefined ? current[key] : undefined;
+  }, obj);
+};
 
 /**
  * Obtiene el valor formateado de un campo para mostrar en el diálogo de detalles
@@ -134,50 +134,50 @@ const getNestedValue = (obj, path) => {
  * @returns {string} Valor formateado para mostrar
  */
 const getFieldValue = (field, data) => {
-  if (!data || !field.key) return '-'
+  if (!data || !field.key) return '-';
 
   // 🔥 Obtener valor (soporta notación de punto para campos anidados)
-  const value = getNestedValue(data, field.key)
+  const value = getNestedValue(data, field.key);
 
   // Aplicar función de formato si existe
   if (typeof field.format === 'function') {
     try {
-      return field.format(value, data)
+      return field.format(value, data);
     } catch (e) {
-      console.warn('Error format:', field.key, e)
-      return '-'
+      console.warn('Error format:', field.key, e);
+      return '-';
     }
   }
 
   // Manejo de valores especiales
-  if (value === null || value === undefined) return '-'
-  if (Array.isArray(value)) return value.join(', ')
-  if (typeof value === 'boolean') return value ? 'Sí' : 'No'
-  if (typeof value === 'object') return JSON.stringify(value) // Fallback para objetos
+  if (value === null || value === undefined) return '-';
+  if (Array.isArray(value)) return value.join(', ');
+  if (typeof value === 'boolean') return value ? 'Sí' : 'No';
+  if (typeof value === 'object') return JSON.stringify(value); // Fallback para objetos
 
-  return String(value)
-}
+  return String(value);
+};
 
 const onClose = () => {
-  dialog.value = false
-  emit('close')
-  emit('update:modelValue', false)
-}
+  dialog.value = false;
+  emit('close');
+  emit('update:modelValue', false);
+};
 
 const show = (data, config = {}) => {
-  currentConfig.value = { ...currentConfig.value, ...config }
-  currentData.value = data
-  dialog.value = true
-  emit('update:modelValue', true)
-}
+  currentConfig.value = { ...currentConfig.value, ...config };
+  currentData.value = data;
+  dialog.value = true;
+  emit('update:modelValue', true);
+};
 
 defineExpose({
   show,
   close: () => {
-    dialog.value = false
-    emit('update:modelValue', false)
+    dialog.value = false;
+    emit('update:modelValue', false);
   },
-})
+});
 </script>
 
 <style scoped>

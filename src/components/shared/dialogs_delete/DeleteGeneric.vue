@@ -62,21 +62,21 @@
 
 <script setup>
 //importaciones
-import { ref } from 'vue'
-import { STRINGS } from 'utils/string.js'
-import imports from 'src/utils/imports.js'
-import getNomenclator from 'src/utils/utils_axios/nomencladores/getNomenclator'
-import { useApi } from 'composables/useApi.js'
-import { useNotify } from 'src/utils/notify/notify.js'
-import { UtilsDelete } from 'src/utils/UtilsDelete'
+import { ref } from 'vue';
+import { STRINGS } from 'utils/string.js';
+import imports from 'src/utils/imports.js';
+import getNomenclator from 'src/utils/utils_axios/nomencladores/getNomenclator';
+import { useApi } from 'composables/useApi.js';
+import { useNotify } from 'src/utils/notify/notify.js';
+import { UtilsDelete } from 'src/utils/UtilsDelete';
 
 /* =================================================== */
 /*  ===== DECLARACIONES Y COMPOSABLES ===== */
 /* =================================================== */
-const { deleteData } = useApi()
-const { notify_success, notify_error } = useNotify()
+const { deleteData } = useApi();
+const { notify_success, notify_error } = useNotify();
 
-const emit = defineEmits(['ActualizarTabla'])
+const emit = defineEmits(['ActualizarTabla']);
 
 /**
  * Mapeo de categorías a URLs de la API
@@ -97,7 +97,7 @@ const API_URL_MAP = {
   //ESTACIONES
   [STRINGS.estacionesLowercase]: STRINGS.urlApiEstacion,
   [STRINGS.cuentaLowercase]: STRINGS.urlApiCuenta,
-}
+};
 
 /**
  * Ejecuta la eliminación del elemento en la base de datos según su categoría
@@ -105,28 +105,28 @@ const API_URL_MAP = {
  */
 const DeleteItem = async () => {
   try {
-    const url = API_URL_MAP[AutenticCategoryItemDelete.value]
+    const url = API_URL_MAP[AutenticCategoryItemDelete.value];
 
     if (!url) {
-      notify_error('Módulo no soportado para eliminación')
-      return Reset()
+      notify_error('Módulo no soportado para eliminación');
+      return Reset();
     }
 
-    const { data, error } = await deleteData(`${url}/${idDelete.value}`)
+    const { data, error } = await deleteData(`${url}/${idDelete.value}`);
 
     if (data && !error) {
-      notify_success(STRINGS.successDelete)
-      emit('ActualizarTabla', true)
+      notify_success(STRINGS.successDelete);
+      emit('ActualizarTabla', true);
     } else {
-      notify_error(STRINGS.errorDelete)
+      notify_error(STRINGS.errorDelete);
     }
   } catch (error) {
-    console.error('Error al eliminar item:', error)
-    notify_error(STRINGS.errorDelete)
+    console.error('Error al eliminar item:', error);
+    notify_error(STRINGS.errorDelete);
   }
 
-  Reset()
-}
+  Reset();
+};
 
 /**
  * Prepara y muestra el diálogo de confirmación de eliminación
@@ -135,33 +135,33 @@ const DeleteItem = async () => {
  */
 const getUpDialogDelete = async (row, path) => {
   // Extraer ID y segmentos de ruta
-  idDelete.value = row._id
-  Ruta.value = path
-  CategoryItemDelete.value = Ruta.value[1]
-  AutenticCategoryItemDelete.value = Ruta.value[1]
+  idDelete.value = row._id;
+  Ruta.value = path;
+  CategoryItemDelete.value = Ruta.value[1];
+  AutenticCategoryItemDelete.value = Ruta.value[1];
 
   //Se toma el objeto 'row' para cualquier uso en el resto de funciones
-  rows.value = row
+  rows.value = row;
 
   // Usar utilidad para extraer dinámicamente el nombre o siglas a mostrar según la categoría
-  nameItemDelete.value = UtilsDelete(CategoryItemDelete.value, row)
+  nameItemDelete.value = UtilsDelete(CategoryItemDelete.value, row);
 
   // Formatear el nombre de la categoría para mostrar en el título (ej: 'provincia' -> 'Provincia')
-  CategoryItemDelete.value = imports.JoinCamelCase(CategoryItemDelete.value)
+  CategoryItemDelete.value = imports.JoinCamelCase(CategoryItemDelete.value);
 
   // Determinar artículo femenino o masculino para la pregunta de confirmación
-  const gestFemale = imports.getGestFemale()
+  const gestFemale = imports.getGestFemale();
   titleContent.value = gestFemale.includes(CategoryItemDelete.value.toUpperCase())
     ? STRINGS.PreguntaDeleteFemenino
-    : STRINGS.PreguntaDeleteMasculino
+    : STRINGS.PreguntaDeleteMasculino;
 
   // Buscar elementos hijos relacionados que podrían verse afectados
-  ShowIfChildNodesToDelete.value = await SearchChildNodesToDelete()
+  ShowIfChildNodesToDelete.value = await SearchChildNodesToDelete();
 
   // Mostrar el diálogo
-  backdropFilter.value = list
-  dialog.value = true
-}
+  backdropFilter.value = list;
+  dialog.value = true;
+};
 
 /**
  * Busca elementos hijos relacionados con el elemento a eliminar
@@ -174,46 +174,46 @@ const SearchChildNodesToDelete = async () => {
   switch (AutenticCategoryItemDelete.value) {
     //Caso Provincia
     case STRINGS.provinciaLowercase:
-      var provinciaObjet = { label: nameItemDelete.value, value: idDelete.value }
+      const provinciaObjet = { label: nameItemDelete.value, value: idDelete.value };
 
       elementChildrenDelete.value = await getNomenclator.loadMunicipiosByProvincia(
         provinciaObjet,
         false,
-      )
-      return elementChildrenDelete.value
+      );
+      return elementChildrenDelete.value;
     // TODO: Agregar casos para otras entidades que tengan relaciones (ej: Banco -> Cuentas)
   }
-}
+};
 
 /**
  * Cierra el diálogo y limpia el estado
  */
 const Reset = () => {
-  dialog.value = false
-}
+  dialog.value = false;
+};
 
 /* =================================================== */
 /*  ===== VARIABLES REACTIVAS (REFS) ===== */
 /* =================================================== */
 
 /* Referencias del dialogo */
-const list = STRINGS.OpacityDialog
-const dialog = ref(false)
-const backdropFilter = ref(null)
+const list = STRINGS.OpacityDialog;
+const dialog = ref(false);
+const backdropFilter = ref(null);
 
 /* v-model */
-const nameItemDelete = ref('')
-const idDelete = ref('')
-const Ruta = ref([])
-const titleContent = ref('')
-const CategoryItemDelete = ref('')
-const AutenticCategoryItemDelete = ref('')
-const elementChildrenDelete = ref([])
-const rows = ref({})
-const ShowIfChildNodesToDelete = ref(false)
+const nameItemDelete = ref('');
+const idDelete = ref('');
+const Ruta = ref([]);
+const titleContent = ref('');
+const CategoryItemDelete = ref('');
+const AutenticCategoryItemDelete = ref('');
+const elementChildrenDelete = ref([]);
+const rows = ref({});
+const ShowIfChildNodesToDelete = ref(false);
 
 /* Método para exponer funciones al componente Padre */
 defineExpose({
   getUpDialogDelete,
-})
+});
 </script>

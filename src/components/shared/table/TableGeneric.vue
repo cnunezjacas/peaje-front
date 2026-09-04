@@ -50,8 +50,8 @@
  * - Encabezado sticky con diseño personalizado
  */
 
-import { ref } from 'vue'
-import autoBreadcrumbs from 'viewsManage/breadcrumbs/autoBreadcrumbs.vue'
+import { ref } from 'vue';
+import autoBreadcrumbs from 'viewsManage/breadcrumbs/autoBreadcrumbs.vue';
 
 /**
  * Props del componente
@@ -84,27 +84,27 @@ const props = defineProps({
     type: Array,
     default: () => [],
   },
-})
+});
 
 /**
  * Eventos emitidos al componente padre
  * - seleccionado: envía la fila seleccionada o null
  * - onBlockTabs: indica si deben bloquearse/desbloquearse los tabs de acción
  */
-const emit = defineEmits(['seleccionado', 'onBlockTabs'])
+const emit = defineEmits(['seleccionado', 'onBlockTabs']);
 
 /**
  * Refs del componente
  */
-const selectedRows = ref([])
-const tableRef = ref(null)
+const selectedRows = ref([]);
+const tableRef = ref(null);
 
 /**
  * Estado local para rastrear si los tabs deben estar habilitados
  * true = tabs habilitados (no hay selección)
  * false = tabs bloqueados (hay fila seleccionada)
  */
-const EnableItemsTabs = ref(true)
+const EnableItemsTabs = ref(true);
 
 /**
  * Genera el texto personalizado del contador de filas seleccionadas
@@ -112,8 +112,8 @@ const EnableItemsTabs = ref(true)
  * @returns {string} Texto formateado con plurales correctos en español
  */
 const customSelectedLabel = (count) => {
-  return `${count} fila${count > 1 ? 's' : ''} seleccionada${count > 1 ? 's' : ''}`
-}
+  return `${count} fila${count > 1 ? 's' : ''} seleccionada${count > 1 ? 's' : ''}`;
+};
 
 /**
  * Manejador del evento de cambio de selección en la tabla
@@ -122,15 +122,15 @@ const customSelectedLabel = (count) => {
  */
 const onSelectedRowsChange = (newSelected) => {
   if (newSelected.length > 0) {
-    emit('seleccionado', newSelected[0])
-    EnableItemsTabs.value = false
-    emit('onBlockTabs', EnableItemsTabs.value)
+    emit('seleccionado', newSelected[0]);
+    EnableItemsTabs.value = false;
+    emit('onBlockTabs', EnableItemsTabs.value);
   } else {
-    emit('seleccionado', null)
-    EnableItemsTabs.value = true
-    emit('onBlockTabs', EnableItemsTabs.value)
+    emit('seleccionado', null);
+    EnableItemsTabs.value = true;
+    emit('onBlockTabs', EnableItemsTabs.value);
   }
-}
+};
 
 /**
  * Expone refs y métodos al componente padre
@@ -142,7 +142,7 @@ defineExpose({
   selectedRows,
   getRows: () => props.filteredRows,
   getColumns: () => props.columns,
-})
+});
 </script>
 
 <style lang="sass">
