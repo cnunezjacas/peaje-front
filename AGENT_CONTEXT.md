@@ -1,6 +1,6 @@
 # AGENT_CONTEXT.md — Bitácora y Handoff para Agentes
 
-> Última actualización: 2026-12-22 (Fase 1: Axios unificado y useApi en TS).
+> Última actualización: 2026-12-22 (Fase 2: catálogos por servicios tipados).
 > Lee este archivo completo antes de tocar código. Después actualiza la sección **Registro de Cambios**.
 
 ---
@@ -26,7 +26,7 @@
 ### Parcial / en progreso
 
 - **Migración a TypeScript:** 8 de 79 `.vue` usan `lang="ts"`; el resto son JS. `strict: false` y varias reglas TS desactivadas.
-- **Capa de servicios:** existen `auth.service.ts` y `provincia.service.ts`; los componentes llaman a la API directamente con `useApi()` y no usan los servicios.
+- **Capa de servicios:** existen `auth.service.ts`, `provincia.service.ts` y `nomenclador/catalogo.service.ts` (Fase 2: `getMonedas`, `getBancos`, `getTiposCuenta`). El diálogo de alta de terminal ya usa `CatalogoService`. `utils/imports.js` ya no hace llamadas HTTP (se quitaron funciones de catálogo sin uso). El resto de componentes aún llama a la API directamente con `useApi()`.
 - **Almacén:** `recepcion-tarjeta-producida` y `salida-tarjeta-producida` tienen ruta pero no carpeta de componentes; `recepcion-tarjeta-blanca` no tiene `update/`; `visualizar_movimientos_internos` está en el menú sin ruta ni página.
 - **Módulos de menú sin implementar:** orden de trabajo, tarjeta, transacción, facturación, contabilización, colecta, reportes.
 - **Configuración de usuario:** cambio de contraseña solo existe en el servicio; no hay diálogo.
@@ -46,6 +46,15 @@
 
 Formato: `## [AAAA-MM-DD] — <título>`
 Incluye: agente/persona, archivos tocados, motivo, cómo se probó y riesgos.
+
+### [2026-12-22] — Fase 2: catálogos por servicios tipados
+- **Agente:** Buffy (refactor TS, fork `peaje-front`).
+- **Archivos:** `src/services/nomenclador/catalogo.service.ts` (nuevo); `src/pages/manage/entity/dialogs_insert/dialog_add_terminal.vue`; `src/utils/imports.js`; `AGENT_CONTEXT.md`.
+- **Motivo:** había llamadas `api.get` directas fuera de servicios en `utils/imports.js` y en el diálogo de alta de terminal.
+- **Cambios:** `CatalogoService` expone `getMonedas`, `getBancos`, `getTiposCuenta` con tipos `IMoneda`, `IBanco` e `ITipoCuenta`. El diálogo de terminal usa el servicio, conserva el mapeo (`_id`/`codigo` para banco, `_id`/`nombre` para cuenta) y notifica con `notify_error` si falla la carga. Se eliminaron de `utils/imports.js` las funciones `getIdCoin`, `getCoin`, `loadCoins`, `loadbank`, `loadAccountType` (sin consumidores) y el import de `api`. Sin cambios en stores ni en el resto de lógica.
+- **Commits:** `feat(services): agregar servicio tipado de catálogos` (`c57b27b`), `refactor(dialog-terminal): usar servicio de catálogos en alta de terminal` (`01534d8`) y `refactor(imports): quitar funciones de catálogo sin uso` (`08b3783`).
+- **Pruebas:** `npx vue-tsc --noEmit` (código 0), `npm run lint` (código 0) y búsqueda sin resultados de `api.get`/`api.post` en `utils/imports.js` y `dialog_add_terminal.vue`. Sin prueba en navegador.
+- **Riesgos:** el diálogo de terminal ahora muestra notificación de error si fallan los catálogos (antes solo `console.error`). Los componentes que aún usan `useApi()` directo siguen pendientes de migrar en fases posteriores.
 
 ### [2026-12-22] — Fase 1: unificar instancia de Axios y tipar useApi
 - **Agente:** Buffy (refactor TS, fork `peaje-front`).
@@ -124,7 +133,7 @@ Prioridad: **Alta** = riesgo de fallo/seguridad; **Media** = mantenibilidad; **B
 | Alta | Duplicación de lógica CRUD en ~60 componentes add/update/table | `pages/manage/**/{add,table,update}` | Extraer `useCrudTable`, `useCrudForm` o fábrica de columnas/servicios |
 | Alta | `.env` versionado y modificado en git | `.env`, `git status` | Añadir `.env` a `.gitignore` y sacarlo del índice; rotar secretos si los hubo |
 | Media | `services/` existe pero no se usa | `services/manage/provincia.service.ts` solo tiene `create` | Migrar llamadas de componentes a servicios |
-| Media | Catálogos por `api.get` directo fuera de servicios | `utils/imports.js` (moneda, banco, tipo de cuenta) y `dialog_add_terminal.vue` | Mover a servicios tipados en una fase posterior |
+| Resuelta | Catálogos por `api.get` directo fuera de servicios | `utils/imports.js` y `dialog_add_terminal.vue` | Resuelto en Fase 2: `CatalogoService` tipado; `imports.js` sin HTTP; funciones sin uso eliminadas |
 | Baja | Consumidores JS de `useApi` sin genéricos: `data` queda como `unknown` | ~50 componentes `.vue` en JS | Tipar en las fases de migración por módulo; usar `useApi<MiTipo>()` en código nuevo |
 | Media | `STRINGS` mezcla etiquetas, URLs de API, estilos y configuración | `src/utils/string.js` (405 líneas) | Separar `constants/strings`, `config/api`, `config/ui` |
 | Media | Lógica de rutas repetida: 26 rutas apuntan al mismo `content_page.vue` | `router/routes.ts` | Ruta dinámica por dominio con `meta` o tabla de configuración |
