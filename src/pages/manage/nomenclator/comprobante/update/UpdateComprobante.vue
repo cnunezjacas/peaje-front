@@ -118,7 +118,7 @@
 import { ref, onBeforeMount, watch } from 'vue';
 import { STRINGS } from 'utils/string.js';
 import { useApi } from 'src/composables/useApi';
-import { expRegulares } from 'src/utils/expresiones_regulares.js';
+import { expRegulares } from 'src/utils/expresiones_regulares';
 import getNomenclator from 'src/utils/utils_axios/nomencladores/getNomenclator';
 import CheckField from 'src/utils/utils_axios/nomencladores/CheckField.js';
 import validaciones_generales from 'src/utils/validaciones_generales';

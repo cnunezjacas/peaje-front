@@ -119,7 +119,7 @@
 <script setup>
 import { ref, watch } from 'vue';
 import { STRINGS } from 'utils/string.js';
-import { expRegulares } from 'src/utils/expresiones_regulares.js';
+import { expRegulares } from 'src/utils/expresiones_regulares';
 import validaciones_generales from 'src/utils/validaciones_generales';
 import imports from 'src/utils/imports';
 import { useNotify } from 'src/utils/notify/notify.js';

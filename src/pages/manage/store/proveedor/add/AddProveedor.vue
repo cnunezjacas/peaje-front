@@ -73,7 +73,7 @@ import { ref } from 'vue';
 import { STRINGS } from 'utils/string.js';
 import validaciones_generales from 'src/utils/validaciones_generales';
 import imports from 'src/utils/imports';
-import { UtilsIcons } from 'src/utils/UtilsIcons.js';
+import { UtilsIcons } from 'src/utils/UtilsIcons';
 import CheckField from 'src/utils/utils_axios/nomencladores/CheckField.js';
 import { useNotify } from 'src/utils/notify/notify.js';
 import { useApi } from 'src/composables/useApi';

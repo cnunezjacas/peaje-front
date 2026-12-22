@@ -81,7 +81,7 @@
 /* Importaciones */
 import { ref, watch, onBeforeMount } from 'vue';
 import { STRINGS } from 'utils/string.js';
-import { expRegulares } from 'src/utils/expresiones_regulares.js';
+import { expRegulares } from 'src/utils/expresiones_regulares';
 import getNomenclator from 'utils/utils_axios/nomencladores/getNomenclator.js';
 import validaciones_generales from 'src/utils/validaciones_generales';
 import CheckField from 'src/utils/utils_axios/nomencladores/CheckField.js';

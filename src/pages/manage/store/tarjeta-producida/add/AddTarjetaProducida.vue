@@ -222,7 +222,7 @@
 <script setup>
 import { ref, watch, onBeforeMount } from 'vue';
 import { STRINGS } from 'utils/string.js';
-import { expRegulares } from 'src/utils/expresiones_regulares.js';
+import { expRegulares } from 'src/utils/expresiones_regulares';
 import validaciones_generales from 'src/utils/validaciones_generales';
 import imports from 'src/utils/imports';
 import CheckField from 'src/utils/utils_axios/nomencladores/CheckField.js';

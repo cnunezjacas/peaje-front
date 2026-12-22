@@ -1,6 +1,6 @@
 import { STRINGS } from './string';
 
-const UtilsDelete = (category, row) => {
+const UtilsDelete = (category: string, row: Record<string, any>): string => {
   switch (category) {
     /* ======================== // NOMENCLADORES // ======================== */
 

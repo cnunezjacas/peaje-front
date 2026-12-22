@@ -16,4 +16,4 @@ export const expRegulares = {
   email: /^[a-zA-Z0-9_]+@[a-zA-Z0-9]+\.[a-zA-Z]{2,}$/,
   codeThreeLettersHyphenNumbers: /^[A-Z]{3}-\d+$/,
   exchangeRate: /^\d+(?:.\d+)?$/,
-}
+};

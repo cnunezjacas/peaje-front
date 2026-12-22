@@ -151,8 +151,8 @@ import { ref, watch } from 'vue';
 import { STRINGS } from 'utils/string.js';
 //import api from 'src/axios.js'
 //import CheckBankAccount from 'utils/utils_axios/entity/CheckBankAccount.js'
-import { expRegulares } from 'src/utils/expresiones_regulares.js';
-import validacionesGenerales from 'utils/validaciones_generales.js';
+import { expRegulares } from 'src/utils/expresiones_regulares';
+import validacionesGenerales from 'utils/validaciones_generales';
 import { useNotify } from 'src/utils/notify/notify.js';
 
 /* =================================================== */

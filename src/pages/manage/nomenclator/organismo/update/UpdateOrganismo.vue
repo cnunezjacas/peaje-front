@@ -70,7 +70,7 @@
 import { ref } from 'vue';
 import { STRINGS } from 'utils/string.js';
 import { useApi } from 'composables/useApi';
-import { expRegulares } from 'src/utils/expresiones_regulares.js';
+import { expRegulares } from 'src/utils/expresiones_regulares';
 import CheckField from 'src/utils/utils_axios/nomencladores/CheckField';
 import validaciones_generales from 'src/utils/validaciones_generales';
 import { useNotify } from 'src/utils/notify/notify.js';

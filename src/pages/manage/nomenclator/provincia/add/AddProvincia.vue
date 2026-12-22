@@ -69,7 +69,7 @@
 <script setup>
 import { ref } from 'vue';
 import { STRINGS } from 'utils/string.js';
-import { expRegulares } from 'src/utils/expresiones_regulares.js';
+import { expRegulares } from 'src/utils/expresiones_regulares';
 import validaciones_generales from 'src/utils/validaciones_generales';
 import CheckField from 'src/utils/utils_axios/nomencladores/CheckField.js';
 import { useNotify } from 'src/utils/notify/notify.js';

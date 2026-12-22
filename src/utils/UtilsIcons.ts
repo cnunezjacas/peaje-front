@@ -1,6 +1,6 @@
 import { STRINGS } from './string';
 
-const UtilsIcons = (category) => {
+const UtilsIcons = (category: string): string => {
   switch (category) {
     /* ======================== // NOMENCLADORES // ======================== */
 

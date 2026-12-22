@@ -219,7 +219,7 @@ import { STRINGS } from 'utils/string.js';
 import { useApi } from 'src/composables/useApi';
 import CheckField from 'src/utils/utils_axios/nomencladores/CheckField';
 import searchIdAccount from 'utils/utils_axios/entity/searchIdAccount.js';
-import { expRegulares } from 'src/utils/expresiones_regulares.js';
+import { expRegulares } from 'src/utils/expresiones_regulares';
 import validaciones_generales from 'src/utils/validaciones_generales';
 import getNomenclator from 'src/utils/utils_axios/nomencladores/getNomenclator';
 import Phone from 'src/pages/utils/PhoneNumberInput.vue';

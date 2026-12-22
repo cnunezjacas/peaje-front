@@ -108,7 +108,7 @@ import { ref, onBeforeMount, watch } from 'vue';
 import { STRINGS } from 'utils/string.js';
 import CheckBankAccount from 'utils/utils_axios/entity/CheckBankAccount';
 import FormatCardNumberBank from 'utils/utils_axios/entity/FormatCardNumberBank';
-import { expRegulares } from 'src/utils/expresiones_regulares.js';
+import { expRegulares } from 'src/utils/expresiones_regulares';
 import getNomenclator from 'src/utils/utils_axios/nomencladores/getNomenclator';
 import validaciones_generales from 'src/utils/validaciones_generales';
 import { useApi } from 'src/composables/useApi';
