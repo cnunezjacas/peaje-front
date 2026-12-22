@@ -60,7 +60,7 @@ const columns: QTableColumn<Provincia>[] = [
     name: `${STRINGS.name}`,
     //required: true,
     label: STRINGS.name,
-    align: STRINGS.TableAlign as 'left' | 'right' | 'center',
+    align: 'left',
     field: (row) => row.nombre || '',
     //format: (val) => `${val}`,
     sortable: true,
@@ -68,7 +68,7 @@ const columns: QTableColumn<Provincia>[] = [
   {
     name: 'codigo',
     label: STRINGS.code,
-    align: STRINGS.TableAlign as 'left' | 'right' | 'center',
+    align: 'left',
     field: (row) => row.codigo || '',
     sortable: true,
   },
