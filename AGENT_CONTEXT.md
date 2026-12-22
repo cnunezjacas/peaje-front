@@ -1,6 +1,6 @@
 # AGENT_CONTEXT.md — Bitácora y Handoff para Agentes
 
-> Última actualización: 2026-12-22 (Fase 3: stores de Pinia y autenticación tipados).
+> Última actualización: 2026-12-22 (Fase 4: ProvinciaService paginado, utilidades TS y paginación en servidor).
 > Lee este archivo completo antes de tocar código. Después actualiza la sección **Registro de Cambios**.
 
 ---
@@ -18,15 +18,15 @@
 - Módulo **Nomencladores** (10 entidades): provincia, municipio, organismo, banco, tipo de cuenta, moneda, vehículo, exento, comprobante, forma de pago. Cada una con tabla, búsqueda, alta, edición y baja.
 - Módulo **Entidades**: cuenta, estación (CRUD); diálogos de alta de área de trabajo, terminal, punto de venta, operador, cliente y tramitador; tabla ADT.
 - Módulo **Almacén**: tarjeta blanca, tarjeta producida, proveedor, recepción de tarjeta blanca (falta parte del CRUD; ver pendientes).
-- Componentes compartidos: `TableGeneric`, `DialogDetails` (campos por entidad desde `detailsConfig.js`), `DeleteGeneric` (borrado genérico con aviso de dependencias para provincia).
-- Utilidades: notificaciones, validaciones y regex, exportación a Excel/CSV/PDF (`useTableExport`), carga de catálogos (`getNomenclator`, `CheckField`).
+- Componentes compartidos: `TableGeneric` (con modo servidor opcional: `serverSide`, `total`, evento `request`), `DialogDetails` (campos por entidad desde `detailsConfig.ts`), `DeleteGeneric` (borrado genérico con aviso de dependencias para provincia).
+- Utilidades: notificaciones, validaciones y regex (migradas a `.ts` en Fase 4), exportación a Excel/CSV/PDF (`useTableExport`), carga de catálogos (`getNomenclator`, `CheckField`).
 - Base TypeScript: `tsconfig.json`, `env.d.ts`, `boot/axios.ts`, `router/*.ts`, `stores/*.ts`, `services/*.ts`, ESLint con `@vue/eslint-config-typescript` y `vue-tsc`.
 - Capa HTTP unificada (Fase 1): una sola instancia `api` en `src/boot/axios.ts` (con interceptores de token/refresh) usada por todos, incluidos `utils/imports.js` y los diálogos. `src/boot/api.js` eliminado. `useApi.ts` tipado con `ApiResponse<T>`, `ApiError` y `ApiRequestConfig`.
 
 ### Parcial / en progreso
 
-- **Migración a TypeScript:** 8 de 79 `.vue` usan `lang="ts"`; el resto son JS. `strict: false` y varias reglas TS desactivadas.
-- **Capa de servicios:** existen `auth.service.ts`, `provincia.service.ts` y `nomenclador/catalogo.service.ts` (Fase 2: `getMonedas`, `getBancos`, `getTiposCuenta`). El diálogo de alta de terminal ya usa `CatalogoService`. `utils/imports.js` ya no hace llamadas HTTP (se quitaron funciones de catálogo sin uso). El resto de componentes aún llama a la API directamente con `useApi()`.
+- **Migración a TypeScript:** 9 de 79 `.vue` usan `lang="ts"` (incluye `TableProvincia.vue`); el resto son JS. `strict: false` y varias reglas TS desactivadas.
+- **Capa de servicios:** existen `auth.service.ts`, `provincia.service.ts` y `nomenclador/catalogo.service.ts` (Fase 2: `getMonedas`, `getBancos`, `getTiposCuenta`). `ProvinciaService` (Fase 4) expone `list` paginado (`search`, `page`, `limit`), `create`, `update` y `remove`; `TableProvincia` lo usa con paginación del lado del servidor. El diálogo de alta de terminal ya usa `CatalogoService`. `utils/imports.js` ya no hace llamadas HTTP. `AddProvincia`, `UpdateProvincia` y el resto de componentes aún llaman a la API directamente con `useApi()`.
 - **Almacén:** `recepcion-tarjeta-producida` y `salida-tarjeta-producida` tienen ruta pero no carpeta de componentes; `recepcion-tarjeta-blanca` no tiene `update/`; `visualizar_movimientos_internos` está en el menú sin ruta ni página.
 - **Módulos de menú sin implementar:** orden de trabajo, tarjeta, transacción, facturación, contabilización, colecta, reportes.
 - **Configuración de usuario:** cambio de contraseña solo existe en el servicio; no hay diálogo.
@@ -46,6 +46,15 @@
 
 Formato: `## [AAAA-MM-DD] — <título>`
 Incluye: agente/persona, archivos tocados, motivo, cómo se probó y riesgos.
+
+### [2026-12-22] — Fase 4: ProvinciaService paginado, utilidades TS y paginación en servidor
+- **Agente:** Buffy (refactor TS, fork `peaje-front`).
+- **Archivos:** `src/types/provincia.ts` (nuevo); `src/services/manage/provincia.service.ts`; `src/config/detailsConfig.ts` (desde `.js`); `src/utils/UtilsDelete.ts`, `UtilsIcons.ts`, `expresiones_regulares.ts`, `validaciones_generales.ts` (desde `.js`); `src/components/shared/table/TableGeneric.vue`; `src/pages/manage/nomenclator/provincia/table/TableProvincia.vue`; `src/pages/manage/tabs/TabsNomenclator.vue`; `src/pages/manage/tabs/TabsEntity.vue`; componentes `.vue` con imports actualizados; `AGENT_CONTEXT.md`.
+- **Motivo:** el servicio de provincia no cubría el CRUD, las utilidades/configuración seguían en JS y la tabla traía todos los registros para paginar en cliente.
+- **Cambios:** `Provincia`, `ProvinciaPayload`, `ProvinciaQuery` y `ProvinciaPage` en `src/types/provincia.ts`. `ProvinciaService` usa `STRINGS.urlApiProvincia`; `list` envía `search`, `page` y `limit`, y normaliza respuestas con `data`/`items` y `total`/`meta.total`; `create` (POST), `update` (PATCH) y `remove` (DELETE). `detailsConfig` tipado con `DetailField` y `EntityDetailsConfig`; validaciones con `ValidationRule[]` de Quasar; `UtilsDelete`/`UtilsIcons` tipados. `TableGeneric` agrega props opcionales `serverSide` y `total`, emite `request` con `page` y `rowsPerPage`, limpia selección al cambiar de página y expone `resetPagination`; sin `serverSide` conserva el comportamiento anterior. `TableProvincia.vue` pasa a `lang="ts"` y usa `ProvinciaService.list` con debounce de 300 ms en la búsqueda y `getAllRows` para exportar todo el filtro desde `TabsNomenclator`.
+- **Commits:** `feat(provincia): tipar modelo y completar ProvinciaService` (`e378f1c`), `refactor(config): migrar detailsConfig a TypeScript` (`4c49eb5`), `refactor(utils): migrar utilidades y validaciones a TypeScript` (`095ee88`), `feat(table): soportar paginación del servidor en TableGeneric` (`a1d71fc`) y `feat(provincia): paginar la tabla con ProvinciaService` (`c48fed8`).
+- **Pruebas:** `npx vue-tsc --noEmit` (código 0) y `npm run lint` (código 0). Sin prueba en navegador.
+- **Riesgos:** la normalización de la respuesta paginada acepta `data`/`items` y `total` directo o en `meta`; confirmar con la respuesta real de NestJS. `AddProvincia` y `UpdateProvincia` siguen con `useApi()` (Fase 5). La exportación de provincia pide `limit = total` y el resto de tablas mantiene la carga completa en cliente.
 
 ### [2026-12-22] — Fase 3: stores de Pinia y autenticación tipados
 - **Agente:** Buffy (refactor TS, fork `peaje-front`).
@@ -141,13 +150,14 @@ Prioridad: **Alta** = riesgo de fallo/seguridad; **Media** = mantenibilidad; **B
 | Alta | Componentes gigantes con lógica de 10 entidades | `TabsNomenclator.vue` (954 líneas), `TabsEntity.vue` (630), `tabs_store.vue` (487) | Dividir por entidad/feature; composables de acciones |
 | Alta | Duplicación de lógica CRUD en ~60 componentes add/update/table | `pages/manage/**/{add,table,update}` | Extraer `useCrudTable`, `useCrudForm` o fábrica de columnas/servicios |
 | Alta | `.env` versionado y modificado en git | `.env`, `git status` | Añadir `.env` a `.gitignore` y sacarlo del índice; rotar secretos si los hubo |
-| Media | `services/` existe pero no se usa | `services/manage/provincia.service.ts` solo tiene `create` | Migrar llamadas de componentes a servicios |
+| Media | Resto de componentes sigue llamando a la API con `useApi()` | Solo `TableProvincia`, catálogos y auth usan servicios | Migrar `AddProvincia`, `UpdateProvincia` y demás módulos a servicios tipados (Fase 5) |
+| Media | Tablas de otros módulos cargan todos los registros | `TableProvincia` usa `serverSide`; el resto filtra y pagina en cliente | Extender la paginación en servidor con el patrón de provincia (requiere DTO de consulta en cada entidad) |
 | Resuelta | Catálogos por `api.get` directo fuera de servicios | `utils/imports.js` y `dialog_add_terminal.vue` | Resuelto en Fase 2: `CatalogoService` tipado; `imports.js` sin HTTP; funciones sin uso eliminadas |
 | Baja | Consumidores JS de `useApi` sin genéricos: `data` queda como `unknown` | ~50 componentes `.vue` en JS | Tipar en las fases de migración por módulo; usar `useApi<MiTipo>()` en código nuevo |
 | Media | `STRINGS` mezcla etiquetas, URLs de API, estilos y configuración | `src/utils/string.js` (405 líneas) | Separar `constants/strings`, `config/api`, `config/ui` |
 | Media | Lógica de rutas repetida: 26 rutas apuntan al mismo `content_page.vue` | `router/routes.ts` | Ruta dinámica por dominio con `meta` o tabla de configuración |
 | Media | Menú jerárquico definido a mano en `MainLayout.vue` (~330 líneas) con ids que deben coincidir con rutas | `MainLayout.vue` | Mover a `config/navigation.ts` derivado de las rutas |
-| Media | Eliminación acoplada por `switch`/mapas en 3 sitios | `DeleteGeneric.vue`, `UtilsDelete.js`, `detailsConfig.js`, `import_files_*.js` | Registro único de entidades (key, url, labelField, icon, details) |
+| Media | Eliminación acoplada por `switch`/mapas en 3 sitios | `DeleteGeneric.vue`, `UtilsDelete.ts`, `detailsConfig.ts`, `import_files_*.js` | Registro único de entidades (key, url, labelField, icon, details) |
 | Media | `recepcion-tarjeta-producida`, `salida-tarjeta-producida`, `recepcion-tarjeta-blanca/update` y `visualizar_movimientos_internos` incompletos | `routes.ts`, `pages/manage/store` | Implementar o retirar del menú/rutas |
 | Media | Spinner con polling frágil (`setTimeout` 1500 ms + `requestAnimationFrame` + timeout 5 s) | `pages/manage/*/view/content_page.vue` | Usar estado de carga real del hijo o `defineAsyncComponent` |
 | Media | Sin tests ni CI | — | Vitest + Vue Test Utils; pipeline lint + type-check + build |
