@@ -174,7 +174,7 @@
 <script setup>
 import { ref, onBeforeMount, watch } from 'vue';
 import { STRINGS } from 'utils/string.js';
-import { api } from 'src/boot/axios';
+import { CatalogoService } from 'src/services/nomenclador/catalogo.service';
 //import CheckBankAccount from 'utils/utils_axios/entity/CheckBankAccount.js'
 import { expRegulares } from 'src/utils/expresiones_regulares.js';
 import { useNotify } from 'src/utils/notify/notify.js';
@@ -182,7 +182,7 @@ import { useNotify } from 'src/utils/notify/notify.js';
 /* =================================================== */
 /*  ===== DECLARACIONES REF ===== */
 /* =================================================== */
-const { notify_success /*, notify_warning, notify_error*/ } = useNotify();
+const { notify_success, notify_error } = useNotify();
 
 const list = STRINGS.OpacityDialog;
 
@@ -192,24 +192,30 @@ const optionsBanco = ref([]);
 const optionsCuenta = ref([]);
 
 const CargarBancos = async () => {
-  const response = await api.get(STRINGS.urlApiBanco);
-  // Suponiendo que response.data es un array de objetos como:
-  // { nombre: 'Ciudad1', ... }
-  optionsBanco.value = response.data.map((element) => ({
-    label: element['codigo'],
-    value: element['_id'],
-  }));
+  try {
+    const bancos = await CatalogoService.getBancos();
+    optionsBanco.value = bancos.map((element) => ({
+      label: element.codigo,
+      value: element._id,
+    }));
+  } catch (error) {
+    console.error('Error al cargar bancos:', error);
+    notify_error('No se pudieron cargar los bancos');
+  }
   return optionsBanco;
 };
 
 const CargarCuentas = async () => {
-  const response = await api.get(STRINGS.urlApiTipoCuenta);
-  // Suponiendo que response.data es un array de objetos como:
-  // { nombre: 'Ciudad1', ... }
-  optionsCuenta.value = response.data.map((element) => ({
-    label: element['nombre'],
-    value: element['_id'],
-  }));
+  try {
+    const cuentas = await CatalogoService.getTiposCuenta();
+    optionsCuenta.value = cuentas.map((element) => ({
+      label: element.nombre,
+      value: element._id,
+    }));
+  } catch (error) {
+    console.error('Error al cargar los tipos de cuenta:', error);
+    notify_error('No se pudieron cargar los tipos de cuenta');
+  }
   return optionsCuenta;
 };
 
