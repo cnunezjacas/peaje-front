@@ -196,7 +196,7 @@ const CargarBancos = async () => {
     const bancos = await CatalogoService.getBancos();
     optionsBanco.value = bancos.map((element) => ({
       label: element.codigo,
-      value: element._id,
+      value: element.id ?? element._id,
     }));
   } catch (error) {
     console.error('Error al cargar bancos:', error);
@@ -210,7 +210,7 @@ const CargarCuentas = async () => {
     const cuentas = await CatalogoService.getTiposCuenta();
     optionsCuenta.value = cuentas.map((element) => ({
       label: element.nombre,
-      value: element._id,
+      value: element.id ?? element._id,
     }));
   } catch (error) {
     console.error('Error al cargar los tipos de cuenta:', error);

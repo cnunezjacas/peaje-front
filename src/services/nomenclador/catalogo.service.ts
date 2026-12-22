@@ -2,18 +2,21 @@ import { api } from 'src/boot/axios';
 import { STRINGS } from 'src/utils/string';
 
 export interface IMoneda {
-  _id: string;
+  id: string;
+  _id?: string;
   siglas: string;
   tasa?: number;
 }
 
 export interface IBanco {
-  _id: string;
+  id: string;
+  _id?: string;
   codigo: string;
 }
 
 export interface ITipoCuenta {
-  _id: string;
+  id: string;
+  _id?: string;
   nombre: string;
 }
 
