@@ -1,6 +1,6 @@
 # AGENT_CONTEXT.md — Bitácora y Handoff para Agentes
 
-> Última actualización: 2026-12-22 (Fase 2: catálogos por servicios tipados).
+> Última actualización: 2026-12-22 (Fase 3: stores de Pinia y autenticación tipados).
 > Lee este archivo completo antes de tocar código. Después actualiza la sección **Registro de Cambios**.
 
 ---
@@ -12,7 +12,7 @@
 ### Terminado y funcionando
 
 - Infraestructura Quasar + Vite + Vue 3 + Pinia + Vue Router (hash).
-- Autenticación JWT: login, `userInfo`, refresh token automático en interceptor, logout, guards de ruta (`requiresAuth`, `requiresGuest`).
+- Autenticación JWT: login, `userInfo`, refresh token automático en interceptor, logout, guards de ruta (`requiresAuth`, `requiresGuest`). Fase 3: store `auth` y `AuthService` tipados (`src/types/auth.ts`), tokens centralizados en `src/utils/tokenStorage.ts`, `RouteMeta` tipado en `src/router/types.d.ts`.
 - Layout principal con header, drawer, menú jerárquico (nomencladores, entidades, almacén) y footer. Menú de usuario con configuración, ayuda y cerrar sesión.
 - Páginas: Login, Inicio, Ayuda, Configuración, 404.
 - Módulo **Nomencladores** (10 entidades): provincia, municipio, organismo, banco, tipo de cuenta, moneda, vehículo, exento, comprobante, forma de pago. Cada una con tabla, búsqueda, alta, edición y baja.
@@ -46,6 +46,15 @@
 
 Formato: `## [AAAA-MM-DD] — <título>`
 Incluye: agente/persona, archivos tocados, motivo, cómo se probó y riesgos.
+
+### [2026-12-22] — Fase 3: stores de Pinia y autenticación tipados
+- **Agente:** Buffy (refactor TS, fork `peaje-front`).
+- **Archivos:** `src/types/auth.ts` (nuevo); `src/utils/tokenStorage.ts` (nuevo); `src/stores/auth.ts`; `src/services/auth.service.ts`; `src/boot/axios.ts`; `src/router/types.d.ts` (nuevo); `AGENT_CONTEXT.md`.
+- **Motivo:** el store de auth tenía tipos repetidos en `setUser`, el servicio devolvía `any` y los tokens se leían con `localStorage` directo en varios sitios.
+- **Cambios:** `AuthUser`, `LoginResponse` y `ChangePasswordPayload` en `src/types/auth.ts`. `tokenStorage` agrupa `getAccessToken`, `getRefreshToken`, `saveTokens` y `clearTokens`. El store usa `AuthState` y `tokenStorage` con las mismas acciones y firmas. `AuthService` tipa sus métodos y usa `ChangePasswordPayload`; mismos endpoints. `boot/axios.ts` lee tokens con `tokenStorage`; misma lógica de refresh y logout. `RouteMeta` declara `requiresAuth`, `requiresGuest`, `breadcrumb` e `icon`. Sin cambios en consumidores ni en lógica de negocio.
+- **Commits:** `feat(types): agregar tipos de autenticación y tokenStorage` (`cdbf672`), `refactor(auth): tipar store y servicio de autenticación` (`10c1d71`), `refactor(axios): leer tokens con tokenStorage` (`e419d4d`) y `feat(router): tipar RouteMeta` (`0b46d39`).
+- **Pruebas:** `npx vue-tsc --noEmit` (código 0), `npm run lint` (código 0) y búsqueda de `localStorage` limitada a `src/utils/tokenStorage.ts`. Sin prueba en navegador.
+- **Riesgos:** el interceptor de refresh y el store dependen de `tokenStorage`; si se cambia una clave, debe hacerse solo en ese helper. Probar login, logout, refresh y guards en navegador.
 
 ### [2026-12-22] — Fase 2: catálogos por servicios tipados
 - **Agente:** Buffy (refactor TS, fork `peaje-front`).
