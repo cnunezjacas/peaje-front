@@ -1,6 +1,20 @@
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'utils/string';
 
-export const DETAILS_CONFIG = {
+export interface DetailField {
+  key: string;
+  label: string;
+  format?: (val: any, row?: any) => string;
+}
+
+export interface EntityDetailsConfig {
+  key: string;
+  title: string;
+  icon: string;
+  minWidth: string;
+  fields: DetailField[];
+}
+
+export const DETAILS_CONFIG: Record<string, EntityDetailsConfig> = {
   /* ============================================ */
   // ==== NOMENCLADORES ====
   /* ============================================ */
@@ -181,14 +195,14 @@ export const DETAILS_CONFIG = {
   return str.match(/.{1,4}/g)?.join('-') || val
 } */
 
-const formatCurrency = (val) => {
+const formatCurrency = (val: any): string => {
   if (!val) return '-';
   const result = String(val + ' $');
   return result;
 };
 
 // Función para obtener config por ruta
-export const getDetailsConfig = (routePath) => {
+export const getDetailsConfig = (routePath: string): EntityDetailsConfig | null => {
   const path = routePath.toLowerCase();
   //alert(path)
   return Object.values(DETAILS_CONFIG).find((cfg) => path.includes(cfg.key)) || null;

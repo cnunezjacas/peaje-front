@@ -226,7 +226,7 @@ import { useNotify } from 'src/utils/notify/notify.js';
 
 // Componente y configuración de detalles
 import DialogDetails from 'src/components/shared/DialogDetails.vue';
-import { getDetailsConfig } from 'src/config/detailsConfig.js';
+import { getDetailsConfig } from 'src/config/detailsConfig';
 
 /* ============================================================ */
 /*  ==== DECLARACIONES ==== */

@@ -348,7 +348,7 @@ import {
 } from 'src/utils/import_files_nomenclador.js';
 //Importar componente y config
 import DialogDetails from 'src/components/shared/DialogDetails.vue';
-import { getDetailsConfig } from 'src/config/detailsConfig.js';
+import { getDetailsConfig } from 'src/config/detailsConfig';
 import { useNotify } from 'src/utils/notify/notify.js';
 import { getPath } from 'utils/utils_routs/utils_routs';
 import { useTableExport } from 'src/composables/useTableExport.js';
