@@ -2,7 +2,7 @@
   <div class="">
     <q-dialog v-model="dialog" persistent ref="refDialogoEdit" :backdrop-filter="backdropFilter">
       <q-card class="my-dialog-card">
-        <q-card-section class="row items-center text-white q-pb-none text-h6 bg-green-5 q-pa-md">
+        <q-card-section class="row items-center text-white q-pb-none text-h6 first-color q-pa-md">
           <span class="icon-text q-mx-sm">
             <q-icon name="note_add" />
           </span>
@@ -17,7 +17,7 @@
               <q-input
                 v-model="TextNombre_exento"
                 ref="textNombre_exento"
-                color="green"
+                color="blue-8"
                 :rules="validaciones_generales.rulesFullTextAndNumber"
                 type="text"
                 :label="STRINGS.name"
@@ -28,7 +28,7 @@
               <q-input
                 ref="textCodigo_exento"
                 v-model="TextCodigo_exento"
-                color="green"
+                color="blue-8"
                 type="text"
                 :rules="validaciones_generales.rulesOnlyUppercase"
                 :label="STRINGS.code"
@@ -44,7 +44,7 @@
                 ref="textNomenclador_exento"
                 :options="options"
                 :rules="validaciones_generales.rulesNoEmpty"
-                color="green"
+                color="blue-8"
                 :label="STRINGS.nomenclator"
                 @onchange="checkStatusInputs"
                 outlined
@@ -64,7 +64,7 @@
                   v-model="TextDetalles_exento"
                   :rules="validaciones_generales.rulesNoEmpty"
                   class="q-pa-md"
-                  color="green"
+                  color="blue-8"
                   autogrow
                   @keyup="checkStatusInputs"
                 />
@@ -74,14 +74,14 @@
         </q-card-section>
 
         <q-card-section>
-          <div class="flex justify-start">
+          <div class="flex justify-between">
             <div class="">
               <q-btn
                 icon="check"
                 :class="disabledBtnSave"
                 @click="CheckData()"
                 :label="STRINGS.save"
-                color="green"
+                color="blue-8"
               />
             </div>
 
@@ -103,31 +103,36 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue'
-import { STRINGS } from 'utils/string.js'
-import { useApi } from 'src/composables/useApi'
-import CheckField from 'src/utils/utils_axios/nomencladores/CheckField.js'
-import { expRegulares } from 'src/utils/expresiones_regulares.js'
-import { useNotify } from 'src/utils/notify/notify.js'
-import validaciones_generales from 'src/utils/validaciones_generales'
+import { ref, watch } from 'vue';
+import { STRINGS } from 'utils/string.js';
+import { useApi } from 'src/composables/useApi';
+import CheckField from 'src/utils/utils_axios/nomencladores/CheckField.js';
+import { expRegulares } from 'src/utils/expresiones_regulares.js';
+import { useNotify } from 'src/utils/notify/notify.js';
+import validaciones_generales from 'src/utils/validaciones_generales';
 
 /* =================================================== */
 /*  ===== DECLARACIONES ===== */
 /* =================================================== */
-const { notify_success, notify_error } = useNotify()
-const { fetchData, patchData } = useApi()
+const { notify_success, notify_error } = useNotify();
+const { fetchData, patchData } = useApi();
 
-const emit = defineEmits(['ActualizarTabla'])
+const emit = defineEmits(['ActualizarTabla']);
 
 /**
  * Verifica si el código del exento ya existe en la base de datos
  * @returns {Promise<boolean>} true si el código existe, false si está disponible
  */
 const CheckCode = async () => {
-  const url = STRINGS.urlApiExento
-  const result = await CheckField(url, STRINGS.codigoBD, String(TextCodigo_exento.value), fetchData)
-  return result
-}
+  const url = STRINGS.urlApiExento;
+  const result = await CheckField(
+    url,
+    STRINGS.codigoBD,
+    String(TextCodigo_exento.value),
+    fetchData,
+  );
+  return result;
+};
 
 /**
  * Valida los datos antes de enviarlos al backend
@@ -139,16 +144,16 @@ const CheckData = async () => {
     // Solo verificar código duplicado si el código cambió
     if (InputDifferent() && TextCodigo_exento.value !== TextCodigo_exento_copy.value) {
       if (await CheckCode()) {
-        notify_error(STRINGS.codigoRepetido)
-        return textCodigo_exento.value.focus()
+        notify_error(STRINGS.codigoRepetido);
+        return textCodigo_exento.value.focus();
       } else {
-        SendData()
+        SendData();
       }
     } else {
-      SendData()
+      SendData();
     }
   }
-}
+};
 
 /**
  * Envía los datos actualizados del exento al backend mediante PATCH
@@ -156,26 +161,26 @@ const CheckData = async () => {
  * Cierra el diálogo y resetea el formulario si la operación es exitosa
  */
 const SendData = async () => {
-  const newItem = {
+  const updateItem = {
     nombre: TextNombre_exento.value,
     codigo: TextCodigo_exento.value.toUpperCase(),
     nomenclador: Number(TextNomenclador_exento.value),
     detalles: TextDetalles_exento.value,
-  }
+  };
 
   try {
-    const { data, error } = await patchData(STRINGS.urlApiExento + '/' + Text_Id.value, newItem)
+    const { data, error } = await patchData(`${STRINGS.urlApiExento}/${_id.value}`, updateItem);
 
-    if (!data && error) notify_error(`${STRINGS.errorEdit} ${STRINGS.exempt}`)
+    if (!data && error) notify_error(`${STRINGS.errorEdit} ${STRINGS.exempt}`);
 
-    emit('ActualizarTabla', true)
-    notify_success(`${STRINGS.exempt} ${STRINGS.successEdit}`)
-    Reset()
+    emit('ActualizarTabla', true);
+    notify_success(`${STRINGS.exempt} ${STRINGS.successEdit}`);
+    Reset();
   } catch (error) {
-    console.error(`Error al actualizar item ${STRINGS.exempt}:`, error)
-    notify_error(`${STRINGS.errorEdit} ${STRINGS.exempt}`)
+    console.error(`Error al actualizar item ${STRINGS.exempt}:`, error);
+    notify_error(`${STRINGS.errorEdit} ${STRINGS.exempt}`);
   }
-}
+};
 
 /**
  * Abre el diálogo de edición y carga los datos del exento seleccionado
@@ -187,21 +192,21 @@ const SendData = async () => {
  * @param {string} id - ID único del exento en la base de datos
  */
 const getUpDialogEdit = (row) => {
-  backdropFilter.value = list
-  dialog.value = true
+  backdropFilter.value = list;
+  dialog.value = true;
 
-  TextNombre_exento.value = row.nombre
-  TextCodigo_exento.value = row.codigo
-  TextNomenclador_exento.value = row.nomenclador
-  TextDetalles_exento.value = row.detalles
-  Text_Id.value = row._id
+  TextNombre_exento.value = row.nombre;
+  TextCodigo_exento.value = row.codigo;
+  TextNomenclador_exento.value = row.nomenclador;
+  TextDetalles_exento.value = row.detalles;
+  _id.value = row.id;
 
   // Guardar copias para comparar cambios
-  TextNombre_exento_copy.value = row.nombre
-  TextCodigo_exento_copy.value = row.codigo
-  TextNomenclador_exento_copy.value = row.nomenclador
-  TextDetalles_exento_copy.value = row.detalles
-}
+  TextNombre_exento_copy.value = row.nombre;
+  TextCodigo_exento_copy.value = row.codigo;
+  TextNomenclador_exento_copy.value = row.nomenclador;
+  TextDetalles_exento_copy.value = row.detalles;
+};
 
 /**
  * Valida que todos los campos obligatorios no estén vacíos
@@ -214,9 +219,9 @@ const InputEmpty = () => {
     String(TextNomenclador_exento.value).trim() !== '' &&
     TextDetalles_exento.value.trim() !== ''
   )
-    return true
-  else return false
-}
+    return true;
+  else return false;
+};
 
 /**
  * Compara los valores actuales con las copias originales para detectar cambios
@@ -229,8 +234,8 @@ const InputDifferent = () => {
     String(TextNomenclador_exento.value).trim() ===
       String(TextNomenclador_exento_copy.value).trim() &&
     TextDetalles_exento.value.trim() === TextDetalles_exento_copy.value.trim()
-  )
-}
+  );
+};
 
 /**
  * Valida que los campos cumplan con las expresiones regulares
@@ -242,9 +247,9 @@ const InputRegularExpressions = () => {
     expRegulares.onlyUppercase.test(TextCodigo_exento.value) &&
     expRegulares.TextAndNumber.test(TextNombre_exento.value)
   )
-    return true
-  else return false
-}
+    return true;
+  else return false;
+};
 
 /**
  * Verifica el estado completo del formulario y habilita/deshabilita el botón guardar
@@ -252,57 +257,57 @@ const InputRegularExpressions = () => {
  * @returns {string} cadena vacía si es válido, o STRINGS.desabilitar si no lo es
  */
 const checkStatusInputs = () => {
-  const isValid = InputEmpty() && InputRegularExpressions() && InputDifferent()
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar
-  return disabledBtnSave.value
-}
+  const isValid = InputEmpty() && InputRegularExpressions() && InputDifferent();
+  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  return disabledBtnSave.value;
+};
 
 /**
  * Limpia todos los campos del formulario y restablece el estado del botón
  * Cierra el diálogo después de un submit exitoso
  */
 const Reset = () => {
-  dialog.value = false
-  TextCodigo_exento.value = ''
-  TextNombre_exento.value = ''
-  TextNomenclador_exento.value = ''
-  TextDetalles_exento.value = ''
-  disabledBtnSave.value = STRINGS.desabilitar
-}
+  dialog.value = false;
+  TextCodigo_exento.value = '';
+  TextNombre_exento.value = '';
+  TextNomenclador_exento.value = '';
+  TextDetalles_exento.value = '';
+  disabledBtnSave.value = STRINGS.desabilitar;
+};
 
 /* Dialog */
-const dialog = ref(false)
-const backdropFilter = ref(null)
-const list = STRINGS.OpacityDialog
-const refDialogoEdit = ref(null)
+const dialog = ref(false);
+const backdropFilter = ref(null);
+const list = STRINGS.OpacityDialog;
+const refDialogoEdit = ref(null);
 
 // V-model
-const TextCodigo_exento = ref('')
-const TextNombre_exento = ref('')
-const TextNomenclador_exento = ref(null)
-const TextDetalles_exento = ref('')
-const Text_Id = ref('') // TODO: Considerar renombrar a IdExento para mayor claridad
+const TextCodigo_exento = ref('');
+const TextNombre_exento = ref('');
+const TextNomenclador_exento = ref(null);
+const TextDetalles_exento = ref('');
+const _id = ref(''); // TODO: Considerar renombrar a IdExento para mayor claridad
 
 // Copias de valores originales para detectar cambios
-const TextCodigo_exento_copy = ref('')
-const TextNombre_exento_copy = ref('')
-const TextNomenclador_exento_copy = ref(null)
-const TextDetalles_exento_copy = ref('')
+const TextCodigo_exento_copy = ref('');
+const TextNombre_exento_copy = ref('');
+const TextNomenclador_exento_copy = ref(null);
+const TextDetalles_exento_copy = ref('');
 
 // refs para acceso directo a los inputs
-const textNombre_exento = ref(null)
-const textCodigo_exento = ref(null)
-const textDetalles_exento = ref(null)
-const textNomenclador_exento = ref(null)
+const textNombre_exento = ref(null);
+const textCodigo_exento = ref(null);
+const textDetalles_exento = ref(null);
+const textNomenclador_exento = ref(null);
 
-const options = [1, 2, 3, 4]
-const disabledBtnSave = ref(STRINGS.desabilitar)
+const options = [1, 2, 3, 4];
+const disabledBtnSave = ref(STRINGS.desabilitar);
 
 watch(TextNomenclador_exento, () => {
-  checkStatusInputs()
-})
+  checkStatusInputs();
+});
 
 defineExpose({
   getUpDialogEdit,
-})
+});
 </script>

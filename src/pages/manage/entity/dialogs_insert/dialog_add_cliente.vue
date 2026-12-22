@@ -8,7 +8,7 @@
       :backdrop-filter="backdropFilter"
     >
       <q-card class="my-dialog-card">
-        <q-card-section class="row items-center text-white q-pb-none text-h6 bg-green-5 q-pa-md">
+        <q-card-section class="row items-center text-white q-pb-none text-h6 first-color q-pa-md">
           <span class="icon-text q-mx-sm">
             <q-icon name="note_add" />
           </span>
@@ -23,7 +23,7 @@
             <div class="col-3">
               <q-input
                 v-model="TextNombre_cliente"
-                color="green"
+                color="blue-8"
                 type="text"
                 :rules="validacionesGenerales.rulesOnlyText"
                 lazy-rules
@@ -35,7 +35,7 @@
             <div class="col-2">
               <q-input
                 v-model="TextCodigo_cliente"
-                color="green"
+                color="blue-8"
                 type="text"
                 :rules="validacionesGenerales.rulesNumberAndHyphen"
                 :label="STRINGS.codigo_cliente"
@@ -47,7 +47,7 @@
             <div class="col-2">
               <q-select
                 v-model="TextCategoria_cliente"
-                color="green"
+                color="blue-8"
                 :options="options"
                 :rules="validacionesGenerales.rulesNoEmpty"
                 lazy-rules
@@ -59,7 +59,7 @@
             <div class="col-1">
               <q-input
                 v-model="TextSiglas_cliente"
-                color="green"
+                color="blue-8"
                 type="text"
                 :rules="validacionesGenerales.rulesOnlyUppercase"
                 lazy-rules
@@ -71,7 +71,7 @@
             <div class="col-2">
               <q-select
                 v-model="TextEstacion_cliente"
-                color="green"
+                color="blue-8"
                 :options="options"
                 disable
                 :rules="validacionesGenerales.rulesNoEmpty"
@@ -93,7 +93,7 @@
                 <div class="col-2 q-mb-xl">
                   <q-select
                     v-model="TextOrganismo_cliente"
-                    color="green"
+                    color="blue-8"
                     :options="optionsOrganismo"
                     :rules="validacionesGenerales.rulesNoEmpty"
                     lazy-rules
@@ -105,7 +105,7 @@
                 <div class="col-3 q-mb-xl">
                   <q-input
                     v-model="TextIdTributaria_cliente"
-                    color="green"
+                    color="blue-8"
                     type="text"
                     :rules="validacionesGenerales.rulesOnlyNumbers"
                     lazy-rules
@@ -117,7 +117,7 @@
                 <div class="col-3 q-mb-xl">
                   <q-input
                     v-model="TextRegistroComercial_cliente"
-                    color="green"
+                    color="blue-8"
                     type="text"
                     :rules="validacionesGenerales.rulesFullTextAndNumber"
                     lazy-rules
@@ -129,7 +129,7 @@
                 <div class="col-3 q-mb-xl">
                   <q-input
                     v-model="TextRegistroMercantil_cliente"
-                    color="green"
+                    color="blue-8"
                     type="text"
                     :rules="validacionesGenerales.rulesFullTextAndNumber"
                     lazy-rules
@@ -143,7 +143,7 @@
                 <div class="col-2 q-mb-xl">
                   <q-select
                     v-model="TextSelectNombre_prov"
-                    color="green"
+                    color="blue-8"
                     :options="optionsProvincia"
                     :rules="validacionesGenerales.rulesNoEmpty"
                     lazy-rules
@@ -155,7 +155,7 @@
                 <div class="col-2 q-mb-xl">
                   <q-select
                     v-model="TextSelectNombre_mun"
-                    color="green"
+                    color="blue-8"
                     :options="optionsMunicipio"
                     :disable="optionsMunicipio.length === 0 ? true : disabledSelectMun"
                     :rules="validacionesGenerales.rulesNoEmpty"
@@ -168,7 +168,7 @@
                 <div class="col-7 q-mb-xl">
                   <q-input
                     v-model="TextDireccion_cliente"
-                    color="green"
+                    color="blue-8"
                     type="text"
                     :rules="validacionesGenerales.rulesAddress"
                     lazy-rules
@@ -195,7 +195,7 @@
                       <q-input
                         v-model="TextCuenta_CUC"
                         ref="textCuenta_CUC"
-                        color="green"
+                        color="blue-8"
                         maxlength="19"
                         type="text"
                         :rules="validacionesGenerales.rulesCardOfBank"
@@ -208,7 +208,7 @@
                       <q-input
                         ref="textCuenta_CUP"
                         v-model="TextCuenta_CUP"
-                        color="green"
+                        color="blue-8"
                         type="text"
                         :rules="validacionesGenerales.rulesCardOfBank"
                         :label="STRINGS.cuenta"
@@ -230,7 +230,7 @@
                 :class="disabledBtnSave"
                 @click="SendData()"
                 :label="STRINGS.save"
-                color="green"
+                color="blue-8"
               />
             </div>
 

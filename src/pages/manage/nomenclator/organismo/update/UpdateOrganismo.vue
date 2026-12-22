@@ -2,7 +2,7 @@
   <div class="">
     <q-dialog v-model="dialog" persistent :backdrop-filter="backdropFilter" class="dialog-lg">
       <q-card class="my-dialog-card">
-        <q-card-section class="row items-center text-white q-pb-none text-h6 bg-green-5 q-pa-md">
+        <q-card-section class="row items-center text-white q-pb-none text-h6 first-color q-pa-md">
           <span class="icon-text q-mx-sm">
             <q-icon name="edit" />
           </span>
@@ -17,7 +17,7 @@
               <q-input
                 v-model="TextNombreAbrOrg"
                 ref="textNombre_AbrOrg"
-                color="green"
+                color="blue-8"
                 :rules="validaciones_generales.rulesOnlyUppercase"
                 type="text"
                 :label="STRINGS.nombre_abreviado"
@@ -27,7 +27,7 @@
             <div class="col-8">
               <q-input
                 v-model="TextNombreOrg"
-                color="green"
+                color="blue-8"
                 type="text"
                 :rules="validaciones_generales.rulesOnlyText"
                 :label="STRINGS.name"
@@ -38,14 +38,14 @@
         </q-card-section>
 
         <q-card-section>
-          <div class="flex justify-start">
+          <div class="flex justify-between">
             <div class="">
               <q-btn
                 icon="check"
                 :class="disabledBtnSave"
                 @click="CheckData()"
                 :label="STRINGS.save"
-                color="green"
+                color="blue-8"
               />
             </div>
 
@@ -67,35 +67,35 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import { STRINGS } from 'utils/string.js'
-import { useApi } from 'composables/useApi.js'
-import { expRegulares } from 'src/utils/expresiones_regulares.js'
-import CheckField from 'src/utils/utils_axios/nomencladores/CheckField'
-import validaciones_generales from 'src/utils/validaciones_generales'
-import { useNotify } from 'src/utils/notify/notify.js'
+import { ref } from 'vue';
+import { STRINGS } from 'utils/string.js';
+import { useApi } from 'composables/useApi.js';
+import { expRegulares } from 'src/utils/expresiones_regulares.js';
+import CheckField from 'src/utils/utils_axios/nomencladores/CheckField';
+import validaciones_generales from 'src/utils/validaciones_generales';
+import { useNotify } from 'src/utils/notify/notify.js';
 
 /* =================================================== */
 /*  ===== DECLARACIONES ===== */
 /* =================================================== */
-const { notify_success, notify_error } = useNotify()
+const { notify_success, notify_error } = useNotify();
 
 //  Inicializar el composable
-const { patchData, fetchData } = useApi()
+const { patchData, fetchData } = useApi();
 
-const emit = defineEmits(['ActualizarTabla'])
+const emit = defineEmits(['ActualizarTabla']);
 
 /* función para verificar si un valor existe en la API */
 const CheckCode = async () => {
-  const url = STRINGS.urlApiOrganismo
+  const url = STRINGS.urlApiOrganismo;
   const result = await CheckField(
     url,
     STRINGS.acronym.toLocaleLowerCase(),
     String(TextNombreAbrOrg.value),
     fetchData,
-  )
-  return result
-}
+  );
+  return result;
+};
 
 /* Comprueba que existan cambios y que el código key no sea repetido */
 const CheckData = async () => {
@@ -104,64 +104,64 @@ const CheckData = async () => {
     if (InputDifferent() && TextNombreAbrOrg.value !== TextNombreAbrOrg_copy.value) {
       if (await CheckCode()) {
         // Mostrar mensaje de error o alertar al usuario
-        notify_error(STRINGS.codigoRepetido)
-        return textNombre_AbrOrg.value.focus()
+        notify_error(STRINGS.codigoRepetido);
+        return textNombre_AbrOrg.value.focus();
       } else {
-        SendData()
+        SendData();
       }
     } else {
-      SendData()
+      SendData();
     }
   }
-}
+};
 
 /*Funcion de procesado de Datos*/
 const SendData = async () => {
   const newItem = {
     nombre: TextNombreOrg.value.toUpperCase(),
     siglas: TextNombreAbrOrg.value,
-  }
+  };
 
   try {
-    const { data, error } = await patchData(STRINGS.urlApiOrganismo + '/' + _id.value, newItem) // POST /items
+    const { data, error } = await patchData(`${STRINGS.urlApiOrganismo}/${_id.value}`, newItem); // POST /items
 
-    if (!data && error) return notify_error(`${STRINGS.errorEdit} ${STRINGS.body}`)
+    if (!data && error) return notify_error(`${STRINGS.errorEdit} ${STRINGS.body}`);
 
-    emit('ActualizarTabla', true)
-    notify_success(`${STRINGS.body} ${STRINGS.successEdit}`)
-    Reset()
+    emit('ActualizarTabla', true);
+    notify_success(`${STRINGS.body} ${STRINGS.successEdit}`);
+    Reset();
   } catch (error) {
-    console.error(`Error al actualizar item ${STRINGS.body}:`, error)
-    notify_error(`${STRINGS.errorEdit} ${STRINGS.body}`)
+    console.error(`Error al actualizar item ${STRINGS.body}:`, error);
+    notify_error(`${STRINGS.errorEdit} ${STRINGS.body}`);
   }
-}
+};
 
 /*Función que levanta el dialogo*/
 const getUpDialogEdit = (row) => {
-  backdropFilter.value = list
-  dialog.value = true
+  backdropFilter.value = list;
+  dialog.value = true;
 
-  TextNombreAbrOrg.value = row.siglas
-  TextNombreOrg.value = row.nombre
-  _id.value = row._id
+  TextNombreAbrOrg.value = row.siglas;
+  TextNombreOrg.value = row.nombre;
+  _id.value = row.id;
 
-  TextNombreOrg_copy.value = row.siglas
-  TextNombreAbrOrg_copy.value = row.nombre
-}
+  TextNombreOrg_copy.value = row.nombre;
+  TextNombreAbrOrg_copy.value = row.siglas;
+};
 
 //Función para comprobar que los campos no estén vacíos
 const InputEmpty = () => {
-  if (TextNombreAbrOrg.value !== '' && TextNombreOrg.value !== '') return true
-  else return false
-}
+  if (TextNombreAbrOrg.value !== '' && TextNombreOrg.value !== '') return true;
+  else return false;
+};
 
 /* Función para evaluar que los campos hallan sido modificados */
 const InputDifferent = () => {
   return !(
     TextNombreAbrOrg.value === TextNombreAbrOrg_copy.value &&
     TextNombreOrg.value === TextNombreOrg_copy.value
-  )
-}
+  );
+};
 
 //Función para comprobar que los campos sean válidos
 const InputRegularExpressions = () => {
@@ -169,47 +169,47 @@ const InputRegularExpressions = () => {
     expRegulares.onlyText.test(TextNombreOrg.value) &&
     expRegulares.onlyUppercase.test(TextNombreAbrOrg.value)
   )
-    return true
-  else return false
-}
+    return true;
+  else return false;
+};
 
 //Función para comprobar los campos y habilitar botón GUARDAR
 const checkStatusInputs = () => {
-  const isValid = InputEmpty() && InputRegularExpressions() && InputDifferent()
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar
-  return disabledBtnSave.value
-}
+  const isValid = InputEmpty() && InputRegularExpressions() && InputDifferent();
+  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  return disabledBtnSave.value;
+};
 
 /*Función para limpiar los campos del dialogo luego del submit*/
 const Reset = () => {
-  dialog.value = false
-  TextNombreOrg.value = ''
-  TextNombreAbrOrg.value = ''
-  disabledBtnSave.value = STRINGS.desabilitar
-}
+  dialog.value = false;
+  TextNombreOrg.value = '';
+  TextNombreAbrOrg.value = '';
+  disabledBtnSave.value = STRINGS.desabilitar;
+};
 
 /* Variables del dialogo */
-const dialog = ref(false)
-const list = STRINGS.OpacityDialog
-const backdropFilter = ref(null)
+const dialog = ref(false);
+const list = STRINGS.OpacityDialog;
+const backdropFilter = ref(null);
 
 //Campos Originales
-const TextNombreOrg = ref('')
-const TextNombreAbrOrg = ref('')
-const _id = ref('')
+const TextNombreOrg = ref('');
+const TextNombreAbrOrg = ref('');
+const _id = ref('');
 
 //Campos Copias
-const TextNombreOrg_copy = ref('')
-const TextNombreAbrOrg_copy = ref('')
+const TextNombreOrg_copy = ref('');
+const TextNombreAbrOrg_copy = ref('');
 
 /* Referencia del campo key */
-const textNombre_AbrOrg = ref(null)
+const textNombre_AbrOrg = ref(null);
 
 /* Referencia del botón de enviar datos */
-const disabledBtnSave = ref(STRINGS.desabilitar)
+const disabledBtnSave = ref(STRINGS.desabilitar);
 
 /* Método para exponer funciones al componente Padre */
 defineExpose({
   getUpDialogEdit,
-})
+});
 </script>

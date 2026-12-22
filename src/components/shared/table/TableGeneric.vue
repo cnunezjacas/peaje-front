@@ -9,7 +9,7 @@
 
     <!-- Spinner de carga mientras se obtienen los datos -->
     <div v-if="props.Loading" class="flex justify-center items-center" style="height: 300px">
-      <q-spinner size="50px" color="green" />
+      <q-spinner size="50px" color="blue" />
     </div>
 
     <!-- Tabla principal con scroll virtual y selección única -->
@@ -28,7 +28,7 @@
       @update:selected="onSelectedRowsChange"
       class="shadow-2 custom-horizontal-lines my-sticky-virtscroll-table"
       virtual-scroll
-      table-header-class="bg-green-10 text-white"
+      table-header-class="second-color text-white"
       ref="tableRef"
       flat
       bordered
@@ -158,7 +158,7 @@ defineExpose({
 
   .q-table__top,
   thead tr:first-child th /* bg color is important for th; just specify one */
-    background-color: #1b5e20
+    background-color: #04499c
 
   thead tr th
     position: sticky

@@ -2,7 +2,7 @@
   <div class="">
     <q-dialog v-model="dialog" persistent :backdrop-filter="backdropFilter">
       <q-card>
-        <q-card-section class="row items-center text-white q-pb-none text-h6 bg-green-5 q-pa-md">
+        <q-card-section class="row items-center text-white q-pb-none text-h6 first-color q-pa-md">
           <span class="icon-text q-mx-sm">
             <q-icon name="delete" />
           </span>
@@ -14,7 +14,7 @@
         <q-card-section>
           <div class="row flex justify-center">
             <div class="col-12 text-center">
-              <q-icon name="help" color="green" size="3rem" />
+              <q-icon name="help" color="blue-8" size="3rem" />
             </div>
 
             <div class="col-12 text-center q-pt-md">
@@ -32,13 +32,13 @@
         </q-card-section>
 
         <q-card-section>
-          <div class="flex justify-center">
+          <div class="flex justify-between">
             <div class="">
               <q-btn
                 icon="check"
                 @click="DeleteItem"
                 :label="STRINGS.access"
-                color="green"
+                color="blue-8"
                 :size="STRINGS.SizeBottom"
               />
             </div>
@@ -97,6 +97,11 @@ const API_URL_MAP = {
   //ESTACIONES
   [STRINGS.estacionesLowercase]: STRINGS.urlApiEstacion,
   [STRINGS.cuentaLowercase]: STRINGS.urlApiCuenta,
+
+  //STORE
+  [STRINGS.tarjeta_blancaLowercase]: STRINGS.urlApiTarjetaBlanca,
+  [STRINGS.tarjeta_producidaLowercase]: STRINGS.urlApiTarjetaProducida,
+  [STRINGS.proveedorLowercase]: STRINGS.urlApiProveedor,
 };
 
 /**
@@ -112,16 +117,17 @@ const DeleteItem = async () => {
       return Reset();
     }
 
-    const { data, error } = await deleteData(`${url}/${idDelete.value}`);
+    const { /* data */ error } = await deleteData(`${url}/${idDelete.value}`);
 
-    if (data && !error) {
+    if (!error) {
       notify_success(STRINGS.successDelete);
       emit('ActualizarTabla', true);
     } else {
       notify_error(STRINGS.errorDelete);
+      console.error(error);
     }
   } catch (error) {
-    console.error('Error al eliminar item:', error);
+    console.error('Error al eliminar el elemento:', error);
     notify_error(STRINGS.errorDelete);
   }
 
@@ -135,7 +141,7 @@ const DeleteItem = async () => {
  */
 const getUpDialogDelete = async (row, path) => {
   // Extraer ID y segmentos de ruta
-  idDelete.value = row._id;
+  idDelete.value = row.id;
   Ruta.value = path;
   CategoryItemDelete.value = Ruta.value[1];
   AutenticCategoryItemDelete.value = Ruta.value[1];

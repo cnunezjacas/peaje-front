@@ -8,7 +8,7 @@
       :style="{ '--q-dialog-max-width': '800px' }"
     >
       <q-card class="my-dialog-card">
-        <q-card-section class="row items-center text-white q-pb-none text-h6 bg-green-5 q-pa-md">
+        <q-card-section class="row items-center text-white q-pb-none text-h6 first-color q-pa-md">
           <span class="icon-text q-mx-sm">
             <q-icon name="note_add" />
           </span>
@@ -25,7 +25,7 @@
               <q-input
                 v-model="TextTitularCuenta"
                 ref="textTitularCuenta"
-                color="green"
+                color="blue-8"
                 type="text"
                 :rules="validaciones_generales.rulesOnlyText"
                 :label="STRINGS.titular"
@@ -37,7 +37,7 @@
               <q-select
                 v-model="TextTipoCuenta"
                 ref="textTipoCuenta"
-                color="green"
+                color="blue-8"
                 :options="optionsAccount"
                 type="text"
                 :rules="validaciones_generales.rulesNoEmpty"
@@ -50,7 +50,7 @@
               <q-select
                 v-model="TextBanco"
                 ref="textBanco"
-                color="green"
+                color="blue-8"
                 :options="optionsBanco"
                 type="text"
                 :rules="validaciones_generales.rulesNoEmpty"
@@ -63,7 +63,7 @@
               <q-input
                 v-model="TextCuenta"
                 ref="textCuenta"
-                color="green"
+                color="blue-8"
                 maxlength="19"
                 type="text"
                 :rules="validaciones_generales.rulesCardOfBank"
@@ -82,7 +82,7 @@
                 :class="disabledBtnSave"
                 @click="SendData()"
                 :label="STRINGS.save"
-                color="green"
+                color="blue-8"
               />
             </div>
 
@@ -104,42 +104,42 @@
 </template>
 
 <script setup>
-import { ref, onBeforeMount, watch } from 'vue'
-import { STRINGS } from 'utils/string.js'
-import CheckBankAccount from 'utils/utils_axios/entity/CheckBankAccount'
-import FormatCardNumberBank from 'utils/utils_axios/entity/FormatCardNumberBank'
-import { expRegulares } from 'src/utils/expresiones_regulares.js'
-import getNomenclator from 'src/utils/utils_axios/nomencladores/getNomenclator'
-import validaciones_generales from 'src/utils/validaciones_generales'
-import { useApi } from 'src/composables/useApi'
-import { useNotify } from 'src/utils/notify/notify.js'
+import { ref, onBeforeMount, watch } from 'vue';
+import { STRINGS } from 'utils/string.js';
+import CheckBankAccount from 'utils/utils_axios/entity/CheckBankAccount';
+import FormatCardNumberBank from 'utils/utils_axios/entity/FormatCardNumberBank';
+import { expRegulares } from 'src/utils/expresiones_regulares.js';
+import getNomenclator from 'src/utils/utils_axios/nomencladores/getNomenclator';
+import validaciones_generales from 'src/utils/validaciones_generales';
+import { useApi } from 'src/composables/useApi';
+import { useNotify } from 'src/utils/notify/notify.js';
 
 /* =================================================== */
 /*  ===== DECLARACIONES REF ===== */
 /* =================================================== */
-const { notify_success, notify_error } = useNotify()
-const { postData, fetchData } = useApi()
+const { notify_success, notify_error } = useNotify();
+const { postData, fetchData } = useApi();
 
 /**
  * Carga todos los bancos disponibles para el select
  */
 const LoadBank = async () => {
-  optionsBanco.value = await getNomenclator.LoadBank()
-}
+  optionsBanco.value = await getNomenclator.LoadBank();
+};
 
 /**
  * Carga todos los tipos de cuenta disponibles para el select
  */
 const LoadTypeAccount = async () => {
-  optionsAccount.value = await getNomenclator.LoadTypeAccount()
-}
+  optionsAccount.value = await getNomenclator.LoadTypeAccount();
+};
 
 onBeforeMount(() => {
-  LoadBank()
-  LoadTypeAccount()
-})
+  LoadBank();
+  LoadTypeAccount();
+});
 
-const emit = defineEmits(['ActualizarTabla'])
+const emit = defineEmits(['ActualizarTabla']);
 
 /**
  * Verifica si el número de cuenta ya existe para el banco seleccionado
@@ -151,9 +151,9 @@ const CheckAccount = async () => {
     TextBanco.value['value'], //Id de Banco
     await FormatCardNumberBank(TextCuenta.value), //Numero de cuenta bancaria
     fetchData, //USE-API
-  )
-  return Account
-}
+  );
+  return Account;
+};
 
 /**
  * Procesa y envía los datos del formulario al backend para crear una nueva cuenta
@@ -165,55 +165,55 @@ const SendData = async () => {
       const newItem = {
         titular: TextTitularCuenta.value,
         numero: await FormatCardNumberBank(TextCuenta.value),
-        banco: String(TextBanco.value['value']),
-        tipo: String(TextTipoCuenta.value['value']),
-      }
+        banco_id: String(TextBanco.value['value']),
+        tipo_id: String(TextTipoCuenta.value['value']),
+      };
 
       //Petición al API
-      const { data, error } = await postData(STRINGS.urlApiCuenta, newItem) // POST /items
+      const { data, error } = await postData(STRINGS.urlApiCuenta, newItem); // POST /items
 
       //Se evalua si hay un error o no se devuelve nada del API
       if (data && !error) {
         // Mostrar alerta positiva de éxito
-        notify_success(`${Title.value} ${STRINGS.successAdd}`)
-        emit('ActualizarTabla', true)
-        dialog.value = false //Se cierra el dialogo-formulario
-        Reset() //Limpia todos los campos del formulario
-        return
+        notify_success(`${Title.value} ${STRINGS.successAdd}`);
+        emit('ActualizarTabla', true);
+        dialog.value = false; //Se cierra el dialogo-formulario
+        Reset(); //Limpia todos los campos del formulario
+        return;
       } else {
         // Mostrar alerta de error
-        console.error(STRINGS.errorAdd, error)
-        notify_error(`${STRINGS.errorAdd} ${Title.value} `)
-        dialog.value = true
-        return
+        console.error(STRINGS.errorAdd, error);
+        notify_error(`${STRINGS.errorAdd} ${Title.value} `);
+        dialog.value = true;
+        return;
       }
     }
 
     /* Mostrar alerta de error, por entrar un numero de cuenta ya existente para un banco específico*/
-    notify_error(STRINGS.cardBankrepeat)
-    textCuenta.value.focus()
-    return
+    notify_error(STRINGS.cardBankrepeat);
+    textCuenta.value.focus();
+    return;
   }
-}
+};
 
 /**
  * Abre el diálogo de agregar cuenta
  */
 const getUpDialogAdd = () => {
-  backdropFilter.value = list
-  dialog.value = true
-}
+  backdropFilter.value = list;
+  dialog.value = true;
+};
 
 /**
  * Limpia todos los campos del formulario y cierra el diálogo
  */
 const Reset = () => {
-  dialog.value = false
-  TextTitularCuenta.value = ''
-  TextBanco.value = ''
-  TextCuenta.value = ''
-  TextTipoCuenta.value = ''
-}
+  dialog.value = false;
+  TextTitularCuenta.value = '';
+  TextBanco.value = '';
+  TextCuenta.value = '';
+  TextTipoCuenta.value = '';
+};
 
 /**
  * Valida que todos los campos obligatorios no estén vacíos
@@ -226,9 +226,9 @@ const InputEmpty = () => {
     TextBanco.value !== '' &&
     TextTipoCuenta.value !== ''
   )
-    return true
-  else return false
-}
+    return true;
+  else return false;
+};
 
 /**
  * Valida que los campos cumplan con las expresiones regulares
@@ -239,51 +239,51 @@ const InputRegularExpressions = () => {
     expRegulares.onlyText.test(TextTitularCuenta.value) &&
     expRegulares.cardOfBank.test(TextCuenta.value)
   )
-    return true
-  else return false
-}
+    return true;
+  else return false;
+};
 
 /**
  * Verifica el estado completo del formulario y habilita/deshabilita el botón guardar
  */
 const checkStatusInputs = () => {
-  const isValid = InputEmpty() && InputRegularExpressions()
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar
-  return disabledBtnSave.value
-}
+  const isValid = InputEmpty() && InputRegularExpressions();
+  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  return disabledBtnSave.value;
+};
 
 //ref dialog
-const dialog = ref(false)
-const list = STRINGS.OpacityDialog
-const backdropFilter = ref(null)
-const Title = ref('Cuenta')
+const dialog = ref(false);
+const list = STRINGS.OpacityDialog;
+const backdropFilter = ref(null);
+const Title = ref('Cuenta');
 
 //Variables
-const TextBanco = ref('')
-const TextTitularCuenta = ref('')
-const TextCuenta = ref('')
-const TextTipoCuenta = ref('')
-const optionsBanco = ref([])
-const optionsAccount = ref([])
+const TextBanco = ref('');
+const TextTitularCuenta = ref('');
+const TextCuenta = ref('');
+const TextTipoCuenta = ref('');
+const optionsBanco = ref([]);
+const optionsAccount = ref([]);
 
 //ref
-const textBanco = ref(null)
-const textTitularCuenta = ref(null)
-const textCuenta = ref(null)
-const textTipoCuenta = ref(null)
+const textBanco = ref(null);
+const textTitularCuenta = ref(null);
+const textCuenta = ref(null);
+const textTipoCuenta = ref(null);
 
 //ref Btn save
-const disabledBtnSave = ref(STRINGS.desabilitar)
+const disabledBtnSave = ref(STRINGS.desabilitar);
 
 watch(TextBanco, () => {
-  checkStatusInputs()
-})
+  checkStatusInputs();
+});
 
 watch(TextTipoCuenta, () => {
-  checkStatusInputs()
-})
+  checkStatusInputs();
+});
 
 defineExpose({
   getUpDialogAdd,
-})
+});
 </script>

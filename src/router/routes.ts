@@ -258,7 +258,7 @@ const routes: RouteRecordRaw[] = [
         name: 'tarjetaBlanca',
         component: () => import('pages/manage/store/view/content_page.vue'),
         meta: {
-          breadcrumb: STRINGS.tarjeta_blancaLowercase,
+          breadcrumb: STRINGS.name_tarjeta_blanca,
           icon: 'post_add',
           requiresAuth: true,
         },

@@ -2,9 +2,9 @@
   <div class="">
     <q-dialog v-model="dialog" persistent :backdrop-filter="backdropFilter">
       <q-card class="my-dialog-card">
-        <q-card-section class="row items-center text-white q-pb-none text-h6 bg-green-5 q-pa-md">
+        <q-card-section class="row items-center text-white q-pb-none text-h6 first-color q-pa-md">
           <span class="icon-text q-mx-sm">
-            <q-icon name="note_add" />
+            <q-icon name="edit" />
           </span>
           <span class="icon-text"
             >{{ STRINGS.edit.toUpperCase() }} - {{ STRINGS.currency.toUpperCase() }}</span
@@ -13,11 +13,11 @@
 
         <q-card-section>
           <div class="row flex justify-between">
-            <div class="col-4">
+            <div class="col-7">
               <div class="q-px-sm">
                 <q-input
                   v-model="TextNombre_moneda"
-                  color="green"
+                  color="blue-8"
                   :rules="validaciones_generales.rulesOnlyText"
                   type="text"
                   :label="STRINGS.name"
@@ -25,12 +25,12 @@
                 />
               </div>
             </div>
-            <div class="col-4">
+            <div class="col-2">
               <div class="q-px-sm">
                 <q-input
                   ref="textSiglas_monedas"
                   v-model="TextSiglas_moneda"
-                  color="green"
+                  color="blue-8"
                   type="text"
                   :rules="validaciones_generales.rulesOnlyUppercase"
                   :label="STRINGS.acronym"
@@ -39,11 +39,11 @@
               </div>
             </div>
 
-            <div class="col-4">
+            <div class="col-3">
               <div class="q-px-sm">
                 <q-input
                   v-model="TextTasaCambio_moneda"
-                  color="green"
+                  color="blue-8"
                   :rules="validaciones_generales.rulesExchangeRate"
                   type="text"
                   :label="STRINGS.tasa_de_Cambio"
@@ -60,7 +60,7 @@
                   v-model="Textnomenclador_moneda"
                   :options="options"
                   :rules="validaciones_generales.rulesNoEmpty"
-                  color="green"
+                  color="blue-8"
                   :label="STRINGS.nomenclator"
                   @onchange="checkStatusInputs"
                   outlined
@@ -104,7 +104,7 @@
               <div class="q-px-sm">
                 <q-input
                   v-model="TextIdCondor_moneda"
-                  color="green"
+                  color="blue-8"
                   :rules="validaciones_generales.rulesCondorTextID"
                   type="text"
                   :label="STRINGS.id_condor"
@@ -116,14 +116,14 @@
         </q-card-section>
 
         <q-card-section>
-          <div class="flex justify-start">
+          <div class="flex justify-between">
             <div class="">
               <q-btn
                 icon="check"
                 :class="disabledBtnSave"
                 @click="CheckData()"
                 :label="STRINGS.save"
-                color="green"
+                color="blue-8"
               />
             </div>
 
@@ -145,33 +145,33 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue'
-import { STRINGS } from 'utils/string.js'
-import { useApi } from 'src/composables/useApi'
-import { expRegulares } from 'src/utils/expresiones_regulares.js'
-import CheckField from 'src/utils/utils_axios/nomencladores/CheckField.js'
-import validaciones_generales from 'src/utils/validaciones_generales'
-import { useNotify } from 'src/utils/notify/notify.js'
+import { ref, watch } from 'vue';
+import { STRINGS } from 'utils/string.js';
+import { useApi } from 'src/composables/useApi';
+import { expRegulares } from 'src/utils/expresiones_regulares.js';
+import CheckField from 'src/utils/utils_axios/nomencladores/CheckField.js';
+import validaciones_generales from 'src/utils/validaciones_generales';
+import { useNotify } from 'src/utils/notify/notify.js';
 
 /* =================================================== */
 /*  ===== DECLARACIONES ===== */
 /* =================================================== */
-const { notify_success, notify_error } = useNotify()
-const { fetchData, patchData } = useApi()
+const { notify_success, notify_error } = useNotify();
+const { fetchData, patchData } = useApi();
 
-const emit = defineEmits(['ActualizarTabla'])
+const emit = defineEmits(['ActualizarTabla']);
 
 /* función para verificar si un valor existe en la API */
 const CheckCode = async () => {
-  const url = STRINGS.urlApiMoneda
+  const url = STRINGS.urlApiMoneda;
   const result = await CheckField(
     url,
     STRINGS.acronym.toLocaleLowerCase(),
     String(TextSiglas_moneda.value),
     fetchData,
-  )
-  return result
-}
+  );
+  return result;
+};
 
 /* Comprueba que existan cambios y que el código key no sea repetido */
 const CheckData = async () => {
@@ -180,16 +180,16 @@ const CheckData = async () => {
     if (InputDifferent() && TextSiglas_moneda.value !== TextSiglas_moneda_copy.value) {
       if (await CheckCode()) {
         // Mostrar mensaje de error o alertar al usuario
-        notify_error(STRINGS.siglasRepetidas)
-        return textSiglas_monedas.value.focus()
+        notify_error(STRINGS.siglasRepetidas);
+        return textSiglas_monedas.value.focus();
       } else {
-        SendData()
+        SendData();
       }
     } else {
-      SendData()
+      SendData();
     }
   }
-}
+};
 
 /*Funcion de procesado de Datos*/
 const SendData = async () => {
@@ -200,42 +200,42 @@ const SendData = async () => {
     tasa: Number(TextTasaCambio_moneda.value),
     condor: TextIdCondor_moneda.value,
     moneda: TextmBase_moneda.value,
-  }
+  };
 
   try {
-    const { data, error } = await patchData(STRINGS.urlApiMoneda + '/' + _id.value, newItem) // POST /items
+    const { data, error } = await patchData(`${STRINGS.urlApiMoneda}/${_id.value}`, newItem); // POST /items
 
-    if (!data && error) return notify_error(`${STRINGS.errorEdit} ${STRINGS.currency}`)
+    if (!data && error) return notify_error(`${STRINGS.errorEdit} ${STRINGS.currency}`);
 
-    notify_success(`${STRINGS.currency} ${STRINGS.successEdit}`)
-    emit('ActualizarTabla', true)
-    Reset()
+    notify_success(`${STRINGS.currency} ${STRINGS.successEdit}`);
+    emit('ActualizarTabla', true);
+    Reset();
   } catch (error) {
-    console.error(`Error al actualizar item ${STRINGS.currency}:`, error)
-    notify_error(`${STRINGS.errorEdit} ${STRINGS.currency}`)
+    console.error(`Error al actualizar item ${STRINGS.currency}:`, error);
+    notify_error(`${STRINGS.errorEdit} ${STRINGS.currency}`);
   }
-}
+};
 
 /*Función que levanta el dialogo*/
 const getUpDialogEdit = (row) => {
-  backdropFilter.value = list
-  dialog.value = true
+  backdropFilter.value = list;
+  dialog.value = true;
 
-  TextSiglas_moneda.value = row.siglas
-  TextNombre_moneda.value = row.nombre
-  TextTasaCambio_moneda.value = String(row.tasa)
-  Textnomenclador_moneda.value = row.nomenclador
-  TextmBase_moneda.value = row.moneda
-  TextIdCondor_moneda.value = row.condor
+  TextSiglas_moneda.value = row.siglas;
+  TextNombre_moneda.value = row.nombre;
+  TextTasaCambio_moneda.value = String(row.tasa);
+  Textnomenclador_moneda.value = row.nomenclador;
+  TextmBase_moneda.value = row.moneda;
+  TextIdCondor_moneda.value = row.condor;
 
-  TextSiglas_moneda_copy.value = row.siglas
-  TextNombre_moneda_copy.value = row.nombre
-  TextTasaCambio_moneda_copy.value = String(row.tasa)
-  Textnomenclador_moneda_copy.value = row.nomenclador
-  TextmBase_moneda_copy.value = row.moneda
-  TextIdCondor_moneda_copy.value = row.condor
-  _id.value = row._id
-}
+  TextSiglas_moneda_copy.value = row.siglas;
+  TextNombre_moneda_copy.value = row.nombre;
+  TextTasaCambio_moneda_copy.value = String(row.tasa);
+  Textnomenclador_moneda_copy.value = row.nomenclador;
+  TextmBase_moneda_copy.value = row.moneda;
+  TextIdCondor_moneda_copy.value = row.condor;
+  _id.value = row.id;
+};
 
 //Función para comprobar que los campos no estén vacíos
 const InputEmpty = () => {
@@ -247,9 +247,9 @@ const InputEmpty = () => {
     TextmBase_moneda.value !== '' &&
     TextIdCondor_moneda.value.trim() !== ''
   )
-    return true
-  else return false
-}
+    return true;
+  else return false;
+};
 
 /* Función para evaluar que los campos hallan sido modificados */
 const InputDifferent = () => {
@@ -260,8 +260,8 @@ const InputDifferent = () => {
     Textnomenclador_moneda.value === Textnomenclador_moneda_copy.value &&
     TextmBase_moneda.value === TextmBase_moneda_copy.value &&
     TextIdCondor_moneda.value === TextIdCondor_moneda_copy.value
-  )
-}
+  );
+};
 
 //Función para comprobar que los campos sean válidos
 const InputRegularExpressions = () => {
@@ -271,69 +271,69 @@ const InputRegularExpressions = () => {
     expRegulares.condorTextID.test(TextIdCondor_moneda.value) &&
     expRegulares.exchangeRate.test(TextTasaCambio_moneda.value)
   )
-    return true
-  else return false
-}
+    return true;
+  else return false;
+};
 
 //Función para comprobar los campos y habilitar botón GUARDAR
 const checkStatusInputs = () => {
-  const isValid = InputEmpty() && InputRegularExpressions() && InputDifferent()
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar
-  return disabledBtnSave.value
-}
+  const isValid = InputEmpty() && InputRegularExpressions() && InputDifferent();
+  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  return disabledBtnSave.value;
+};
 
 /*Función para limpiar los campos del dialogo luego del submit*/
 const Reset = () => {
-  dialog.value = false
-  TextSiglas_moneda.value = ''
-  TextNombre_moneda.value = ''
-  TextTasaCambio_moneda.value = ''
-  Textnomenclador_moneda.value = ''
-  TextmBase_moneda.value = ''
-  TextIdCondor_moneda.value = ''
-  disabledBtnSave.value = STRINGS.desabilitar
-}
+  dialog.value = false;
+  TextSiglas_moneda.value = '';
+  TextNombre_moneda.value = '';
+  TextTasaCambio_moneda.value = '';
+  Textnomenclador_moneda.value = '';
+  TextmBase_moneda.value = '';
+  TextIdCondor_moneda.value = '';
+  disabledBtnSave.value = STRINGS.desabilitar;
+};
 
 /* Variables del dialogo */
-const dialog = ref(false)
-const backdropFilter = ref(null)
-const list = STRINGS.OpacityDialog
+const dialog = ref(false);
+const backdropFilter = ref(null);
+const list = STRINGS.OpacityDialog;
 
 //Campos Originales
-const TextSiglas_moneda = ref('')
-const TextNombre_moneda = ref('')
-const TextTasaCambio_moneda = ref('')
-const Textnomenclador_moneda = ref('')
-const TextmBase_moneda = ref('')
-const TextIdCondor_moneda = ref('')
-const _id = ref('')
-const options = [1, 2, 3, 4]
+const TextSiglas_moneda = ref('');
+const TextNombre_moneda = ref('');
+const TextTasaCambio_moneda = ref('');
+const Textnomenclador_moneda = ref('');
+const TextmBase_moneda = ref('');
+const TextIdCondor_moneda = ref('');
+const _id = ref('');
+const options = [1, 2, 3, 4];
 
 //Campos Copias
-const TextSiglas_moneda_copy = ref('')
-const TextNombre_moneda_copy = ref('')
-const TextTasaCambio_moneda_copy = ref('')
-const Textnomenclador_moneda_copy = ref('')
-const TextmBase_moneda_copy = ref('')
-const TextIdCondor_moneda_copy = ref('')
+const TextSiglas_moneda_copy = ref('');
+const TextNombre_moneda_copy = ref('');
+const TextTasaCambio_moneda_copy = ref('');
+const Textnomenclador_moneda_copy = ref('');
+const TextmBase_moneda_copy = ref('');
+const TextIdCondor_moneda_copy = ref('');
 
 /* Referencia del campo key */
-const textSiglas_monedas = ref(null)
+const textSiglas_monedas = ref(null);
 
 /* Referencia del botón de enviar datos */
-const disabledBtnSave = ref(STRINGS.desabilitar)
+const disabledBtnSave = ref(STRINGS.desabilitar);
 
 /* ("observador") que permite reaccionar a cambios en datos específicos del/los componente/s */
 watch(TextmBase_moneda, () => {
-  checkStatusInputs()
-})
+  checkStatusInputs();
+});
 
 watch(Textnomenclador_moneda, () => {
-  checkStatusInputs()
-})
+  checkStatusInputs();
+});
 
 /* Método para exponer funciones al componente Padre */
 defineExpose({
   getUpDialogEdit,
-})
+});
 </script>

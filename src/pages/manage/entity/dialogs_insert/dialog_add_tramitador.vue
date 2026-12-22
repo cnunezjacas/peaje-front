@@ -9,7 +9,7 @@
       :style="{ '--q-dialog-max-width': '800px' }"
     >
       <q-card class="my-dialog-card">
-        <q-card-section class="row items-center text-white q-pb-none text-h6 bg-green-5 q-pa-md">
+        <q-card-section class="row items-center text-white q-pb-none text-h6 first-color q-pa-md">
           <span class="icon-text q-mx-sm">
             <q-icon name="note_add" />
           </span>
@@ -24,7 +24,7 @@
             <div class="col-8">
               <q-input
                 v-model="TextNombre_tramitador"
-                color="green"
+                color="blue-8"
                 type="text"
                 :rules="validacionesGenerales.rulesOnlyText"
                 lazy-rules
@@ -36,7 +36,7 @@
             <div class="col-3">
               <q-input
                 v-model="TextID_tramitador"
-                color="green"
+                color="blue-8"
                 type="text"
                 maxlength="11"
                 :rules="validacionesGenerales.rulesOnlyNumbers"
@@ -80,7 +80,7 @@
             <div class="col-5">
               <q-input
                 v-model="TextCorreo_tramitador"
-                color="green"
+                color="blue-8"
                 type="email"
                 :rules="validacionesGenerales.rulesEmail"
                 :label="STRINGS.correo_tramitador"
@@ -91,7 +91,7 @@
             <div class="col-3">
               <q-select
                 v-model="TextCliente_tramitador"
-                color="green"
+                color="blue-8"
                 :options="options"
                 disable
                 :rules="validacionesGenerales.rulesNoEmpty"
@@ -111,7 +111,7 @@
                 :class="disabledBtnSave"
                 @click="SendData()"
                 :label="STRINGS.save"
-                color="green"
+                color="blue-8"
               />
             </div>
 
@@ -133,38 +133,38 @@
 </template>
 
 <script setup>
-import { ref, onBeforeMount, watch } from 'vue'
-import { STRINGS } from 'utils/string.js'
+import { ref, onBeforeMount, watch } from 'vue';
+import { STRINGS } from 'utils/string.js';
 //import api from 'src/axios.js'
 //import CheckBankAccount from 'utils/utils_axios/entity/CheckBankAccount.js'
-import { expRegulares } from 'src/utils/expresiones_regulares.js'
-import validacionesGenerales from 'utils/validaciones_generales.js'
-import getNomenclator from 'src/utils/utils_axios/nomencladores/getNomenclator.js'
-import { useNotify } from 'src/utils/notify/notify.js'
+import { expRegulares } from 'src/utils/expresiones_regulares.js';
+import validacionesGenerales from 'utils/validaciones_generales.js';
+import getNomenclator from 'src/utils/utils_axios/nomencladores/getNomenclator.js';
+import { useNotify } from 'src/utils/notify/notify.js';
 
 /* =================================================== */
 /*  ===== DECLARACIONES REF ===== */
 /* =================================================== */
-const { notify_success /*, notify_warning, notify_error*/ } = useNotify()
+const { notify_success /*, notify_warning, notify_error*/ } = useNotify();
 
-const options = ref([])
-const optionsOrganismo = ref([])
-const optionsProvincia = ref([])
+const options = ref([]);
+const optionsOrganismo = ref([]);
+const optionsProvincia = ref([]);
 
 const loadOrganismo = async () => {
-  optionsOrganismo.value = await getNomenclator.loadOrganismo()
-}
+  optionsOrganismo.value = await getNomenclator.loadOrganismo();
+};
 
 const loadProvincias = async () => {
-  optionsProvincia.value = await getNomenclator.loadProvincias()
-}
+  optionsProvincia.value = await getNomenclator.loadProvincias();
+};
 
 onBeforeMount(() => {
-  loadOrganismo()
-  loadProvincias()
-})
+  loadOrganismo();
+  loadProvincias();
+});
 
-options.value = ['Empresa', 'Persona']
+options.value = ['Empresa', 'Persona'];
 
 //const emit = defineEmits(['ActualizarTabla'])
 
@@ -172,26 +172,26 @@ options.value = ['Empresa', 'Persona']
 const SendData = async () => {
   //TODO: Send Add
   if (disabledBtnSave.value !== STRINGS.desabilitar) {
-    notify_success('Correcto!')
-    Reset()
+    notify_success('Correcto!');
+    Reset();
   }
-}
+};
 
 /*Función que levanta el dialogo*/
 const getUpDialogAdd = () => {
-  backdropFilter.value = list
-  dialog.value = true
-}
+  backdropFilter.value = list;
+  dialog.value = true;
+};
 
 /*Función para limpiar los campos del dialogo luego del submit*/
 const Reset = () => {
-  dialog.value = false
-  TextNombre_tramitador.value = ''
-  TextID_tramitador.value = ''
-  TextCorreo_tramitador.value = ''
-  TextEstado_tramitador.value = ''
-  TextCliente_tramitador.value = ''
-}
+  dialog.value = false;
+  TextNombre_tramitador.value = '';
+  TextID_tramitador.value = '';
+  TextCorreo_tramitador.value = '';
+  TextEstado_tramitador.value = '';
+  TextCliente_tramitador.value = '';
+};
 
 /* Función que comprueba que no existan campos requeridos vacios */
 const InputEmpty = () => {
@@ -202,9 +202,9 @@ const InputEmpty = () => {
     TextEstado_tramitador.value !== ''
     /*  TextCliente_tramitador.value !== '' && */
   )
-    return true
-  else return false
-}
+    return true;
+  else return false;
+};
 
 /* Función que comprueba que no existan campos con datos no válidos ni erroneos */
 const InputRegularExpressions = () => {
@@ -213,39 +213,39 @@ const InputRegularExpressions = () => {
     expRegulares.onlyNumber.test(TextID_tramitador.value) &&
     expRegulares.email.test(TextCorreo_tramitador.value)
   )
-    return true
-  else return false
-}
+    return true;
+  else return false;
+};
 
 /* Función para realizar las validaciones pertinentes para desbloquear el btn GUARDAR */
 const checkStatusInputs = () => {
-  const isValid = InputEmpty() && InputRegularExpressions()
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar
-  return disabledBtnSave.value
-}
+  const isValid = InputEmpty() && InputRegularExpressions();
+  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  return disabledBtnSave.value;
+};
 
 //Variables Cliente
-const TextID_tramitador = ref('')
-const TextNombre_tramitador = ref('')
-const TextCorreo_tramitador = ref('')
-const TextEstado_tramitador = ref('')
-const TextCliente_tramitador = ref('')
+const TextID_tramitador = ref('');
+const TextNombre_tramitador = ref('');
+const TextCorreo_tramitador = ref('');
+const TextEstado_tramitador = ref('');
+const TextCliente_tramitador = ref('');
 
 //REF Btn Send
-const disabledBtnSave = ref(STRINGS.desabilitar)
+const disabledBtnSave = ref(STRINGS.desabilitar);
 
 //Ref Dialog
-const dialog = ref(false)
-const refDialogoAdd = ref(null)
-const list = STRINGS.OpacityDialog
-const backdropFilter = ref(null)
+const dialog = ref(false);
+const refDialogoAdd = ref(null);
+const list = STRINGS.OpacityDialog;
+const backdropFilter = ref(null);
 
 //Casos Especiales
 watch(TextEstado_tramitador, () => {
-  checkStatusInputs()
-})
+  checkStatusInputs();
+});
 
 defineExpose({
   getUpDialogAdd,
-})
+});
 </script>

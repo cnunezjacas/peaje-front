@@ -1,3 +1,24 @@
+.first-color {
+  background-color: #1976d2 !important;
+}
+
+.second-color {
+  background-color: #04499c !important;
+}
+
+.separator-color {
+  background-color: white !important;
+}
+
+/*other colors::
+
+#1976d2 rojo oscuro
+#1976d2 azul oscuro
+#1976d2 azul claro
+#1976d2 azul oscuro 2
+
+*/
+
 .text-xs {
   font-size: 9px !important;
 }
@@ -75,7 +96,7 @@
 }
 
 .border-box-bank {
-  border: 1px solid rgb(45, 149, 13);
+  border: 1px solid #04499c;
   padding-bottom: 30px;
   padding-left: 10px;
   padding-right: 10px;
@@ -87,7 +108,7 @@
 }
 
 .border-box-bank-box-small {
-  border: 1px solid rgb(45, 149, 13);
+  border: 1px solid #04499c;
   padding-bottom: 42px;
   padding-left: 10px;
   padding-right: 10px;
@@ -99,7 +120,7 @@
 }
 
 .border-box-radio {
-  border: 1px solid rgb(45, 149, 13);
+  border: 1px solid #04499c;
   padding: 10px !important;
   border-radius: 10px !important;
   -webkit-border-radius: 10px !important;
@@ -123,7 +144,6 @@
 .style-tables {
   padding-top: 0xp !important;
   margin-top: 0px !important;
-  background-color: aqua;
 }
 
 .q-table__top {
@@ -240,7 +260,7 @@
 
 /* Estilos de la los items de la barra larteral izquierda */
 .aside-menu-link {
-  color: green !important;
+  color: #04499c !important;
   background: white;
   padding-left: 80px !important;
   padding-right: 50px !important;
@@ -267,7 +287,7 @@
 }
 
 .simple-menu-link {
-  color: green;
+  color: #04499c;
   background: white;
 }
 
@@ -324,4 +344,42 @@
 
 .collapse-list {
   overflow: hidden;
+}
+
+/* Scroll hidden */
+
+.menu-scroll-container {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* 🔥 Área con scroll invisible */
+.scrollable-menu {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  /* Firefox */
+  scrollbar-width: none;
+  scrollbar-color: transparent transparent;
+}
+
+/* Chrome, Safari, Edge, Opera */
+.scrollable-menu::-webkit-scrollbar {
+  width: 0px;
+  background: transparent;
+}
+
+.scrollable-menu::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollable-menu::-webkit-scrollbar-thumb {
+  background: transparent;
+}
+
+/* IE y Edge antiguo */
+.scrollable-menu {
+  -ms-overflow-style: none;
 }

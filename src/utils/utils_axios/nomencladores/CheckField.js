@@ -26,23 +26,23 @@
 const CheckField = async (url, campo, valor, fetchData) => {
   // Validar parámetros requeridos
   if (!url || !campo || valor === undefined || !fetchData) {
-    console.error('CheckField: Parámetros incompletos', { url, campo, valor, fetchData })
-    return false
+    console.error('CheckField: Parámetros incompletos', { url, campo, valor, fetchData });
+    return false;
   }
 
   try {
-    const { data, error } = await fetchData(url)
+    const { data, error } = await fetchData(url);
 
     if (!data && error) {
-      console.error('Error en fetchData', error)
-      return false
+      console.error('Error en fetchData', error);
+      return false;
     }
 
-    return data.some((element) => element[campo] == valor)
+    return data.data.some((item) => item[campo] == valor);
   } catch (error) {
-    console.error('Error en CheckField:', error)
-    return false
+    console.error('Error en CheckField:', error);
+    return false;
   }
-}
+};
 
-export default CheckField
+export default CheckField;

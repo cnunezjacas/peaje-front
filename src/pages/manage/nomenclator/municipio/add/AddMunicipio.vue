@@ -2,7 +2,7 @@
   <div class="">
     <q-dialog v-model="dialog" persistent ref="refDialogoAdd" :backdrop-filter="backdropFilter">
       <q-card>
-        <q-card-section class="row items-center text-white q-pb-none text-h6 bg-green-5 q-pa-md">
+        <q-card-section class="row items-center text-white q-pb-none text-h6 first-color q-pa-md">
           <span class="icon-text q-mx-sm">
             <q-icon name="note_add" />
           </span>
@@ -16,7 +16,7 @@
             <div class="col-5">
               <q-input
                 v-model="TextNombre_mun"
-                color="green"
+                color="blue-8"
                 :rules="validaciones_generales.rulesOnlyText"
                 type="text"
                 :label="STRINGS.name"
@@ -27,7 +27,7 @@
               <q-input
                 ref="textCodigo_Mun"
                 v-model="TextCodigo_mun"
-                color="green"
+                color="blue-8"
                 type="text"
                 :rules="validaciones_generales.rulesOnlyNumbers"
                 :label="STRINGS.code"
@@ -49,14 +49,14 @@
         </q-card-section>
 
         <q-card-section>
-          <div class="flex justify-start">
+          <div class="flex justify-between">
             <div class="">
               <q-btn
                 icon="check"
                 @click="SendData()"
                 :label="STRINGS.save"
                 :class="disabledBtnSave"
-                color="green"
+                color="blue-8"
               />
             </div>
 
@@ -79,40 +79,40 @@
 
 <script setup>
 /* Importaciones */
-import { ref, watch, onBeforeMount } from 'vue'
-import { STRINGS } from 'utils/string.js'
-import { expRegulares } from 'src/utils/expresiones_regulares.js'
-import getNomenclator from 'utils/utils_axios/nomencladores/getNomenclator.js'
-import validaciones_generales from 'src/utils/validaciones_generales'
-import CheckField from 'src/utils/utils_axios/nomencladores/CheckField.js'
-import { useNotify } from 'src/utils/notify/notify.js'
-import { useApi } from 'src/composables/useApi'
+import { ref, watch, onBeforeMount } from 'vue';
+import { STRINGS } from 'utils/string.js';
+import { expRegulares } from 'src/utils/expresiones_regulares.js';
+import getNomenclator from 'utils/utils_axios/nomencladores/getNomenclator.js';
+import validaciones_generales from 'src/utils/validaciones_generales';
+import CheckField from 'src/utils/utils_axios/nomencladores/CheckField.js';
+import { useNotify } from 'src/utils/notify/notify.js';
+import { useApi } from 'src/composables/useApi';
 
 /* =================================================== */
 /*  ===== DECLARACIONES ===== */
 /* =================================================== */
-const { notify_success, notify_error } = useNotify()
-const { postData, fetchData } = useApi()
+const { notify_success, notify_error } = useNotify();
+const { postData, fetchData } = useApi();
 
 /* Función encargada de realizar la petición y retornar el listado de provincias */
 const loadProvincias = async () => {
-  options.value = await getNomenclator.loadProvincias()
-}
+  options.value = await getNomenclator.loadProvincias();
+};
 
 /* onBeforeMount: se ejecuta justo antes de que el componente se monte en el DOM. */
 onBeforeMount(async () => {
-  await loadProvincias()
-})
+  await loadProvincias();
+});
 
 /* Inicialización del Emit */
-const emit = defineEmits(['ActualizarTabla'])
+const emit = defineEmits(['ActualizarTabla']);
 
 /* función para verificar si un valor existe en la API */
 const CheckCode = async () => {
-  const url = STRINGS.urlApiMunicipio
-  const result = await CheckField(url, STRINGS.codigoBD, Number(TextCodigo_mun.value), fetchData)
-  return result
-}
+  const url = STRINGS.urlApiMunicipio;
+  const result = await CheckField(url, STRINGS.codigoBD, Number(TextCodigo_mun.value), fetchData);
+  return result;
+};
 
 /*Funcion de procesado de Datos*/
 const SendData = async () => {
@@ -120,31 +120,31 @@ const SendData = async () => {
     // Verificar si el código ya existe
     if (await CheckCode()) {
       // Mostrar mensaje de error o alertar al usuario
-      notify_error(STRINGS.codigoRepetido)
+      notify_error(STRINGS.codigoRepetido);
       //Focus del campo Código
-      return textCodigo_Mun.value.focus()
+      return textCodigo_Mun.value.focus();
     } else {
       const newItem = {
         codigo: Number(TextCodigo_mun.value),
         nombre: TextNombre_mun.value,
-        provincia: SelectNombre_prov.value['value'],
-      }
+        provincia_id: SelectNombre_prov.value['value'],
+      };
 
       try {
-        const { data, error } = await postData(STRINGS.urlApiMunicipio, newItem) // POST /items
+        const { data, error } = await postData(STRINGS.urlApiMunicipio, newItem); // POST /items
 
-        if (!data && error) return notify_error(`${STRINGS.errorAdd} ${STRINGS.municipality}`)
+        if (!data && error) return notify_error(`${STRINGS.errorAdd} ${STRINGS.municipality}`);
 
-        notify_success(`${STRINGS.municipality} ${STRINGS.successAdd}`)
-        emit('ActualizarTabla', true)
-        Reset()
+        notify_success(`${STRINGS.municipality} ${STRINGS.successAdd}`);
+        emit('ActualizarTabla', true);
+        Reset();
       } catch (error) {
-        console.error(`Error al crear item ${STRINGS.municipality}:`, error)
-        notify_error(`${STRINGS.errorAdd} ${STRINGS.municipality}`)
+        console.error(`Error al crear item ${STRINGS.municipality}:`, error);
+        notify_error(`${STRINGS.errorAdd} ${STRINGS.municipality}`);
       }
     }
   }
-}
+};
 
 //Función para comprobar que los campos no estén vacíos
 const InputEmpty = () => {
@@ -153,9 +153,9 @@ const InputEmpty = () => {
     TextCodigo_mun.value.trim() !== '' &&
     SelectNombre_prov.value !== ''
   )
-    return true
-  else return false
-}
+    return true;
+  else return false;
+};
 
 //Función para comprobar que los campos sean válidos
 const InputRegularExpressions = () => {
@@ -163,59 +163,59 @@ const InputRegularExpressions = () => {
     expRegulares.onlyNumber.test(TextCodigo_mun.value) &&
     expRegulares.onlyText.test(TextNombre_mun.value)
   )
-    return true
-  else return false
-}
+    return true;
+  else return false;
+};
 
 //Función para comprobar los campos y habilitar botón GUARDAR
 const checkStatusInputs = () => {
-  const isValid = InputEmpty() && InputRegularExpressions()
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar
-  return disabledBtnSave.value
-}
+  const isValid = InputEmpty() && InputRegularExpressions();
+  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  return disabledBtnSave.value;
+};
 
 /*Función que levanta el dialogo*/
 const getUpDialogAdd = async () => {
-  backdropFilter.value = list
-  dialog.value = true
-  await loadProvincias()
-}
+  backdropFilter.value = list;
+  dialog.value = true;
+  await loadProvincias();
+};
 
 /*Función para limpiar los campos del dialogo luego del submit*/
 const Reset = () => {
-  dialog.value = false
-  TextCodigo_mun.value = ''
-  TextNombre_mun.value = ''
-  SelectNombre_prov.value = ''
-  disabledBtnSave.value = STRINGS.desabilitar
-}
+  dialog.value = false;
+  TextCodigo_mun.value = '';
+  TextNombre_mun.value = '';
+  SelectNombre_prov.value = '';
+  disabledBtnSave.value = STRINGS.desabilitar;
+};
 
 //Ref dialogo
-const dialog = ref(false)
-const list = STRINGS.OpacityDialog
-const backdropFilter = ref(null)
-const refDialogoAdd = ref(null)
+const dialog = ref(false);
+const list = STRINGS.OpacityDialog;
+const backdropFilter = ref(null);
+const refDialogoAdd = ref(null);
 
 //Ref Variables
-const TextCodigo_mun = ref('')
-const TextNombre_mun = ref('')
-const SelectNombre_prov = ref('')
-const selectProv = ref(null)
-const options = ref([])
+const TextCodigo_mun = ref('');
+const TextNombre_mun = ref('');
+const SelectNombre_prov = ref('');
+const selectProv = ref(null);
+const options = ref([]);
 
 //Ref key
-const textCodigo_Mun = ref(null)
+const textCodigo_Mun = ref(null);
 
 //Ref BtnSave
-const disabledBtnSave = ref(STRINGS.desabilitar)
+const disabledBtnSave = ref(STRINGS.desabilitar);
 
 //Casos Especiales
 watch(SelectNombre_prov, () => {
-  checkStatusInputs()
-})
+  checkStatusInputs();
+});
 
 /* Exponer variables o funciones al fichero padre */
 defineExpose({
   getUpDialogAdd,
-})
+});
 </script>

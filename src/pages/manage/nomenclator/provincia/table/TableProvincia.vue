@@ -4,7 +4,7 @@
     :Loading="isLoading"
     :filteredRows="filteredRows"
     :columns="columns"
-    row-key="_id"
+    row-key="id"
     :no-data-label="STRINGS.no_data_available"
     :separator="separator"
     :rows-per-page-options="numberForPage"
@@ -12,8 +12,8 @@
     searchTerm="props.TextSearch"
     @onBlockTabs="BlockTabs"
     @seleccionado="DataSelected"
-    :fatherBreadcrumbs="imports.capitalizeWords(STRINGS.gestionNomencladores, true)"
-    :SonBreadcrumbs="imports.capitalizeWords(STRINGS.name_provincia)"
+    icon="bi-geo-alt-fill"
+    :url="STRINGS.urlApiProvincia"
     ref="tableGeneric"
   >
   </BaseTable>
@@ -21,33 +21,33 @@
 
 <script setup>
 //******* Importaciones *******
-import { ref, computed, onBeforeMount } from 'vue'
-import { STRINGS } from 'utils/string.js'
+import { ref, computed, onBeforeMount } from 'vue';
+import { STRINGS } from 'utils/string.js';
 //import api from 'src/axios.js'
-import imports from 'src/utils/imports.js'
-import BaseTable from 'src/components/shared/table/TableGeneric.vue'
-import { useApi } from 'composables/useApi.js'
-import { useNotify } from 'src/utils/notify/notify.js'
+import imports from 'src/utils/imports.js';
+import BaseTable from 'src/components/shared/table/TableGeneric.vue';
+import { useApi } from 'composables/useApi.js';
+import { useNotify } from 'src/utils/notify/notify.js';
 
 /* =================================================== */
 /*  ===== DECLARACIONES REF ===== */
 /* =================================================== */
-const { /*notify_success, notify_warning,*/ notify_error } = useNotify()
+const { /*notify_success, notify_warning,*/ notify_error } = useNotify();
 
 // ******* Variables *******
-const numberForPage = imports.getNumberForPage()
-const rows = ref([])
-const tableGeneric = ref([])
-const isLoading = ref(true)
-const separator = ref('vertical')
-const title = ref(STRINGS.gestion + ' ' + STRINGS.name_provincia.toLowerCase())
+const numberForPage = imports.getNumberForPage();
+const rows = ref([]);
+const tableGeneric = ref([]);
+const isLoading = ref(true);
+const separator = ref('vertical');
+const title = ref(STRINGS.province.toLowerCase());
 // 🔥 Inicializar el composable
-const { fetchData /*, postData, putData, deleteData */ } = useApi()
+const { fetchData /*, postData, putData, deleteData */ } = useApi();
 
 // Props
 const props = defineProps({
   TextSearch: String,
-})
+});
 
 /* Detalles de las columnas de la tabla, referencias de los nombres de las columnas de la tabla en BD */
 const columns = [
@@ -56,103 +56,110 @@ const columns = [
     //required: true,
     label: STRINGS.name,
     align: STRINGS.TableAlign,
-    field: 'nombre',
-    format: (val) => `${val}`,
+    field: (row) => row.nombre || '',
+    //format: (val) => `${val}`,
     sortable: true,
   },
   {
     name: 'codigo',
     label: STRINGS.code,
     align: STRINGS.TableAlign,
-    field: 'codigo',
+    field: (row) => row.codigo || '',
     sortable: true,
   },
-]
+];
 
 //******* Funciones *******
 /**
  * Función encargada de cargar los datos de la tabla
  */
 const InitDataTable = async () => {
-  isLoading.value = true
-  const { data, error } = await fetchData(STRINGS.urlApiProvincia)
+  isLoading.value = true;
+  const { data, error } = await fetchData(STRINGS.urlApiProvincia);
 
   if (error) {
-    console.error(STRINGS.errorFetch, error)
-    notify_error(STRINGS.loadingTablesError)
-    setTimeout(async () => {
-      await InitDataTable()
-    }, STRINGS.timeLoadTables)
-    //return false;
+    console.error(STRINGS.errorFetch, error);
+    notify_error(STRINGS.loadingTablesError);
+    return false;
   } else {
-    rows.value = data || []
+    rows.value = data?.data || [];
   }
 
-  isLoading.value = false
-  return true
-}
+  isLoading.value = false;
+  return true;
+};
 
 /**
  * Función encargado filtrar los datos de la tabla según el criterio de búsqueda descrito en "props.TextSearch"
  */
 const filteredRows = computed(() => {
   if (!props.TextSearch) {
-    return rows.value
+    return rows.value;
   }
-  const searchTerm = props.TextSearch.toLowerCase()
+  const searchTerm = props.TextSearch.toLowerCase();
   return rows.value.filter((row) => {
     return (
       row.nombre.toLowerCase().includes(searchTerm) ||
       String(row.codigo).toLowerCase().includes(searchTerm)
-    )
-  })
-})
+    );
+  });
+});
 
-const emit = defineEmits(['onBlockTabs', 'onSelected'])
+const emit = defineEmits(['onBlockTabs', 'onSelected']);
 
 /* Función destinada a emit un evento que hablita/desabilita los tabs [Add,Editar,Delete ... ect] */
 const BlockTabs = (value) => {
   if (value) {
-    emit('onBlockTabs', true)
+    emit('onBlockTabs', true);
   } else {
-    emit('onBlockTabs', false)
+    emit('onBlockTabs', false);
   }
-}
+};
 
 /* Función destinada a recibir de template BaseTable los valores de la fila seleccionada en la tabla */
 const DataSelected = (row) => {
   // Puede ser null si se deseleccionó
-  if (row && row._id) {
+  if (row && row.id) {
     // ✅ Emitir el objeto completo hacia el padre
-    emit('onSelected', row)
+    emit('onSelected', row);
   } else {
     // Opcional: emitir null para que el padre sepa que no hay selección
-    emit('onSelected', null)
+    emit('onSelected', null);
   }
-}
+};
 
 /**
  * Función encargada actualizar los datos de la tabla
  */
 const UpdateTable = async () => {
-  tableGeneric.value.selectedRows = []
-  BlockTabs(true)
-  return await InitDataTable()
-}
+  tableGeneric.value.selectedRows = [];
+  BlockTabs(true);
+  return await InitDataTable();
+};
 /**
  * Función encargada de limpiar los datos capturados en la selección
  */
 const EmptySelected = () => {
-  tableGeneric.value.selectedRows = []
-}
+  tableGeneric.value.selectedRows = [];
+};
+
+//******* Métodos *******
+/**
+ * Inicializa la carga de datos de la tabla
+ * Debe ser llamado explícitamente por el componente padre
+ * @returns {Promise<boolean>} true si la carga fue exitosa
+ */
+const init = async () => {
+  return await InitDataTable();
+};
 
 //******* Métodos *******
 /**
  * Método encargado de realizar operaciones, previo de que el componente sea montado en el DOM
  */
 onBeforeMount(() => {
-  InitDataTable()
-})
+  InitDataTable();
+});
 
 //Exponer Funciones y Métodos a Template Padre
 defineExpose({
@@ -163,5 +170,6 @@ defineExpose({
   rows, // Datos completos (sin filtrar)
   filteredRows, // Datos filtrados por búsqueda(computed)
   columns, // Configuración de columnas
-})
+  init,
+});
 </script>

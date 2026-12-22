@@ -2,7 +2,7 @@
   <div class="">
     <q-dialog v-model="dialog" persistent ref="refDialogoAdd" :backdrop-filter="backdropFilter">
       <q-card style="width: 600px; max-width: 80vw">
-        <q-card-section class="row items-center text-white q-pb-none text-h6 bg-green-5 q-pa-md">
+        <q-card-section class="row items-center text-white q-pb-none text-h6 first-color q-pa-md">
           <span class="icon-text q-mx-sm">
             <q-icon name="note_add" />
           </span>
@@ -17,7 +17,7 @@
               <q-input
                 v-model="TextNombre_Comprobante"
                 ref="textNombre_Comprobante"
-                color="green"
+                color="blue-8"
                 :rules="validaciones_generales.rulesFullTextAndNumber"
                 type="text"
                 :label="STRINGS.name"
@@ -28,7 +28,7 @@
               <q-input
                 ref="textCodigo_comprobante"
                 v-model="TextCodigo_comprobante"
-                color="green"
+                color="blue-8"
                 type="text"
                 :rules="validaciones_generales.rulesUppercaseAndNumber"
                 :label="STRINGS.code"
@@ -43,9 +43,8 @@
                 v-model="TextNomenclador_comprobante"
                 ref="textNomenclador_exento"
                 :options="options"
-                :rules="rulesNomenclador_comprobante"
-                disable
-                color="green"
+                :rules="validaciones_generales.rulesNoEmpty"
+                color="blue-8"
                 :label="STRINGS.nomenclator"
                 @onchange="checkStatusInputs"
               >
@@ -62,7 +61,7 @@
               <q-input
                 ref="textValor_comprobante"
                 v-model="TextValor_comprobante"
-                color="green"
+                color="blue-8"
                 type="text"
                 :rules="validaciones_generales.rulesExchangeRate"
                 :label="STRINGS.valor"
@@ -75,7 +74,7 @@
                 ref="textMoneda_comprobante"
                 :options="optionsMoneda"
                 :rules="validaciones_generales.rulesNoEmpty"
-                color="green"
+                color="blue-8"
                 :label="STRINGS.currency"
                 @onchange="checkStatusInputs"
               >
@@ -85,14 +84,14 @@
         </q-card-section>
 
         <q-card-section>
-          <div class="flex justify-start">
+          <div class="flex justify-between">
             <div class="">
               <q-btn
                 icon="check"
                 :class="disabledBtnSave"
                 @click="SendData()"
                 :label="STRINGS.save"
-                color="green"
+                color="blue-8"
               />
             </div>
 
@@ -115,83 +114,84 @@
 
 <script setup>
 /* Importaciones */
-import { ref, onBeforeMount, watch } from 'vue'
-import { STRINGS } from 'utils/string.js'
-import { useApi } from 'src/composables/useApi'
-import { expRegulares } from 'src/utils/expresiones_regulares.js'
-import CheckField from 'src/utils/utils_axios/nomencladores/CheckField.js'
-import validaciones_generales from 'src/utils/validaciones_generales'
-import getNomenclator from 'src/utils/utils_axios/nomencladores/getNomenclator'
-import { useNotify } from 'src/utils/notify/notify.js'
+import { ref, onBeforeMount, watch } from 'vue';
+import { STRINGS } from 'utils/string.js';
+import { useApi } from 'src/composables/useApi';
+import { expRegulares } from 'src/utils/expresiones_regulares.js';
+import CheckField from 'src/utils/utils_axios/nomencladores/CheckField.js';
+import validaciones_generales from 'src/utils/validaciones_generales';
+import getNomenclator from 'src/utils/utils_axios/nomencladores/getNomenclator';
+import { useNotify } from 'src/utils/notify/notify.js';
 
 /* =================================================== */
 /*  ===== DECLARACIONES ===== */
 /* =================================================== */
-const { notify_success, notify_error } = useNotify()
+const { notify_success, notify_error } = useNotify();
 
-const { fetchData, postData } = useApi()
+const { fetchData, postData } = useApi();
 const loadCoins = async () => {
-  optionsMoneda.value = await getNomenclator.loadCoins()
-}
+  optionsMoneda.value = await getNomenclator.loadCoins();
+};
 
 onBeforeMount(() => {
-  loadCoins()
-})
+  loadCoins();
+});
 
-const emit = defineEmits(['ActualizarTabla'])
+const emit = defineEmits(['ActualizarTabla']);
 
 /* función para verificar si un valor existe en la API */
 const CheckCode = async () => {
-  const url = STRINGS.urlApiComprobante
+  const url = STRINGS.urlApiComprobante;
   const result = await CheckField(
     url,
     STRINGS.codigoBD,
     String(TextCodigo_comprobante.value),
     fetchData,
-  )
-  return result
-}
+  );
+  return result;
+};
 
 /*Funcion de procesado de Datos*/
 const SendData = async () => {
   if (checkStatusInputs() != STRINGS.desabilitar) {
     if (await CheckCode()) {
       // Mostrar mensaje de error o alertar al usuario
-      notify_error(STRINGS.codigoRepetido)
-      textCodigo_comprobante.value.focus()
-      return
+      notify_error(STRINGS.codigoRepetido);
+      textCodigo_comprobante.value.focus();
+      return;
     } else {
       const newItem = {
         nombre: TextNombre_Comprobante.value,
         codigo: TextCodigo_comprobante.value,
         valor: Number(TextValor_comprobante.value),
-        //TODO: nomenclador: Number(TextNomenclador_comprobante.value),
-        moneda: TextMoneda_comprobante.value['value'],
-        /*TODO: detalles: TextDetalles_exento.value,*/
-      }
+        nomenclador: Number(TextNomenclador_comprobante.value),
+        /* moneda: TextMoneda_comprobante.value['value'], */
+        moneda_id: TextMoneda_comprobante.value['value'],
+        /* detalles: TextDetalles_exento.value ?? null, */
+      };
 
       try {
-        const { data, error } = await postData(STRINGS.urlApiComprobante, newItem) // POST /items
+        const { data, error } = await postData(STRINGS.urlApiComprobante, newItem); // POST /items
 
-        if (!data && error) return notify_error(`${STRINGS.errorAdd} ${STRINGS.voucher}`)
+        if (!data && error) return notify_error(`${STRINGS.errorAdd} ${STRINGS.voucher}`);
 
         // Mostrar alerta positiva de éxito
-        emit('ActualizarTabla', true)
-        notify_success(`${STRINGS.voucher} ${STRINGS.successAdd}`)
-        Reset()
+        emit('ActualizarTabla', true);
+        notify_success(`${STRINGS.voucher} ${STRINGS.successAdd}`);
+        Reset();
       } catch (error) {
-        console.error(`Error al crear item ${STRINGS.voucher}:`, error)
-        notify_error(`${STRINGS.errorAdd} ${STRINGS.voucher}`)
+        console.error(`Error al crear item ${STRINGS.voucher}:`, error);
+        notify_error(`${STRINGS.errorAdd} ${STRINGS.voucher}`);
       }
     }
   }
-}
+};
 
 /*Función que levanta el dialogo*/
 const getUpDialogAdd = () => {
-  backdropFilter.value = list
-  dialog.value = true
-}
+  backdropFilter.value = list;
+  dialog.value = true;
+};
 
 //Función para comprobar que los campos no estén vacíos
 const InputEmpty = () => {
@@ -202,9 +202,9 @@ const InputEmpty = () => {
     TextValueMoneda_comprobante.value !== '' /* &&
     TextValueNomenclador_comprobante.value !== '' */
   )
-    return true
-  else return false
-}
+    return true;
+  else return false;
+};
 
 //Función para comprobar que los campos sean válidos
 const InputRegularExpressions = () => {
@@ -212,65 +212,65 @@ const InputRegularExpressions = () => {
     expRegulares.uppercaseAndNumber.test(TextCodigo_comprobante.value.trim()) &&
     expRegulares.TextAndNumber.test(TextNombre_Comprobante.value.trim())
   )
-    return true
-  else return false
-}
+    return true;
+  else return false;
+};
 
 //Función para comprobar los campos y habilitar botón GUARDAR
 const checkStatusInputs = () => {
-  const isValid = InputEmpty() && InputRegularExpressions()
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar
-  return disabledBtnSave.value
-}
+  const isValid = InputEmpty() && InputRegularExpressions();
+  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  return disabledBtnSave.value;
+};
 
 /*Función para limpiar los campos del dialogo luego del submit*/
 const Reset = () => {
-  dialog.value = false
-  TextNombre_Comprobante.value = ''
-  TextCodigo_comprobante.value = ''
-  TextMoneda_comprobante.value = ''
-  TextValor_comprobante.value = ''
-  TextNomenclador_comprobante.value = ''
-  disabledBtnSave.value = STRINGS.desabilitar
-}
+  dialog.value = false;
+  TextNombre_Comprobante.value = '';
+  TextCodigo_comprobante.value = '';
+  TextMoneda_comprobante.value = '';
+  TextValor_comprobante.value = '';
+  TextNomenclador_comprobante.value = '';
+  disabledBtnSave.value = STRINGS.desabilitar;
+};
 
 /* Variables del dialogo */
-const dialog = ref(false)
-const backdropFilter = ref(null)
-const refDialogoAdd = ref(null)
-const list = STRINGS.OpacityDialog
+const dialog = ref(false);
+const backdropFilter = ref(null);
+const refDialogoAdd = ref(null);
+const list = STRINGS.OpacityDialog;
 
 //V-model
-const TextCodigo_comprobante = ref('')
-const TextNombre_Comprobante = ref('')
-const TextNomenclador_comprobante = ref('')
-const optionsMoneda = ref([])
-const TextValueNomenclador_comprobante = ref('')
-const TextValor_comprobante = ref('')
-const TextMoneda_comprobante = ref('')
-const TextValueMoneda_comprobante = ref('')
-const options = [1, 2, 3, 4]
+const TextCodigo_comprobante = ref('');
+const TextNombre_Comprobante = ref('');
+const TextNomenclador_comprobante = ref('');
+const optionsMoneda = ref([]);
+const TextValueNomenclador_comprobante = ref('');
+const TextValor_comprobante = ref('');
+const TextMoneda_comprobante = ref('');
+const TextValueMoneda_comprobante = ref('');
+const options = [1, 2, 3, 4];
 //const TextDetalles_exento = ref('')
 
 /* Referencia del campo key */
-const textCodigo_comprobante = ref(null)
+const textCodigo_comprobante = ref(null);
 
 /* Referencia del botón de enviar datos */
-const disabledBtnSave = ref(STRINGS.desabilitar)
+const disabledBtnSave = ref(STRINGS.desabilitar);
 
 watch(TextNomenclador_comprobante, (newVal) => {
-  TextValueNomenclador_comprobante.value = newVal
-  checkStatusInputs()
-})
+  TextValueNomenclador_comprobante.value = newVal;
+  checkStatusInputs();
+});
 
 /* ("observador") que permite reaccionar a cambios en datos específicos del/los componente/s */
 watch(TextMoneda_comprobante, (newVal) => {
-  TextValueMoneda_comprobante.value = newVal
-  checkStatusInputs()
-})
+  TextValueMoneda_comprobante.value = newVal;
+  checkStatusInputs();
+});
 
 /* Método para exponer funciones al componente Padre */
 defineExpose({
   getUpDialogAdd,
-})
+});
 </script>

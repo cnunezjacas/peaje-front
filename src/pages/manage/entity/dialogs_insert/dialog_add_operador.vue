@@ -9,7 +9,7 @@
       :style="{ '--q-dialog-max-width': '800px' }"
     >
       <q-card class="my-dialog-card">
-        <q-card-section class="row items-center text-white q-pb-none text-h6 bg-green-5 q-pa-md">
+        <q-card-section class="row items-center text-white q-pb-none text-h6 first-color q-pa-md">
           <span class="icon-text q-mx-sm">
             <q-icon name="note_add" />
           </span>
@@ -24,7 +24,7 @@
             <div class="col-5">
               <q-input
                 v-model="TextNombreApellido_operador"
-                color="green"
+                color="blue-8"
                 type="text"
                 :rules="validacionesGenerales.rulesOnlyText"
                 :label="STRINGS.nombreApellidos_operador"
@@ -36,7 +36,7 @@
             <div class="col-5">
               <q-input
                 v-model="TextAlias_operador"
-                color="green"
+                color="blue-8"
                 type="text"
                 :rules="validacionesGenerales.rulesNickName"
                 lazy-rules
@@ -77,7 +77,7 @@
               <q-input
                 v-model="TextCodigo_operador"
                 ref="textCodigo_operador"
-                color="green"
+                color="blue-8"
                 type="text"
                 :rules="validacionesGenerales.rulesFullTextAndNumber"
                 :label="STRINGS.codigoAcceso_terminal"
@@ -94,7 +94,7 @@
                   v-model="TextDetalles_operador"
                   class="q-pa-md"
                   disable
-                  color="green"
+                  color="blue-8"
                   autogrow
                 />
               </div>
@@ -110,7 +110,7 @@
                 :class="disabledBtnSave"
                 @click="SendData()"
                 :label="STRINGS.save"
-                color="green"
+                color="blue-8"
               />
             </div>
 
@@ -132,21 +132,21 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue'
-import { STRINGS } from 'utils/string.js'
+import { ref, watch } from 'vue';
+import { STRINGS } from 'utils/string.js';
 //import api from 'src/axios.js'
 //import CheckBankAccount from 'utils/utils_axios/entity/CheckBankAccount.js'
-import { expRegulares } from 'src/utils/expresiones_regulares.js'
-import validacionesGenerales from 'utils/validaciones_generales.js'
-import { useNotify } from 'src/utils/notify/notify.js'
+import { expRegulares } from 'src/utils/expresiones_regulares.js';
+import validacionesGenerales from 'utils/validaciones_generales.js';
+import { useNotify } from 'src/utils/notify/notify.js';
 
 /* =================================================== */
 /*  ===== DECLARACIONES REF ===== */
 /* =================================================== */
-const { notify_success /*, notify_warning, notify_error*/ } = useNotify()
-const list = STRINGS.OpacityDialog
+const { notify_success /*, notify_warning, notify_error*/ } = useNotify();
+const list = STRINGS.OpacityDialog;
 
-const refDialogoAdd = ref(null)
+const refDialogoAdd = ref(null);
 
 //const emit = defineEmits(['ActualizarTabla'])
 
@@ -154,26 +154,26 @@ const refDialogoAdd = ref(null)
 const SendData = async () => {
   //TODO: Send Add
   if (disabledBtnSave.value !== STRINGS.desabilitar) {
-    notify_success('Correcto!')
-    Reset()
+    notify_success('Correcto!');
+    Reset();
   }
-}
+};
 
 /*Función que levanta el dialogo*/
 const getUpDialogAdd = () => {
-  backdropFilter.value = list
-  dialog.value = true
-}
+  backdropFilter.value = list;
+  dialog.value = true;
+};
 
 /*Función para limpiar los campos del dialogo luego del submit*/
 const Reset = () => {
-  dialog.value = false
-  TextNombreApellido_operador.value = ''
-  TextAlias_operador.value = ''
-  TextEstado_operador.value = ''
-  TextCodigo_operador.value = ''
-  TextDetalles_operador.value = ''
-}
+  dialog.value = false;
+  TextNombreApellido_operador.value = '';
+  TextAlias_operador.value = '';
+  TextEstado_operador.value = '';
+  TextCodigo_operador.value = '';
+  TextDetalles_operador.value = '';
+};
 
 const InputEmpty = () => {
   if (
@@ -182,9 +182,9 @@ const InputEmpty = () => {
     TextEstado_operador.value !== '' &&
     TextCodigo_operador.value !== ''
   )
-    return true
-  else return false
-}
+    return true;
+  else return false;
+};
 
 const InputRegularExpressions = () => {
   if (
@@ -192,38 +192,38 @@ const InputRegularExpressions = () => {
     expRegulares.nickName.test(TextAlias_operador.value) &&
     expRegulares.TextAndNumber.test(TextCodigo_operador.value)
   )
-    return true
-  else return false
-}
+    return true;
+  else return false;
+};
 
 const checkStatusInputs = () => {
-  const isValid = InputEmpty() && InputRegularExpressions()
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar
-  return disabledBtnSave.value
-}
+  const isValid = InputEmpty() && InputRegularExpressions();
+  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  return disabledBtnSave.value;
+};
 
-const dialog = ref(false)
+const dialog = ref(false);
 
 //Variables Banco
-const TextNombreApellido_operador = ref('')
-const TextAlias_operador = ref('')
-const TextEstado_operador = ref('')
-const TextCodigo_operador = ref('')
-const TextDetalles_operador = ref('')
+const TextNombreApellido_operador = ref('');
+const TextAlias_operador = ref('');
+const TextEstado_operador = ref('');
+const TextCodigo_operador = ref('');
+const TextDetalles_operador = ref('');
 
 //REF Banco
 
-const textCodigo_operador = ref(null)
+const textCodigo_operador = ref(null);
 
-const disabledBtnSave = ref(STRINGS.desabilitar)
-const backdropFilter = ref(null)
+const disabledBtnSave = ref(STRINGS.desabilitar);
+const backdropFilter = ref(null);
 
 //Casos Especiales
 watch(TextEstado_operador, () => {
-  checkStatusInputs()
-})
+  checkStatusInputs();
+});
 
 defineExpose({
   getUpDialogAdd,
-})
+});
 </script>

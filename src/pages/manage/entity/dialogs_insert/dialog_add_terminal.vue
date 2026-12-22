@@ -9,7 +9,7 @@
       :style="{ '--q-dialog-max-width': '800px' }"
     >
       <q-card class="my-dialog-card">
-        <q-card-section class="row items-center text-white q-pb-none text-h6 bg-green-5 q-pa-md">
+        <q-card-section class="row items-center text-white q-pb-none text-h6 first-color q-pa-md">
           <span class="icon-text q-mx-sm">
             <q-icon name="note_add" />
           </span>
@@ -25,7 +25,7 @@
               <q-input
                 v-model="TextNumero_terminal"
                 ref="textNumero_terminal"
-                color="green"
+                color="blue-8"
                 type="text"
                 :rules="rulesOnlyNumbers"
                 :label="STRINGS.numero_terminal"
@@ -36,7 +36,7 @@
             <div class="col-5">
               <q-input
                 v-model="TextNumeroInventario_terminal"
-                color="green"
+                color="blue-8"
                 type="text"
                 :rules="rulesOnlyNumbers"
                 :label="STRINGS.numeroInventario_terminal"
@@ -87,7 +87,7 @@
               <q-select
                 v-model="TextPuntoDeVenta_terminal"
                 ref="textTipoCuenta"
-                color="green"
+                color="blue-8"
                 :options="optionsCuenta"
                 type="text"
                 :rules="rulesNoEmpty"
@@ -101,7 +101,7 @@
             <div class="col-5">
               <q-input
                 v-model="TextUltimaColecta_terminal"
-                color="green"
+                color="blue-8"
                 type="datetime-local"
                 :rules="rulesNoEmpty"
                 :label="STRINGS.ultimaColecta_terminal"
@@ -112,7 +112,7 @@
             <div class="col-3">
               <q-input
                 v-model="TextUltimaDiasSinColectar_terminal"
-                color="green"
+                color="blue-8"
                 type="text"
                 :rules="rulesOnlyNumbers"
                 :label="STRINGS.diasSinColecta_terminal"
@@ -123,7 +123,7 @@
             <div class="col-3">
               <q-input
                 v-model="TextCodigoAcceso_terminal"
-                color="green"
+                color="blue-8"
                 type="text"
                 :rules="rulesOnlyNumbers"
                 :label="STRINGS.codigoAcceso_terminal"
@@ -136,7 +136,7 @@
             <div class="col-12 q-mt-md">
               <p>{{ STRINGS.detalles_terminal }}:</p>
               <div class="bg-grey-4">
-                <q-input v-model="TextDetalles_terminal" class="q-pa-md" color="green" autogrow />
+                <q-input v-model="TextDetalles_terminal" class="q-pa-md" color="blue-8" autogrow />
               </div>
             </div>
           </div>
@@ -150,7 +150,7 @@
                 :class="disabledBtnSave"
                 @click="SendData()"
                 :label="STRINGS.save"
-                color="green"
+                color="blue-8"
               />
             </div>
 
@@ -172,59 +172,59 @@
 </template>
 
 <script setup>
-import { ref, onBeforeMount, watch } from 'vue'
-import { STRINGS } from 'utils/string.js'
-import api from 'src/boot/api.js'
+import { ref, onBeforeMount, watch } from 'vue';
+import { STRINGS } from 'utils/string.js';
+import api from 'src/boot/api.js';
 //import CheckBankAccount from 'utils/utils_axios/entity/CheckBankAccount.js'
-import { expRegulares } from 'src/utils/expresiones_regulares.js'
-import { useNotify } from 'src/utils/notify/notify.js'
+import { expRegulares } from 'src/utils/expresiones_regulares.js';
+import { useNotify } from 'src/utils/notify/notify.js';
 
 /* =================================================== */
 /*  ===== DECLARACIONES REF ===== */
 /* =================================================== */
-const { notify_success /*, notify_warning, notify_error*/ } = useNotify()
+const { notify_success /*, notify_warning, notify_error*/ } = useNotify();
 
-const list = STRINGS.OpacityDialog
+const list = STRINGS.OpacityDialog;
 
-const refDialogoAdd = ref(null)
+const refDialogoAdd = ref(null);
 
-const optionsBanco = ref([])
-const optionsCuenta = ref([])
+const optionsBanco = ref([]);
+const optionsCuenta = ref([]);
 
 const CargarBancos = async () => {
-  const response = await api.get(STRINGS.urlApiBanco)
+  const response = await api.get(STRINGS.urlApiBanco);
   // Suponiendo que response.data es un array de objetos como:
   // { nombre: 'Ciudad1', ... }
   optionsBanco.value = response.data.map((element) => ({
     label: element['codigo'],
     value: element['_id'],
-  }))
-  return optionsBanco
-}
+  }));
+  return optionsBanco;
+};
 
 const CargarCuentas = async () => {
-  const response = await api.get(STRINGS.urlApiTipoCuenta)
+  const response = await api.get(STRINGS.urlApiTipoCuenta);
   // Suponiendo que response.data es un array de objetos como:
   // { nombre: 'Ciudad1', ... }
   optionsCuenta.value = response.data.map((element) => ({
     label: element['nombre'],
     value: element['_id'],
-  }))
-  return optionsCuenta
-}
+  }));
+  return optionsCuenta;
+};
 
 onBeforeMount(() => {
-  CargarBancos()
-  CargarCuentas()
-})
+  CargarBancos();
+  CargarCuentas();
+});
 
 /*Validaciones*/
 const rulesOnlyNumbers = [
   (val) => val != '' || STRINGS.inputEmpty,
   (val) => expRegulares.onlyNumber.test(val) || STRINGS.onlyNumbers,
-]
+];
 
-const rulesNoEmpty = [(val) => val != '' || STRINGS.inputEmpty]
+const rulesNoEmpty = [(val) => val != '' || STRINGS.inputEmpty];
 /*Validaciones*/
 
 //const emit = defineEmits(['ActualizarTabla'])
@@ -233,32 +233,32 @@ const rulesNoEmpty = [(val) => val != '' || STRINGS.inputEmpty]
 const SendData = async () => {
   //TODO: Send Add
   if (disabledBtnSave.value !== STRINGS.desabilitar) {
-    notify_success('Correcto!')
+    notify_success('Correcto!');
 
     //TODO: Ojo con el DATATIME forma de output 21-02-2025T12:04
 
-    Reset()
+    Reset();
   }
-}
+};
 
 /*Función que levanta el dialogo*/
 const getUpDialogAdd = () => {
-  backdropFilter.value = list
-  dialog.value = true
-}
+  backdropFilter.value = list;
+  dialog.value = true;
+};
 
 /*Función para limpiar los campos del dialogo luego del submit*/
 const Reset = () => {
-  dialog.value = false
-  TextNumero_terminal.value = ''
-  TextNumeroInventario_terminal.value = ''
-  TextEstado_terminal.value = ''
-  TextPuntoDeVenta_terminal.value = ''
-  TextUltimaColecta_terminal.value = ''
-  TextUltimaDiasSinColectar_terminal.value = ''
-  TextCodigoAcceso_terminal.value = ''
-  TextDetalles_terminal.value = ''
-}
+  dialog.value = false;
+  TextNumero_terminal.value = '';
+  TextNumeroInventario_terminal.value = '';
+  TextEstado_terminal.value = '';
+  TextPuntoDeVenta_terminal.value = '';
+  TextUltimaColecta_terminal.value = '';
+  TextUltimaDiasSinColectar_terminal.value = '';
+  TextCodigoAcceso_terminal.value = '';
+  TextDetalles_terminal.value = '';
+};
 
 const InputEmpty = () => {
   if (
@@ -271,9 +271,9 @@ const InputEmpty = () => {
     TextCodigoAcceso_terminal.value !== '' &&
     TextDetalles_terminal.value.trim() !== ''
   )
-    return true
-  else return false
-}
+    return true;
+  else return false;
+};
 
 const InputRegularExpressions = () => {
   if (
@@ -282,53 +282,53 @@ const InputRegularExpressions = () => {
     expRegulares.onlyNumber.test(TextUltimaDiasSinColectar_terminal.value) &&
     expRegulares.onlyNumber.test(TextCodigoAcceso_terminal.value)
   )
-    return true
-  else return false
-}
+    return true;
+  else return false;
+};
 
 const checkStatusInputs = () => {
-  const isValid = InputEmpty() && InputRegularExpressions()
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar
-  return disabledBtnSave.value
-}
+  const isValid = InputEmpty() && InputRegularExpressions();
+  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  return disabledBtnSave.value;
+};
 
-const dialog = ref(false)
+const dialog = ref(false);
 
 //Variables Banco
-const TextNumero_terminal = ref('')
-const TextNumeroInventario_terminal = ref('')
-const TextEstado_terminal = ref('')
-const TextPuntoDeVenta_terminal = ref('')
-const TextUltimaColecta_terminal = ref('')
-const TextUltimaDiasSinColectar_terminal = ref('')
-const TextCodigoAcceso_terminal = ref('')
-const TextDetalles_terminal = ref('')
+const TextNumero_terminal = ref('');
+const TextNumeroInventario_terminal = ref('');
+const TextEstado_terminal = ref('');
+const TextPuntoDeVenta_terminal = ref('');
+const TextUltimaColecta_terminal = ref('');
+const TextUltimaDiasSinColectar_terminal = ref('');
+const TextCodigoAcceso_terminal = ref('');
+const TextDetalles_terminal = ref('');
 
 //REF Banco
 
-const textNumero_terminal = ref(null)
+const textNumero_terminal = ref(null);
 
-const disabledBtnSave = ref(STRINGS.desabilitar)
-const backdropFilter = ref(null)
+const disabledBtnSave = ref(STRINGS.desabilitar);
+const backdropFilter = ref(null);
 
 //Casos Especiales
 watch(TextEstado_terminal, () => {
-  checkStatusInputs()
-})
+  checkStatusInputs();
+});
 
 watch(TextPuntoDeVenta_terminal, () => {
-  checkStatusInputs()
-})
+  checkStatusInputs();
+});
 
 watch(TextDetalles_terminal, () => {
-  checkStatusInputs()
-})
+  checkStatusInputs();
+});
 
 watch(TextUltimaColecta_terminal, () => {
-  checkStatusInputs()
-})
+  checkStatusInputs();
+});
 
 defineExpose({
   getUpDialogAdd,
-})
+});
 </script>

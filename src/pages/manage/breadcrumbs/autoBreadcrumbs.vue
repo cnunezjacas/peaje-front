@@ -6,7 +6,7 @@
       :label="crumb.label"
       :icon="crumb.icon"
       :to="crumb.to"
-      class="text-green-10 textBreadcrumbs"
+      class="textBreadcrumbs"
     />
   </q-breadcrumbs>
 </template>
@@ -19,9 +19,9 @@
  * vía props y metadata de rutas.
  */
 
-import { ref, watch, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
-import imports from 'src/utils/imports'
+import { ref, watch, onMounted } from 'vue';
+import { useRoute } from 'vue-router';
+import imports from 'src/utils/imports';
 
 /**
  * Props del componente
@@ -33,18 +33,18 @@ const props = defineProps({
     type: String,
     default: null,
   },
-})
+});
 
 /**
  * Estado reactivo que contiene el array de breadcrumbs
  * Cada breadcrumb tiene: label, icon, to
  */
-const breadcrumbs = ref([])
+const breadcrumbs = ref([]);
 
 /**
  * Acceso a la ruta actual de Vue Router
  */
-const route = useRoute()
+const route = useRoute();
 
 /**
  * Genera el array de breadcrumbs basado en la ruta actual
@@ -63,15 +63,15 @@ function generateBreadcrumbs() {
       to: segment.path,
       icon: props.icon || segment.meta.icon || 'folder',
     })),
-  ]
+  ];
 }
 
 /**
  * Hook del ciclo de vida: genera breadcrumbs al montar el componente
  */
 onMounted(() => {
-  generateBreadcrumbs()
-})
+  generateBreadcrumbs();
+});
 
 /**
  * Watch que regenera los breadcrumbs cuando cambia la ruta
@@ -81,9 +81,9 @@ onMounted(() => {
 watch(
   () => route.fullPath,
   () => {
-    generateBreadcrumbs()
+    generateBreadcrumbs();
   },
-)
+);
 </script>
 
 <style scoped>

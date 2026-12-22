@@ -76,6 +76,8 @@ const getGestFemale = () => {
     STRINGS.formaDePagoLowercase.toUpperCase(),
     STRINGS.estacionesLowercase.toUpperCase(),
     STRINGS.cuentaLowercase.toUpperCase(),
+    STRINGS.tarjeta_blancaLowercase.toUpperCase(),
+    STRINGS.tarjeta_producidaLowercase.toUpperCase(),
   ];
   return gestFemale;
 };

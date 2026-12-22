@@ -1,6 +1,6 @@
 export const STRINGS = {
-  tittleSite: 'PEAJESIG',
-  version: 'v0.01',
+  tittleSite: 'CUBAPEAJE',
+  version: 'v0.03',
   textConfig: 'Configuración',
   gestion: 'Gestión',
   gestionNomencladores: 'Gestión nomencladores',
@@ -24,6 +24,14 @@ export const STRINGS = {
   adress: 'Dirección',
   email: 'Correo',
   acronym: 'Siglas',
+  number: 'Número',
+  reception: 'Recepción',
+  product: 'Producto',
+  amount: 'Cantidad',
+  inventory: 'Existencias',
+  check: 'Cheque',
+  cost: 'Costo',
+  nameOfRegister: 'Nombre del registrador autorizado',
 
   /* NOMENCLATOR NAME */
   province: 'Provincia',
@@ -49,7 +57,7 @@ export const STRINGS = {
 
   errorFetch: 'Error cargando datos:',
 
-  successDelete: 'eliminado(a) con éxito',
+  successDelete: 'Elemento eliminado(a) con éxito',
   errorDelete: 'Error al eliminar item',
 
   successAdd: 'añadido(a) con éxito',
@@ -145,11 +153,8 @@ export const STRINGS = {
   tarjetas_estacion: 'Tarjetas',
 
   //Campos Areas de Trabajo
-  nombre_ADT: 'Nombre',
-  codigo_ADT: 'Código',
-  detalles_ADT: 'Detalles',
   tarjetas_producidas_ADT: 'Tarjetas producidas',
-  balance_ADT: 'Balance',
+  balance: 'Balance',
 
   //Campos Terminal
   numero_terminal: 'No. Terminal',
@@ -216,7 +221,7 @@ export const STRINGS = {
   modelo_tarjetaProducida: 'Modelo',
   categoria_tarjetaProducida: 'Categoría',
   balance_tarjetaProducida: 'Balance',
-  precioDeVenta_tarjetaProducida: 'Precio de Venta',
+  precio_venta: 'Precio de venta',
   sam_tarjetaProducida: 'SAM',
   anverso_tarjetaProducida: 'Anverso',
   ficheroChip_tarjetaProducida: 'Fichero chip',
@@ -226,7 +231,7 @@ export const STRINGS = {
   costo_tarjetaProducida: 'Costo',
 
   // Salida Tarjeta Producida
-  numero_STP: 'Número',
+
   tipoSalida_STP: 'Tipo de salida ',
   fechaCreada_STP: 'Fecha de creada',
   destinatario_STP: 'Destinatario',
@@ -236,10 +241,8 @@ export const STRINGS = {
 
   // Campos Recepción Tarjeta Producida
   producto_RecTarjetaProducida: 'Producto',
-  cantidad_RecTarjetaProducida: 'Cantidad',
   costo_RecTarjetaProducida: 'Costo',
   NumFactura_RecTarjetaProducida: 'No. factura',
-  cheque_RecTarjetaProducida: 'Cheque',
 
   tipo: 'Tipo',
   obigatorio: 'Obligatorio',
@@ -300,7 +303,7 @@ export const STRINGS = {
   //NOMBRES MODULO Almacen MAYUSCULAS
   name_tarjeta_blanca: 'Tarjeta blanca',
   name_tarjeta_producida: 'Tarjeta producida',
-  name_proveedor: 'Proveedor',
+  supplier: 'Proveedor',
   name_recepcion_de_tarjeta_blanca: 'Recepción de tarjeta blanca',
   name_recepcion_de_tarjeta_producida: 'Recepción de tarjeta producida ',
   name_salida_de_tarjeta_producida: 'Salida tarjeta producida',
@@ -328,21 +331,26 @@ export const STRINGS = {
   errorSelected: 'Problemas en la selección',
 
   //URL APIS NOMENCLADOR
-  urlApiProvincia: '/api/v1/manage/provincia',
-  urlApiMunicipio: '/api/v1/manage/municipio',
-  urlApiOrganismo: '/api/v1/manage/organismo',
-  urlApiBanco: '/api/v1/manage/banco',
-  urlApiMoneda: '/api/v1/manage/moneda',
-  urlApiVehiculo: '/api/v1/manage/vehiculo',
-  urlApiExento: '/api/v1/manage/exento',
-  urlApiComprobante: '/api/v1/manage/comprobante',
-  urlApiFormaDePago: '/api/v1/manage/formasdepago',
-  urlApiTipoCuenta: '/api/v1/manage/tipocuenta',
+  urlApiProvincia: '/provincias',
+  urlApiMunicipio: '/municipios',
+  urlApiOrganismo: '/organismos',
+  urlApiBanco: '/bancos',
+  urlApiTipoCuenta: '/tipos-cuenta',
+  urlApiMoneda: '/monedas',
+  urlApiVehiculo: '/vehiculos',
+  urlApiFormaDePago: '/formas-pago',
+  urlApiExento: '/exentos',
+  urlApiComprobante: '/comprobantes',
 
   //URL APIS ENTIDAD
+  urlApiCuenta: '/cuentas',
+  urlApiEstacion: '/estaciones',
 
-  urlApiCuenta: '/api/v1/entities/cuenta',
-  urlApiEstacion: '/api/v1/entities/estaciones',
+  //URL API STORE
+  urlApiTarjetaBlanca: '/tarjetas-blancas',
+  urlApiTarjetaProducida: '/tarjetas-producidas',
+  urlApiProveedor: '/proveedores',
+  urlApiRecepcionTarjetaBlanca: '/recepciones-tarjeta-blanca',
 
   //Alertas de inputs
   inputEmpty: 'El campo no puede estar vacío',
@@ -394,4 +402,4 @@ export const STRINGS = {
 
   year_project: '2026 - ',
   iconSm: '22px',
-}
+};

@@ -8,8 +8,8 @@
     <transition name="fade">
       <div v-if="showSpinner" class="loading-overlay absolute-full flex flex-center">
         <div class="text-center">
-          <q-spinner-dots color="green-8" size="50px" />
-          <p class="text-green-8 text-weight-medium">Cargando módulo...</p>
+          <q-spinner-dots color="blue-8" size="50px" />
+          <p class="text-blue-8 text-weight-medium">Cargando módulo...</p>
         </div>
       </div>
     </transition>
@@ -17,106 +17,106 @@
 </template>
 
 <script setup>
-import { ref, onBeforeUpdate, onMounted, nextTick } from 'vue'
+import { ref, onBeforeUpdate, onMounted, nextTick } from 'vue';
 
-import tabs_nomenclator from 'src/pages/manage/tabs/TabsNomenclator.vue'
+import tabs_nomenclator from 'src/pages/manage/tabs/TabsNomenclator.vue';
 
 //Const REF
-const showSpinner = ref(true)
+const showSpinner = ref(true);
 //const toogleShow = ref(false)
-const maxWaitTime = 5000 // 5 segundos máximo de espera
-const startTime = Date.now()
-const tabs_nomenclator_ref = ref(null)
-const domLoad = ref(false)
+const maxWaitTime = 5000; // 5 segundos máximo de espera
+const startTime = Date.now();
+const tabs_nomenclator_ref = ref(null);
+const domLoad = ref(false);
 
 // ========================================
 // FUNCIÓN PRINCIPAL: Verificar y ocultar spinner
 // ========================================
 const checkAndHideSpinner = async () => {
   // Si ya se ocultó, no hacer nada
-  if (!showSpinner.value) return
+  if (!showSpinner.value) return;
 
   setTimeout(async () => {
     // Verificar si el componente hijo está disponible
     if (tabs_nomenclator_ref.value) {
       // Componente listo: ocultar spinner con transición suave
-      await nextTick() // Esperar un ciclo de renderizado para fluidez
-      showSpinner.value = false
-      return true
+      await nextTick(); // Esperar un ciclo de renderizado para fluidez
+      showSpinner.value = false;
+      return true;
     }
 
     // Componente no listo: verificar timeout
-    const elapsed = Date.now() - startTime
+    const elapsed = Date.now() - startTime;
     if (elapsed >= maxWaitTime) {
-      console.warn('⚠️ Timeout: El componente no se cargó en el tiempo esperado')
-      showSpinner.value = false // Forzar ocultar para no bloquear al usuario
-      domLoad.value = true
-      return false
+      console.warn('⚠️ Timeout: El componente no se cargó en el tiempo esperado');
+      showSpinner.value = false; // Forzar ocultar para no bloquear al usuario
+      domLoad.value = true;
+      return false;
     }
-  }, 1500)
+  }, 1500);
 
   // 🔄 Reintentar en el próximo ciclo
-  return false
-}
+  return false;
+};
 
 // Cuando quieras llamar a la función:
 const callEmptySelected = () => {
   if (tabs_nomenclator_ref.value) {
-    tabs_nomenclator_ref.value.EmptySelected()
+    tabs_nomenclator_ref.value.EmptySelected();
   } else {
     // Opcional: reintenta después de un pequeño retraso
     setTimeout(() => {
       if (tabs_nomenclator_ref.value) {
-        tabs_nomenclator_ref.value.EmptySelected()
+        tabs_nomenclator_ref.value.EmptySelected();
       } else {
-        console.warn('La referencia tabs_nomenclator_ref aún no está disponible')
+        console.warn('La referencia tabs_nomenclator_ref aún no está disponible');
       }
-    }, 3000)
+    }, 3000);
   }
-}
+};
 
 onBeforeUpdate(() => {
-  callEmptySelected()
+  callEmptySelected();
   //SendItemChildren(objetLoad.value)
-})
+});
 
 onMounted(() => {
-  LoadDOM()
-})
+  LoadDOM();
+});
 
 const LoadDOM = async () => {
   // Pequeño delay inicial para permitir que Vue monte el hijo
-  await nextTick()
+  await nextTick();
   // Intento inmediato
-  if (await checkAndHideSpinner()) return
+  if (await checkAndHideSpinner()) return;
 
   // Si no está listo, usar polling suave con requestAnimationFrame
   const poll = () => {
     if (showSpinner.value) {
       checkAndHideSpinner().then((success) => {
         if (!success && showSpinner.value) {
-          requestAnimationFrame(poll) // Reintentar en el próximo frame
+          requestAnimationFrame(poll); // Reintentar en el próximo frame
         }
-      })
+      });
     }
-  }
+  };
 
   /* LoadDOM() */
-  poll()
-}
+  poll();
+};
 
-const objetLoad = ref({})
+const objetLoad = ref({});
 
 // Función que deseas llamar desde fuera
 const CheckItemChildren = async (item = null) => {
   if (item.idPadre !== '') {
-    objetLoad.value = item
+    objetLoad.value = item;
   }
-}
+};
 
 defineExpose({
   CheckItemChildren,
-})
+});
 </script>
 
 <style lang="sass" scoped>

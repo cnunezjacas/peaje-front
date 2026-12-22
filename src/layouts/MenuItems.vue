@@ -114,7 +114,7 @@ const forwardItemClick = (childItem) => {
 
 const getIndentStyle = computed(() => {
   // Calculamos el padding-left en función del nivel
-  const indentationPx = 20; // cantidad de px por nivel
+  const indentationPx = 15; // cantidad de px por nivel
   return {
     paddingLeft: `${(props.item.level || 1 - 1) * indentationPx}px`,
   };

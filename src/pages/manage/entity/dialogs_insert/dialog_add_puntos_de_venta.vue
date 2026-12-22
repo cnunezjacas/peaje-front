@@ -9,7 +9,7 @@
       :style="{ '--q-dialog-max-width': '800px' }"
     >
       <q-card class="my-dialog-card">
-        <q-card-section class="row items-center text-white q-pb-none text-h6 bg-green-5 q-pa-md">
+        <q-card-section class="row items-center text-white q-pb-none text-h6 first-color q-pa-md">
           <span class="icon-text q-mx-sm">
             <q-icon name="note_add" />
           </span>
@@ -25,7 +25,7 @@
               <q-input
                 v-model="TextCodigo_PDV"
                 ref="textCodigo_PDV"
-                color="green"
+                color="blue-8"
                 type="text"
                 :rules="validacionesGenerales.rulesOnlyNumbers"
                 :label="STRINGS.codigo_PDV"
@@ -37,7 +37,7 @@
             <div class="col-5">
               <q-input
                 v-model="TextDescripcion_PDV"
-                color="green"
+                color="blue-8"
                 type="text"
                 :rules="validacionesGenerales.rulesFullTextAndNumber"
                 lazy-rules
@@ -66,7 +66,7 @@
             <div class="col-4">
               <q-input
                 v-model="TextIPGaveta_PDV"
-                color="green"
+                color="blue-8"
                 type="text"
                 :rules="validacionesGenerales.rulesIP"
                 :label="STRINGS.ipGaveta_PDV"
@@ -77,7 +77,7 @@
             <div class="col-4">
               <q-input
                 v-model="TextIPBarrera_PDV"
-                color="green"
+                color="blue-8"
                 type="text"
                 :rules="validacionesGenerales.rulesIP"
                 :label="STRINGS.ipBarrera_PDV"
@@ -95,7 +95,7 @@
               <div class="col-5">
                 <q-input
                   v-model="TextMaxDiasSinColectar_PDV"
-                  color="green"
+                  color="blue-8"
                   type="text"
                   :rules="validacionesGenerales.rulesOnlyNumbers"
                   :label="STRINGS.maxDiasSinColectar_PDV"
@@ -106,7 +106,7 @@
               <div class="col-5">
                 <q-input
                   v-model="TextDuracionMaximaDelTurno_PDV"
-                  color="green"
+                  color="blue-8"
                   type="time"
                   :rules="validacionesGenerales.rulesNoEmpty"
                   :label="STRINGS.DuracionMaximaDelTurno_PDV"
@@ -125,7 +125,7 @@
                 :class="disabledBtnSave"
                 @click="SendData()"
                 :label="STRINGS.save"
-                color="green"
+                color="blue-8"
               />
             </div>
 
@@ -147,45 +147,45 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue'
-import { STRINGS } from 'utils/string.js'
+import { ref, watch } from 'vue';
+import { STRINGS } from 'utils/string.js';
 //import api from 'src/axios.js'
 //import CheckBankAccount from 'utils/utils_axios/entity/CheckBankAccount.js'
-import { expRegulares } from 'src/utils/expresiones_regulares.js'
-import validacionesGenerales from 'utils/validaciones_generales.js'
-import { useNotify } from 'src/utils/notify/notify.js'
+import { expRegulares } from 'src/utils/expresiones_regulares.js';
+import validacionesGenerales from 'utils/validaciones_generales.js';
+import { useNotify } from 'src/utils/notify/notify.js';
 
 /* =================================================== */
 /*  ===== DECLARACIONES REF ===== */
 /* =================================================== */
-const { notify_success /*, notify_warning, notify_error*/ } = useNotify()
+const { notify_success /*, notify_warning, notify_error*/ } = useNotify();
 
 /*Funcion de procesado de Datos*/
 const SendData = async () => {
   //TODO: Send Add
   if (disabledBtnSave.value !== STRINGS.desabilitar) {
-    notify_success('Correcto!')
-    Reset()
+    notify_success('Correcto!');
+    Reset();
   }
-}
+};
 
 /*Función que levanta el dialogo*/
 const getUpDialogAdd = () => {
-  backdropFilter.value = list
-  dialog.value = true
-}
+  backdropFilter.value = list;
+  dialog.value = true;
+};
 
 /*Función para limpiar los campos del dialogo luego del submit*/
 const Reset = () => {
-  dialog.value = false
-  TextCodigo_PDV.value = ''
-  TextDescripcion_PDV.value = ''
-  TextCabina_PDV.value = ''
-  TextIPGaveta_PDV.value = ''
-  TextIPBarrera_PDV.value = ''
-  TextMaxDiasSinColectar_PDV.value = ''
-  TextDuracionMaximaDelTurno_PDV.value = ''
-}
+  dialog.value = false;
+  TextCodigo_PDV.value = '';
+  TextDescripcion_PDV.value = '';
+  TextCabina_PDV.value = '';
+  TextIPGaveta_PDV.value = '';
+  TextIPBarrera_PDV.value = '';
+  TextMaxDiasSinColectar_PDV.value = '';
+  TextDuracionMaximaDelTurno_PDV.value = '';
+};
 
 const InputEmpty = () => {
   if (
@@ -197,9 +197,9 @@ const InputEmpty = () => {
     TextMaxDiasSinColectar_PDV.value !== '' &&
     TextDuracionMaximaDelTurno_PDV.value !== ''
   )
-    return true
-  else return false
-}
+    return true;
+  else return false;
+};
 
 const InputRegularExpressions = () => {
   if (
@@ -209,44 +209,44 @@ const InputRegularExpressions = () => {
     expRegulares.ip.test(TextIPBarrera_PDV.value) &&
     expRegulares.onlyNumber.test(TextMaxDiasSinColectar_PDV.value)
   )
-    return true
-  else return false
-}
+    return true;
+  else return false;
+};
 
 const checkStatusInputs = () => {
-  const isValid = InputEmpty() && InputRegularExpressions()
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar
-  return disabledBtnSave.value
-}
+  const isValid = InputEmpty() && InputRegularExpressions();
+  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  return disabledBtnSave.value;
+};
 
 //Ref Dialog
-const dialog = ref(false)
-const backdropFilter = ref(null)
-const list = STRINGS.OpacityDialog
-const refDialogoAdd = ref(null)
+const dialog = ref(false);
+const backdropFilter = ref(null);
+const list = STRINGS.OpacityDialog;
+const refDialogoAdd = ref(null);
 
 //Variables Banco
-const TextCodigo_PDV = ref('')
-const TextDescripcion_PDV = ref('')
-const TextCabina_PDV = ref('')
-const TextIPGaveta_PDV = ref('')
-const TextIPBarrera_PDV = ref('')
-const TextMaxDiasSinColectar_PDV = ref('')
-const TextDuracionMaximaDelTurno_PDV = ref('')
+const TextCodigo_PDV = ref('');
+const TextDescripcion_PDV = ref('');
+const TextCabina_PDV = ref('');
+const TextIPGaveta_PDV = ref('');
+const TextIPBarrera_PDV = ref('');
+const TextMaxDiasSinColectar_PDV = ref('');
+const TextDuracionMaximaDelTurno_PDV = ref('');
 
 //REF Codigo
-const textCodigo_PDV = ref(null)
+const textCodigo_PDV = ref(null);
 
 //REF Botón Send
-const disabledBtnSave = ref(STRINGS.desabilitar)
+const disabledBtnSave = ref(STRINGS.desabilitar);
 
 //Cambios en Casos Especiales
 watch(TextCabina_PDV, () => {
-  checkStatusInputs()
-})
+  checkStatusInputs();
+});
 
 //Expone funciones en componente padre
 defineExpose({
   getUpDialogAdd,
-})
+});
 </script>

@@ -1,50 +1,60 @@
-import { STRINGS } from './string'
+import { STRINGS } from './string';
 
 const UtilsDelete = (category, row) => {
   switch (category) {
     /* ======================== // NOMENCLADORES // ======================== */
 
     case STRINGS.provinciaLowercase:
-      return row.nombre
+      return row.nombre;
 
     case STRINGS.municipioLowercase:
-      return row.nombre
+      return row.nombre;
 
     case STRINGS.organismoLowercase:
-      return row.siglas
+      return row.siglas;
 
     case STRINGS.tipoCuentaLowercaseURL:
-      return row.codigo
+      return row.codigo;
 
     case STRINGS.bancoLowercase:
-      return row.codigo
+      return row.codigo;
 
     case STRINGS.monedasLowercase:
-      return row.siglas
+      return row.siglas;
 
     case STRINGS.vehiculosLowercase:
-      return row.nombre
+      return row.nombre;
 
     case STRINGS.exentoLowercase:
-      return row.nombre
+      return row.nombre;
 
     case STRINGS.comprobanteLowercase:
-      return row.nombre
+      return row.nombre;
 
     case STRINGS.formaDePagoLowercaseURL:
-      return row.descripcion
+      return row.descripcion;
 
     /* ======================== // ENTIDADES // ======================== */
 
     case STRINGS.cuentaLowercase:
-      return row.numero
+      return row.numero;
 
     case STRINGS.estacionesLowercase:
-      return row.nombre
+      return row.nombre;
+
+    /* ======================== // STORE // ======================== */
+    case STRINGS.tarjeta_blancaLowercase:
+      return row.codigo;
+
+    case STRINGS.tarjeta_producidaLowercase:
+      return row.codigo;
+
+    case STRINGS.proveedorLowercase:
+      return row.nombre;
 
     default:
-      return ''
+      return '';
   }
-}
+};
 
-export { UtilsDelete }
+export { UtilsDelete };

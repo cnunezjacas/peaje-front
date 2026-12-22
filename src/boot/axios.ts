@@ -15,20 +15,60 @@ declare module 'vue' {
 // "export default () => {}" function below (which runs individually
 // for each client)
 const api = axios.create({
-  baseURL: (import.meta.env.VITE_API_URL as string) || 'https://api.vialidad.peaje.com',
+  baseURL: import.meta.env.VITE_API_URL as string /* || 'https://api.vialidad.peaje.com' */,
 });
 
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('token');
+    const isRefreshRequest = config.url === '/auth/refresh';
+    const token = localStorage.getItem(isRefreshRequest ? 'refresh_token' : 'access_token');
+
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
   },
-  (error: unknown) => {
-    const errorMessage = error instanceof Error ? error.message : JSON.stringify(error);
-    return Promise.reject(error instanceof Error ? error : new Error(errorMessage));
+  (error) => {
+    return Promise.reject(error instanceof Error ? error : new Error(String(error)));
+  },
+);
+
+api.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const originalRequest = error.config;
+
+    if (error.response?.status === 401 && !originalRequest._retry) {
+      if (originalRequest.url === '/auth/refresh') {
+        const { useAuthStore } = await import('src/stores/auth');
+        const authStore = useAuthStore();
+        authStore.logout();
+        return Promise.reject(error instanceof Error ? error : new Error(String(error)));
+      }
+
+      originalRequest._retry = true;
+
+      try {
+        const { AuthService } = await import('src/services/auth.service');
+        const { access_token, refresh_token } = await AuthService.refreshToken();
+
+        const { useAuthStore } = await import('src/stores/auth');
+        const authStore = useAuthStore();
+        authStore.login(access_token, refresh_token);
+
+        originalRequest.headers.Authorization = `Bearer ${access_token}`;
+        return api(originalRequest);
+      } catch (refreshError) {
+        const { useAuthStore } = await import('src/stores/auth');
+        const authStore = useAuthStore();
+        authStore.logout();
+        return Promise.reject(
+          refreshError instanceof Error ? refreshError : new Error(String(refreshError)),
+        );
+      }
+    }
+
+    return Promise.reject(error instanceof Error ? error : new Error(String(error)));
   },
 );
 

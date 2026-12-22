@@ -5,15 +5,15 @@
  * en estructura { label, value } para uso en selects y componentes Quasar
  */
 
-import { useApi } from 'src/composables/useApi'
-import { STRINGS } from 'src/utils/string'
-import { useNotify } from 'src/utils/notify/notify.js'
+import { useApi } from 'src/composables/useApi';
+import { STRINGS } from 'src/utils/string';
+import { useNotify } from 'src/utils/notify/notify.js';
 
 /* =================================================== */
 /*  ===== DECLARACIONES REF ===== */
 /* =================================================== */
-const { /*notify_success,*/ notify_warning /*, notify_error*/ } = useNotify()
-const { fetchData } = useApi()
+const { /*notify_success,*/ notify_warning /*, notify_error*/ } = useNotify();
+const { fetchData } = useApi();
 
 /**
  * Carga todas las provincias disponibles en el sistema
@@ -24,20 +24,20 @@ const { fetchData } = useApi()
  * // Retorna: [{ label: 'Provincia A', value: 'id_1' }, ...]
  */
 const loadProvincias = async () => {
-  const { data, error } = await fetchData(STRINGS.urlApiProvincia)
+  const { data, error } = await fetchData(STRINGS.urlApiProvincia);
 
   // Validar que la petición fue exitosa
   if (!data || error) {
-    console.error('Error al cargar provincias:', error)
-    return []
+    console.error('Error al cargar provincias:', error);
+    return [];
   }
 
-  const result = data.map((element) => ({
+  const result = data.data.map((element) => ({
     label: element['nombre'],
-    value: element['_id'],
-  }))
-  return result
-}
+    value: element['id'],
+  }));
+  return result;
+};
 
 /**
  * Carga todos los municipios disponibles en el sistema
@@ -45,21 +45,21 @@ const loadProvincias = async () => {
  * @returns {Promise<Array<{label: string, value: string}>>} Array de municipios formateados para select
  */
 const loadMunicipios = async () => {
-  const { data, error } = await fetchData(STRINGS.urlApiMunicipio)
+  const { data, error } = await fetchData(STRINGS.urlApiMunicipio);
 
   // Validar que la petición fue exitosa
   if (!data || error) {
-    console.error('Error al cargar municipios:', error)
-    return []
+    console.error('Error al cargar municipios:', error);
+    return [];
   }
 
-  const result = data.map((element) => ({
+  const result = data.data.map((element) => ({
     label: element['nombre'],
-    value: element['_id'],
-  }))
+    value: element['id'],
+  }));
 
-  return result
-}
+  return result;
+};
 
 /**
  * Carga todos los organismos disponibles en el sistema
@@ -67,21 +67,21 @@ const loadMunicipios = async () => {
  * @returns {Promise<Array<{label: string, value: string}>>} Array de organismos formateados (usa siglas como label)
  */
 const loadOrganismo = async () => {
-  const { data, error } = await fetchData(STRINGS.urlApiOrganismo)
+  const { data, error } = await fetchData(STRINGS.urlApiOrganismo);
 
   // Validar que la petición fue exitosa
   if (!data || error) {
-    console.error('Error al cargar organismos:', error)
-    return []
+    console.error('Error al cargar organismos:', error);
+    return [];
   }
 
-  const result = data.map((element) => ({
+  const result = data.data.map((element) => ({
     label: element['siglas'],
-    value: element['_id'],
-  }))
+    value: element['id'],
+  }));
 
-  return result
-}
+  return result;
+};
 
 /**
  * Carga todas las monedas disponibles en el sistema
@@ -89,21 +89,22 @@ const loadOrganismo = async () => {
  * @returns {Promise<Array<{label: string, value: string}>>} Array de monedas formateadas (usa siglas como label)
  */
 const loadCoins = async () => {
-  const { data, error } = await fetchData(STRINGS.urlApiMoneda)
+  const { data, error } = await fetchData(STRINGS.urlApiMoneda);
 
   // Validar que la petición fue exitosa
   if (!data || error) {
-    console.error('Error al cargar monedas:', error)
-    return []
+    console.error('Error al cargar monedas:', error);
+    return [];
   }
 
-  const result = data.map((element) => ({
+  const result = data.data.map((element) => ({
     label: element['siglas'],
-    value: element['_id'],
-  }))
+    value: element['id'],
+    tasa: element['tasa'],
+  }));
 
-  return result
-}
+  return result;
+};
 
 /**
  * Carga todos los bancos disponibles en el sistema
@@ -111,21 +112,21 @@ const loadCoins = async () => {
  * @returns {Promise<Array<{label: string, value: string}>>} Array de bancos formateados (usa código como label)
  */
 const LoadBank = async () => {
-  const { data, error } = await fetchData(STRINGS.urlApiBanco)
+  const { data, error } = await fetchData(STRINGS.urlApiBanco);
 
   // Validar que la petición fue exitosa
   if (!data || error) {
-    console.error('Error al cargar bancos:', error)
-    return []
+    console.error('Error al cargar bancos:', error);
+    return [];
   }
 
-  const result = data.map((element) => ({
+  const result = data.data.map((element) => ({
     label: element['codigo'],
-    value: element['_id'],
-  }))
+    value: element['id'],
+  }));
 
-  return result
-}
+  return result;
+};
 
 /**
  * Carga todos los tipos de cuenta disponibles en el sistema
@@ -133,21 +134,21 @@ const LoadBank = async () => {
  * @returns {Promise<Array<{label: string, value: string}>>} Array de tipos de cuenta formateados (usa código como label)
  */
 const LoadTypeAccount = async () => {
-  const { data, error } = await fetchData(STRINGS.urlApiTipoCuenta)
+  const { data, error } = await fetchData(STRINGS.urlApiTipoCuenta);
 
   // Validar que la petición fue exitosa
   if (!data || error) {
-    console.error('Error al cargar los tipos de cuenta:', error)
-    return []
+    console.error('Error al cargar los tipos de cuenta:', error);
+    return [];
   }
 
-  const result = data.map((element) => ({
+  const result = data.data.map((element) => ({
     label: element['codigo'],
-    value: element['_id'],
-  }))
+    value: element['id'],
+  }));
 
-  return result
-}
+  return result;
+};
 
 /**
  * Carga municipios filtrados por provincia específica
@@ -167,36 +168,36 @@ const LoadTypeAccount = async () => {
  * const tieneMunicipios = await loadMunicipiosByProvincia({ label: 'Granma', value: 'id_prov' }, false)
  */
 const loadMunicipiosByProvincia = async (provinciaObjet, returnObjectMunicipio = true) => {
-  const { data, error } = await fetchData(STRINGS.urlApiMunicipio)
+  const { data, error } = await fetchData(STRINGS.urlApiMunicipio);
 
   // Validar que la petición fue exitosa
   if (!data || error) {
-    console.error('Error al cargar municipios:', error)
-    return returnObjectMunicipio ? false : []
+    console.error('Error al cargar municipios:', error);
+    return returnObjectMunicipio ? false : [];
   }
 
   // Filtrar municipios que pertenecen a la provincia especificada
-  const result = data
+  const result = data.data
     .filter((item) => item.provincia._id === provinciaObjet.value)
     .map((element) => ({
       label: element['nombre'],
-      value: element['_id'],
-    }))
+      value: element['id'],
+    }));
 
   // Comportamiento según el flag returnObjectMunicipio
   if (returnObjectMunicipio) {
     // Modo listado: retornar array de municipios
     // Si no hay municipios, mostrar advertencia y retornar false
     if (result.length === 0) {
-      notify_warning(STRINGS.NoLoadMunicipality + ' ' + provinciaObjet.label)
-      return false
+      notify_warning(STRINGS.NoLoadMunicipality + ' ' + provinciaObjet.label);
+      return false;
     }
-    return result
+    return result;
   } else {
     // Modo validación: retornar boolean indicando si existen municipios
-    return result.length !== 0 ? true : false
+    return result.length !== 0 ? true : false;
   }
-}
+};
 
 export default {
   loadOrganismo,
@@ -206,4 +207,4 @@ export default {
   loadCoins,
   LoadBank,
   LoadTypeAccount,
-}
+};

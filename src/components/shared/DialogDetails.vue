@@ -5,7 +5,7 @@
       :style="{ minWidth: currentConfig.minWidth || '250px', maxWidth: '35vw' }"
     >
       <!-- Header -->
-      <q-card-section class="row items-center text-white q-pb-none text-h6 bg-green-5 q-pa-md">
+      <q-card-section class="row items-center text-white q-pb-none text-h6 first-color q-pa-md">
         <q-icon :name="currentConfig.icon || 'receipt_long'" class="q-mr-sm" />
         <span>{{ currentConfig.title || STRINGS.details.toUpperCase() }}</span>
       </q-card-section>

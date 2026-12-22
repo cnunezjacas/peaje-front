@@ -1,24 +1,26 @@
 <template>
-  <div class="text-uppercase text-xs text-bold" :class="textColorClass">
-    <q-list class="rounded-borders" :class="textColorClass">
-      <template v-for="(item, index) in menuItems" :key="item.id || index">
-        <!-- 🔥 Renderizar separador -->
-        <q-separator
-          v-if="item.type === 'separator'"
-          class="q-my-md bg-green-2"
-          :class="separatorColorClass"
-        />
+  <div class="menu-scroll-container" :class="textColorClass">
+    <div class="text-uppercase text-xs text-bold scrollable-menu">
+      <q-list class="rounded-borders" :class="textColorClass">
+        <template v-for="(item, index) in menuItems" :key="item.id || index">
+          <!-- 🔥 Renderizar separador -->
+          <q-separator
+            v-if="item.type === 'separator'"
+            class="q-my-md separator-color"
+            :class="separatorColorClass"
+          />
 
-        <!-- Renderizar item normal -->
-        <MenuItems
-          :nav-link-on="navLinkOn"
-          :colorClass="textColorClass"
-          v-else
-          :item="item"
-          @item-clicked="handleItemClick"
-        />
-      </template>
-    </q-list>
+          <!-- Renderizar item normal -->
+          <MenuItems
+            :nav-link-on="navLinkOn"
+            :colorClass="textColorClass"
+            v-else
+            :item="item"
+            @item-clicked="handleItemClick"
+          />
+        </template>
+      </q-list>
+    </div>
   </div>
 </template>
 
@@ -55,7 +57,7 @@ const textColorClass = computed(() => {
   const map = {
     dark: 'text-dark',
     white: 'text-white',
-    red: 'text-red', // 👈 Clases nativas de Quasar
+    red: 'text-red',
     blue: 'text-primary',
     green: 'text-green',
     grey: 'text-grey',

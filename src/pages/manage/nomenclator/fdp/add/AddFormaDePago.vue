@@ -2,7 +2,7 @@
   <div class="">
     <q-dialog v-model="dialog" persistent :backdrop-filter="backdropFilter">
       <q-card style="width: 600px; max-width: 80vw">
-        <q-card-section class="row items-center text-white q-pb-none text-h6 bg-green-5 q-pa-md">
+        <q-card-section class="row items-center text-white q-pb-none text-h6 first-color q-pa-md">
           <span class="icon-text q-mx-sm">
             <q-icon name="note_add" />
           </span>
@@ -17,7 +17,7 @@
               <q-input
                 v-model="TextDescripcion_fdp"
                 ref="textDescripcion_fdp"
-                color="green"
+                color="blue-8"
                 :rules="validaciones_generales.rulesNoEmpty"
                 type="text"
                 :label="STRINGS.descripcion"
@@ -30,7 +30,7 @@
                 ref="textNomenclador_fdp"
                 :options="options"
                 :rules="validaciones_generales.rulesNoEmpty"
-                color="green"
+                color="blue-8"
                 :label="STRINGS.nomenclador_formas_pago"
                 @update:model-value="checkStatusInputs"
               >
@@ -49,7 +49,7 @@
                   ref="textDetalles_fdp"
                   v-model="TextDetalles_fdp"
                   class="q-pa-md q-pb-lg"
-                  color="green"
+                  color="blue-8"
                   autogrow
                   @keyup="checkStatusInputs"
                 />
@@ -59,14 +59,14 @@
         </q-card-section>
 
         <q-card-section>
-          <div class="flex justify-start">
+          <div class="flex justify-between">
             <div class="">
               <q-btn
                 icon="check"
                 :class="disabledBtnSave"
                 @click="SendData()"
                 :label="STRINGS.save"
-                color="green"
+                color="blue-8"
               />
             </div>
 
@@ -94,27 +94,27 @@
  * Permite ingresar descripción, seleccionar nomenclador asociado y agregar detalles opcionales
  */
 
-import { ref, watch } from 'vue'
-import { STRINGS } from 'utils/string.js'
-import { useApi } from 'src/composables/useApi'
-import validaciones_generales from 'src/utils/validaciones_generales'
-import { useNotify } from 'src/utils/notify/notify.js'
+import { ref, watch } from 'vue';
+import { STRINGS } from 'utils/string.js';
+import { useApi } from 'src/composables/useApi';
+import validaciones_generales from 'src/utils/validaciones_generales';
+import { useNotify } from 'src/utils/notify/notify.js';
 
 /* =================================================== */
 /*  ===== DECLARACIONES Y COMPOSABLES ===== */
 /* =================================================== */
-const { notify_success, notify_warning, notify_error } = useNotify()
-const { postData } = useApi()
+const { notify_success, notify_warning, notify_error } = useNotify();
+const { postData } = useApi();
 
-const emit = defineEmits(['ActualizarTabla'])
+const emit = defineEmits(['ActualizarTabla']);
 
 /**
  * Abre un modal para agregar un nuevo nomenclador (funcionalidad pendiente)
  * TODO: Implementar apertura de diálogo de creación de nomenclador inline
  */
 const openModal = () => {
-  notify_warning('Implementar')
-}
+  notify_warning('Implementar');
+};
 
 /**
  * Procesa y envía los datos del formulario al backend para crear una nueva forma de pago
@@ -124,42 +124,42 @@ const openModal = () => {
 const SendData = async () => {
   if (checkStatusInputs() != STRINGS.desabilitar) {
     const newItem = {
-      descripcion: TextDescripcion_fdp.value,
+      descripcion: TextDescripcion_fdp.value.toUpperCase(),
       nomenclador: Number(TextNomenclador_fdp.value),
       detalles: TextDetalles_fdp.value,
-    }
+    };
 
     try {
-      const { data, error } = await postData(STRINGS.urlApiFormaDePago, newItem)
+      const { data, error } = await postData(STRINGS.urlApiFormaDePago, newItem);
 
-      if (!data && error) return notify_error(`${STRINGS.errorAdd} ${STRINGS.method_of_payment}`)
+      if (!data && error) return notify_error(`${STRINGS.errorAdd} ${STRINGS.method_of_payment}`);
 
-      emit('ActualizarTabla', true)
-      notify_success(`${STRINGS.method_of_payment} ${STRINGS.successAdd}`)
-      Reset()
+      emit('ActualizarTabla', true);
+      notify_success(`${STRINGS.method_of_payment} ${STRINGS.successAdd}`);
+      Reset();
     } catch (error) {
-      console.error(`Error al crear item ${STRINGS.method_of_payment}:`, error)
-      notify_error(`${STRINGS.errorAdd} ${STRINGS.method_of_payment}`)
+      console.error(`Error al crear item ${STRINGS.method_of_payment}:`, error);
+      notify_error(`${STRINGS.errorAdd} ${STRINGS.method_of_payment}`);
     }
   }
-}
+};
 
 /**
  * Abre el diálogo de agregar forma de pago
  * Configura el filtro de fondo y muestra el formulario
  */
 const getUpDialogAdd = () => {
-  backdropFilter.value = list
-  dialog.value = true
-}
+  backdropFilter.value = list;
+  dialog.value = true;
+};
 
 /**
  * Valida que los campos obligatorios no estén vacíos
  * @returns {boolean} true si descripción y nomenclador tienen contenido
  */
 const InputEmpty = () => {
-  return TextDescripcion_fdp.value.trim() !== '' && TextNomenclador_fdp.value !== ''
-}
+  return TextDescripcion_fdp.value.trim() !== '' && TextNomenclador_fdp.value !== '';
+};
 
 /**
  * Verifica el estado completo del formulario y habilita/deshabilita el botón guardar
@@ -167,60 +167,60 @@ const InputEmpty = () => {
  * @returns {string} cadena vacía si es válido, o STRINGS.desabilitar si no lo es
  */
 const checkStatusInputs = () => {
-  const isValid = InputEmpty()
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar
-  return disabledBtnSave.value
-}
+  const isValid = InputEmpty();
+  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  return disabledBtnSave.value;
+};
 
 /**
  * Limpia todos los campos del formulario y cierra el diálogo
  * Restablece el estado del botón guardar a deshabilitado
  */
 const Reset = () => {
-  dialog.value = false
-  TextDescripcion_fdp.value = ''
-  TextNomenclador_fdp.value = ''
-  TextDetalles_fdp.value = ''
-  disabledBtnSave.value = STRINGS.desabilitar
-}
+  dialog.value = false;
+  TextDescripcion_fdp.value = '';
+  TextNomenclador_fdp.value = '';
+  TextDetalles_fdp.value = '';
+  disabledBtnSave.value = STRINGS.desabilitar;
+};
 
 /* =================================================== */
 /*  ===== VARIABLES REACTIVAS (REFS) ===== */
 /* =================================================== */
 
 // Configuración del diálogo
-const dialog = ref(false)
-const backdropFilter = ref(null)
-const list = STRINGS.OpacityDialog
+const dialog = ref(false);
+const backdropFilter = ref(null);
+const list = STRINGS.OpacityDialog;
 
 // Campos del formulario (v-model)
-const TextDescripcion_fdp = ref('')
-const TextNomenclador_fdp = ref('')
-const TextDetalles_fdp = ref('')
+const TextDescripcion_fdp = ref('');
+const TextNomenclador_fdp = ref('');
+const TextDetalles_fdp = ref('');
 
 /**
  * TODO: Cargar opciones reales desde API de nomencladores
  */
-const options = [1, 2, 3, 4]
+const options = [1, 2, 3, 4];
 
 // Referencias a los inputs (no utilizadas actualmente, reservadas para focus programático)
-const textDescripcion_fdp = ref(null)
-const textNomenclador_fdp = ref(null)
-const textDetalles_fdp = ref(null)
+const textDescripcion_fdp = ref(null);
+const textNomenclador_fdp = ref(null);
+const textDetalles_fdp = ref(null);
 
 // Estado del botón guardar
-const disabledBtnSave = ref(STRINGS.desabilitar)
+const disabledBtnSave = ref(STRINGS.desabilitar);
 
 /**
  * Watch que reacciona a cambios en el select de nomenclador
  * Re-evalúa el estado del botón guardar cuando cambia la selección
  */
 watch(TextNomenclador_fdp, () => {
-  checkStatusInputs()
-})
+  checkStatusInputs();
+});
 
 /* Método para exponer funciones al componente Padre */
 defineExpose({
   getUpDialogAdd,
-})
+});
 </script>

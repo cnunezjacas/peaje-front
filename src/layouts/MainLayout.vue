@@ -1,7 +1,7 @@
 <template>
   <q-layout view="lHh Lpr lFf">
-    <q-header elevated class="bg-green-5">
-      <q-toolbar class="bg-green-5 text-white">
+    <q-header elevated class="first-color">
+      <q-toolbar class="first-color text-white">
         <q-btn flat round dense icon="menu" class="q-mr-sm" @click="toggleLeftDrawer" />
         <q-separator dark vertical inset />
         <q-btn stretch flat :to="'/'">{{ STRINGS.tittleSite }}</q-btn>
@@ -20,15 +20,21 @@
         <q-separator dark vertical />
 
         <!-- Menú de Usuario (integrado con auth store) -->
-        <q-btn-dropdown class="text-sm text-bold" icon="settings" stretch flat>
+        <q-btn-dropdown
+          class="text-sm text-bold"
+          :label="user?.username || 'Usuario'"
+          icon="settings"
+          stretch
+          flat
+        >
           <!-- Cabecera con datos del usuario autenticado -->
-          <div class="bg-green-10">
+          <div class="second-color">
             <div class="row flex justify-start">
               <div class="q-pa-md">
-                <q-avatar color="green-5" text-color="white" icon="person" />
+                <q-avatar color="red-5" text-color="white" icon="person" />
               </div>
 
-              <div class="q-pa-md text-white">
+              <div class="q-pa-md q-mr-lg text-white">
                 <!-- Nombre dinámico desde auth store -->
                 <p class="noStyle small-font-user">{{ user?.name || 'Usuario' }}</p>
                 <q-separator color="green-5" horizontal />
@@ -57,10 +63,10 @@
     </q-header>
 
     <!-- Drawer lateral izquierdo con menú de navegación -->
-    <q-drawer v-model="leftDrawerOpen" show-if-above class="shadow-10 bg-green-10">
+    <q-drawer v-model="leftDrawerOpen" show-if-above class="shadow-10 second-color">
       <div class="bg-grey-5 flex flex-center">
         <div class="col-12 q-pa-xl">
-          <img src="/images/logo.svg" width="35" height="35" />
+          <img src="/images/logo.svg" width="80" height="80" />
         </div>
       </div>
 
@@ -77,7 +83,7 @@
     </q-page-container>
 
     <!-- Footer -->
-    <q-footer class="bg-green-5 text-white">
+    <q-footer class="first-color text-white">
       <div class="q-pa-md text-center">
         <div class="flex justify-center">
           <div>
@@ -113,6 +119,7 @@ import { useAuthStore } from 'src/stores/auth';
 
 // Constantes globales
 import { STRINGS } from 'src/utils/string.js';
+import { UtilsIcons } from 'src/utils/UtilsIcons';
 
 /* =================================================== */
 /*  ===== COMPOSABLES Y STORES ===== */
@@ -179,14 +186,14 @@ const linksNavLeft = [
             idPadre: STRINGS.gestionNomencladoresLowercase,
             label: STRINGS.province,
             level: 3,
-            icon: 'bi-geo-alt-fill',
+            icon: UtilsIcons(STRINGS.provinciaLowercase),
           },
           {
             id: STRINGS.municipality.toLowerCase(),
             label: STRINGS.municipality,
             idPadre: STRINGS.gestionNomencladoresLowercase,
             level: 3,
-            icon: 'bi-geo-alt',
+            icon: UtilsIcons(STRINGS.municipioLowercase),
           },
           {
             id: STRINGS.organismoLowercase,
@@ -358,21 +365,21 @@ const linksNavLeft = [
             label: STRINGS.name_tarjeta_blanca,
             idPadre: STRINGS.gestionAlmacenLowercase,
             level: 3,
-            icon: 'bi-credit-card-2-front',
+            icon: UtilsIcons(STRINGS.tarjeta_blancaLowercase),
           },
           {
             id: STRINGS.tarjeta_producidaLowercase,
             label: STRINGS.name_tarjeta_producida,
             idPadre: STRINGS.gestionAlmacenLowercase,
             level: 3,
-            icon: 'bi-card-heading',
+            icon: UtilsIcons(STRINGS.tarjeta_producidaLowercase),
           },
           {
             id: STRINGS.proveedorLowercase,
-            label: STRINGS.name_proveedor,
+            label: STRINGS.supplier,
             idPadre: STRINGS.gestionAlmacenLowercase,
             level: 3,
-            icon: 'bi-person-vcard',
+            icon: UtilsIcons(STRINGS.proveedorLowercase),
           },
           {
             id: STRINGS.recepcion_de_tarjeta_blancaLowercase,

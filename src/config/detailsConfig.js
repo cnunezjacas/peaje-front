@@ -1,4 +1,4 @@
-import { STRINGS } from 'utils/string.js'
+import { STRINGS } from 'utils/string.js';
 
 export const DETAILS_CONFIG = {
   /* ============================================ */
@@ -111,7 +111,7 @@ export const DETAILS_CONFIG = {
       { key: 'codigo', label: STRINGS.code.toUpperCase() },
       { key: 'nombre', label: STRINGS.name.toUpperCase() },
       { key: 'valor', label: STRINGS.valor.toUpperCase(), format: (val) => formatCurrency(val) },
-      { key: 'moneda', label: STRINGS.currency.toUpperCase() },
+      { key: 'moneda.siglas', label: STRINGS.currency.toUpperCase() },
     ],
   },
   formaDePago: {
@@ -172,7 +172,7 @@ export const DETAILS_CONFIG = {
     ],
   },
   // ... agregar más entidades aquí
-}
+};
 
 // Helpers de formato
 /* const formatBankCard = (val) => {
@@ -182,14 +182,14 @@ export const DETAILS_CONFIG = {
 } */
 
 const formatCurrency = (val) => {
-  if (!val) return '-'
-  const result = String(val + ' $')
-  return result
-}
+  if (!val) return '-';
+  const result = String(val + ' $');
+  return result;
+};
 
 // Función para obtener config por ruta
 export const getDetailsConfig = (routePath) => {
-  const path = routePath.toLowerCase()
+  const path = routePath.toLowerCase();
   //alert(path)
-  return Object.values(DETAILS_CONFIG).find((cfg) => path.includes(cfg.key)) || null
-}
+  return Object.values(DETAILS_CONFIG).find((cfg) => path.includes(cfg.key)) || null;
+};

@@ -1,6 +1,6 @@
 <template>
   <div class="q-pb-sm">
-    <q-toolbar class="bg-green-10 text-white shadow-2">
+    <q-toolbar class="second-color text-white shadow-2">
       <q-tabs v-model="tabEntity" shrink bordered>
         <q-tab
           name="tab1"
@@ -202,10 +202,10 @@
 /*  ==== IMPORTACIONES ==== */
 /* ============================================================ */
 
-import { ref, watchEffect } from 'vue'
-import { useRoute } from 'vue-router'
-import { STRINGS } from 'src/utils/string.js'
-const route = useRoute()
+import { ref, watchEffect } from 'vue';
+import { useRoute } from 'vue-router';
+import { STRINGS } from 'src/utils/string.js';
+const route = useRoute();
 import {
   AddCuenta,
   AddEstacion,
@@ -219,21 +219,21 @@ import {
   UpdateEstacion,
   TableCuenta,
   TableEstacion,
-} from 'src/utils/FilesEntity.js'
-import { DialogDeleteGeneric } from 'src/utils/import_files_nomenclador.js'
-import { getPath } from 'utils/utils_routs/utils_routs'
-import { useNotify } from 'src/utils/notify/notify.js'
+} from 'src/utils/FilesEntity.js';
+import { DialogDeleteGeneric } from 'src/utils/import_files_nomenclador.js';
+import { getPath } from 'utils/utils_routs/utils_routs';
+import { useNotify } from 'src/utils/notify/notify.js';
 
 // Componente y configuración de detalles
-import DialogDetails from 'src/components/shared/DialogDetails.vue'
-import { getDetailsConfig } from 'src/config/detailsConfig.js'
+import DialogDetails from 'src/components/shared/DialogDetails.vue';
+import { getDetailsConfig } from 'src/config/detailsConfig.js';
 
 /* ============================================================ */
 /*  ==== DECLARACIONES ==== */
 /* ============================================================ */
-const { notify_success, notify_warning, notify_error } = useNotify()
-const tabEntity = ref('')
-const TextSearch = ref('')
+const { notify_success, notify_warning, notify_error } = useNotify();
+const tabEntity = ref('');
+const TextSearch = ref('');
 
 /**
  * Mapa de configuración de visibilidad de tablas según la ruta actual
@@ -320,23 +320,23 @@ const routeStylesMap = {
     cliente: false,
     tramitador: true,
   },
-}
+};
 
 /* ============================================================ */
 /*  ==== REFS DE FOCO DE TABLAS ==== */
 /* ============================================================ */
-const tableCuenta = ref(null)
-const tableEstacion = ref(null)
+const tableCuenta = ref(null);
+const tableEstacion = ref(null);
 
 //FOCUS TABLES
-const focusCuenta = ref('display: none')
-const focusEstacion = ref('display: none')
-const focusADT = ref('display: none')
-const focusPuntoDeVenta = ref('display: none')
-const focusTerminal = ref('display: none')
-const focusOperador = ref('display: none')
-const focusCliente = ref('display: none')
-const focusTramitador = ref('display: none')
+const focusCuenta = ref('display: none');
+const focusEstacion = ref('display: none');
+const focusADT = ref('display: none');
+const focusPuntoDeVenta = ref('display: none');
+const focusTerminal = ref('display: none');
+const focusOperador = ref('display: none');
+const focusCliente = ref('display: none');
+const focusTramitador = ref('display: none');
 
 /* ============================================================ */
 /*  ==== ESTADO GLOBAL ==== */
@@ -345,16 +345,16 @@ const focusTramitador = ref('display: none')
  * Objeto global que almacena la fila seleccionada en cualquier tabla
  * Se comparte entre los handlers de tabs (Edit, Delete, Details)
  */
-const objectSelected = ref({})
+const objectSelected = ref({});
 
 /**
  * Cambia la visibilidad de las tablas según la ruta actual
  * Aplica 'display: none' a las tablas no correspondientes al módulo activo
  */
 const changeRoute = () => {
-  const path = getPath(route)
+  const path = getPath(route);
 
-  const keyEncontrada = Object.keys(routeStylesMap).find((k) => path.includes(k))
+  const keyEncontrada = Object.keys(routeStylesMap).find((k) => path.includes(k));
   const config = keyEncontrada
     ? routeStylesMap[keyEncontrada]
     : {
@@ -366,65 +366,65 @@ const changeRoute = () => {
         operador: false,
         cliente: false,
         tramitador: false,
-      }
+      };
 
-  focusCuenta.value = config.cuenta ? '' : 'display: none'
-  focusEstacion.value = config.estacion ? '' : 'display: none'
-  focusADT.value = config.adt ? '' : 'display: none'
-  focusPuntoDeVenta.value = config.punto_de_venta ? '' : 'display: none'
-  focusTerminal.value = config.terminal ? '' : 'display: none'
-  focusOperador.value = config.operador ? '' : 'display: none'
-  focusCliente.value = config.cliente ? '' : 'display: none'
-  focusTramitador.value = config.tramitador ? '' : 'display: none'
-}
+  focusCuenta.value = config.cuenta ? '' : 'display: none';
+  focusEstacion.value = config.estacion ? '' : 'display: none';
+  focusADT.value = config.adt ? '' : 'display: none';
+  focusPuntoDeVenta.value = config.punto_de_venta ? '' : 'display: none';
+  focusTerminal.value = config.terminal ? '' : 'display: none';
+  focusOperador.value = config.operador ? '' : 'display: none';
+  focusCliente.value = config.cliente ? '' : 'display: none';
+  focusTramitador.value = config.tramitador ? '' : 'display: none';
+};
 
 //Referencia del Dialogo de detalles dinámico
-const detailsDialog = ref(null)
-const detailsDialogOpen = ref(false)
-const config = ref({})
+const detailsDialog = ref(null);
+const detailsDialogOpen = ref(false);
+const config = ref({});
 
 /**
  * Clases CSS para habilitar/deshabilitar tabs de acción
  * Se actualizan dinámicamente según si hay una fila seleccionada
  */
-const disabledEdit = ref('text-xs text-bold disabled')
-const disabledDelete = ref('text-xs text-bold disabled')
-const disabledDetails = ref('text-xs text-bold disabled')
-const disabledUpdate = ref('text-xs text-bold')
+const disabledEdit = ref('text-xs text-bold disabled');
+const disabledDelete = ref('text-xs text-bold disabled');
+const disabledDetails = ref('text-xs text-bold disabled');
+const disabledUpdate = ref('text-xs text-bold');
 
 /* ============================================================ */
 /*  ==== REFS DE DIÁLOGOS ==== */
 /* ============================================================ */
 
 //Const Estacion
-const dialogoAddEstacion = ref(null)
-const updateEstacion = ref(null)
+const dialogoAddEstacion = ref(null);
+const updateEstacion = ref(null);
 //const dialogoDetailsEstacion = ref(null)
 
 //Const ref Areas de Trabajo
-const dialogoAddAreaTrabajo = ref(null)
+const dialogoAddAreaTrabajo = ref(null);
 
 //Const ref Cuenta
-const addCuenta = ref(null)
-const updateCuenta = ref(null)
+const addCuenta = ref(null);
+const updateCuenta = ref(null);
 
 //Const ref Terminal
-const dialogoAddTerminal = ref(null)
+const dialogoAddTerminal = ref(null);
 
 //Const ref Punto de Venta
-const dialogoAddPuntoDeVenta = ref(null)
+const dialogoAddPuntoDeVenta = ref(null);
 
 //Const ref Operador
-const dialogoAddOperador = ref(null)
+const dialogoAddOperador = ref(null);
 
 //Const ref Cliente
-const dialogoAddCliente = ref(null)
+const dialogoAddCliente = ref(null);
 
 //Const ref Tramitador
-const dialogoAddTramitador = ref(null)
+const dialogoAddTramitador = ref(null);
 
 //Const ref Dialogo generico delete
-const dialogoDelete = ref(null)
+const dialogoDelete = ref(null);
 
 /**
  * Actualiza la tabla correspondiente al módulo actual
@@ -433,24 +433,24 @@ const dialogoDelete = ref(null)
  * @returns {Promise<boolean>} Resultado de la actualización
  */
 const tableUpdater = (isConfirm) => {
-  const current_rout = getPath(route)
+  const current_rout = getPath(route);
   if (current_rout.includes(STRINGS.cuentaLowercase) && isConfirm) {
-    const result = tableCuenta.value.init()
-    return result
+    const result = tableCuenta.value.init();
+    return result;
   } else if (current_rout.includes(STRINGS.estacionesLowercase) && isConfirm) {
-    const result = tableEstacion.value.init()
-    return result
+    const result = tableEstacion.value.init();
+    return result;
   }
 
-  return false
-}
+  return false;
+};
 
 /**
  * Muestra notificación de error al fallar la actualización de tabla
  */
 const ErrorUpdateTable = () => {
-  notify_error(STRINGS.errorUpdate)
-}
+  notify_error(STRINGS.errorUpdate);
+};
 
 /**
  * Bloquea o desbloquea las pestañas de acción (Edit, Delete, Details)
@@ -458,13 +458,13 @@ const ErrorUpdateTable = () => {
  * @param {boolean} value - true para bloquear, false para desbloquear
  */
 const BlockTabs = (value) => {
-  const style = 'text-xs text-bold'
-  const disabled = 'disabled'
+  const style = 'text-xs text-bold';
+  const disabled = 'disabled';
 
-  disabledEdit.value = value ? `${style} ${disabled}` : `${style}`
-  disabledDelete.value = value ? `${style} ${disabled}` : `${style}`
-  disabledDetails.value = value ? `${style} ${disabled}` : `${style}`
-}
+  disabledEdit.value = value ? `${style} ${disabled}` : `${style}`;
+  disabledDelete.value = value ? `${style} ${disabled}` : `${style}`;
+  disabledDetails.value = value ? `${style} ${disabled}` : `${style}`;
+};
 
 /**
  * Captura la fila seleccionada desde cualquier tabla y la almacena globalmente
@@ -473,19 +473,19 @@ const BlockTabs = (value) => {
  */
 const RowSelection = (row) => {
   if (!row) {
-    objectSelected.value = {}
-    BlockTabs(true)
-    return
+    objectSelected.value = {};
+    BlockTabs(true);
+    return;
   }
 
-  objectSelected.value.row = row
+  objectSelected.value.row = row;
 
   if (objectSelected.value.row != null) {
-    BlockTabs(false)
+    BlockTabs(false);
   } else {
-    notify_error(STRINGS.errorSelected)
+    notify_error(STRINGS.errorSelected);
   }
-}
+};
 
 /**
  * Handler principal de clicks en las pestañas de acción
@@ -494,108 +494,108 @@ const RowSelection = (row) => {
  * @param {string} value - Acción a ejecutar (STRINGS.add, STRINGS.edit, etc.)
  */
 const onItemClick = (value) => {
-  const current_rout = getPath(route)
+  const current_rout = getPath(route);
   switch (value) {
     /* =================================== */
     /*  ADD */
     /* =================================== */
     case STRINGS.add:
       if (current_rout.includes(STRINGS.cuentaLowercase)) {
-        addCuenta.value.getUpDialogAdd()
+        addCuenta.value.getUpDialogAdd();
       } else if (current_rout.includes(STRINGS.estacionesLowercase)) {
-        dialogoAddEstacion.value.getUpDialogAdd()
+        dialogoAddEstacion.value.getUpDialogAdd();
       } else if (current_rout.includes(STRINGS.areasDeTrabajoLowercase)) {
-        dialogoAddAreaTrabajo.value.getUpDialogAdd()
+        dialogoAddAreaTrabajo.value.getUpDialogAdd();
       } else if (current_rout.includes(STRINGS.puntosDeVentasLowercase)) {
-        dialogoAddPuntoDeVenta.value.getUpDialogAdd()
+        dialogoAddPuntoDeVenta.value.getUpDialogAdd();
       } else if (current_rout.includes(STRINGS.terminalLowercase)) {
-        dialogoAddTerminal.value.getUpDialogAdd()
+        dialogoAddTerminal.value.getUpDialogAdd();
       } else if (current_rout.includes(STRINGS.operadoresLowercase)) {
-        dialogoAddOperador.value.getUpDialogAdd()
+        dialogoAddOperador.value.getUpDialogAdd();
       } else if (current_rout.includes(STRINGS.clientesLowercase)) {
-        dialogoAddCliente.value.getUpDialogAdd()
+        dialogoAddCliente.value.getUpDialogAdd();
       } else if (current_rout.includes(STRINGS.tramitadorLowercase)) {
-        dialogoAddTramitador.value.getUpDialogAdd()
+        dialogoAddTramitador.value.getUpDialogAdd();
       }
-      break
+      break;
     /* =================================== */
     /*  ===== UPDATE =====*/
     /* =================================== */
     case STRINGS.edit:
-      if (disabledEdit.value.includes(STRINGS.desabilitar)) return
+      if (disabledEdit.value.includes(STRINGS.desabilitar)) return;
 
       if (!objectSelected.value) {
-        notify_error('Los datos seleccionados no han sido cargados')
-        return
+        notify_error('Los datos seleccionados no han sido cargados');
+        return;
       }
 
       // Se pasa el objeto row completo para mayor flexibilidad
 
       if (current_rout.includes(STRINGS.cuentaLowercase)) {
-        updateCuenta.value.getUpDialogEdit(objectSelected.value.row)
+        updateCuenta.value.getUpDialogEdit(objectSelected.value.row);
       }
       if (current_rout.includes(STRINGS.estacionesLowercase)) {
-        updateEstacion.value.getUpDialogEdit(objectSelected.value.row)
+        updateEstacion.value.getUpDialogEdit(objectSelected.value.row);
       }
-      break
+      break;
     case STRINGS.update:
-      if (tableUpdater(true)) notify_success(STRINGS.updateTable)
-      else ErrorUpdateTable()
-      break
+      if (tableUpdater(true)) notify_success(STRINGS.updateTable);
+      else ErrorUpdateTable();
+      break;
 
     /* =================================== */
     /*  DELETE */
     /* =================================== */
     case STRINGS.delete:
       if (!disabledDelete.value.includes(STRINGS.desabilitar)) {
-        dialogoDelete.value.getUpDialogDelete(objectSelected.value.row, getPath(route))
+        dialogoDelete.value.getUpDialogDelete(objectSelected.value.row, getPath(route));
       }
-      break
+      break;
     /* =================================== */
     /*  DETAILS */
     /* =================================== */
     case STRINGS.details:
-      if (disabledDetails.value.includes(STRINGS.desabilitar)) return
+      if (disabledDetails.value.includes(STRINGS.desabilitar)) return;
 
-      config.value = getDetailsConfig(route.fullPath)
+      config.value = getDetailsConfig(route.fullPath);
       if (!config.value || !objectSelected.value?.row) {
-        notify_error(STRINGS.fila_no_selected)
-        return
+        notify_error(STRINGS.fila_no_selected);
+        return;
       }
 
       /* Se actualiza la tabla para evitar que cambios realizados en el mismo momento aun no hallan sido actualizados */
       /*  tableUpdater(true) */
 
       // Abrir diálogo genérico con configuración dinámica
-      detailsDialog.value?.show(objectSelected.value.row, config.value)
-      break
+      detailsDialog.value?.show(objectSelected.value.row, config.value);
+      break;
 
     case STRINGS.export:
       // TODO: Implementar exportación a PDF/Excel para entidades
-      notify_warning('TODO: Implementar')
-      break
+      notify_warning('TODO: Implementar');
+      break;
 
     default:
-      break
+      break;
   }
-}
+};
 
 /**
  * Limpia el campo de búsqueda
  */
 const resetSearch = () => {
-  TextSearch.value = ''
-}
+  TextSearch.value = '';
+};
 
 /**
  * Limpia la selección de todas las tablas y bloquea los tabs
  * Se expone al componente padre para control externo
  */
 const EmptySelected = () => {
-  BlockTabs(true)
-  tableCuenta.value.EmptySelected()
-  tableEstacion.value.EmptySelected()
-}
+  BlockTabs(true);
+  tableCuenta.value.EmptySelected();
+  tableEstacion.value.EmptySelected();
+};
 
 /**
  * WatchEffect que reacciona a cambios de ruta
@@ -604,13 +604,13 @@ const EmptySelected = () => {
  *   Esto garantiza que no queden selecciones "fantasma" entre módulos
  */
 watchEffect(() => {
-  changeRoute()
-  RowSelection()
-})
+  changeRoute();
+  RowSelection();
+});
 
 defineExpose({
   EmptySelected,
-})
+});
 </script>
 
 <style scoped>

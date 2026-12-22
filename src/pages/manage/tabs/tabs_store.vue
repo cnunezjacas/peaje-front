@@ -1,6 +1,6 @@
 <template>
   <div class="q-pb-sm">
-    <q-toolbar class="bg-green-10 text-white shadow-2">
+    <q-toolbar class="second-color text-white shadow-2">
       <q-tabs v-model="tab" shrink bordered>
         <q-tab
           name="tab1"
@@ -85,7 +85,20 @@
   <!-- ===================================================== -->
   <div>
     <!-- Dialogo Add Tarjeta Blanca -->
-    <DialogoAddTarjetaBlanca ref="dialogoAddTarjetaBlanca" @ActualizarTabla="tableUpdater" />
+    <AddTarjetaBlanca ref="addTarjetaBlanca" @ActualizarTabla="tableUpdater" />
+
+    <!-- Update -->
+    <!-- Dialogo Edit Tarjeta Blanca -->
+    <UpdateTarjetaBlanca ref="updateTarjetaBlanca" @ActualizarTabla="tableUpdater" />
+
+    <!-- Table tarjeta Blanca  -->
+    <TableTarjetaBlanca
+      ref="tableTarjetaBlanca"
+      @onSelected="RowSelection"
+      @onBlockTabs="BlockTabs"
+      :TextSearch="TextSearch"
+      :style="FocusTarjetaBlanca"
+    />
   </div>
   <!-- ===================================================== -->
   <!-- ** Conetenido STORE - TARJETA BLANCA ** -->
@@ -96,7 +109,19 @@
   <!-- ===================================================== -->
   <div>
     <!-- Dialogo Add Tarjeta Producida -->
-    <DialogoAddTarjetaProducida ref="dialogoAddTarjetaProducida" @ActualizarTabla="tableUpdater" />
+    <AddTarjetaProducida ref="addTarjetaProducida" @ActualizarTabla="tableUpdater" />
+
+    <!-- Dialogo Edit Tarjeta Blanca -->
+    <UpdateTarjetaProducida ref="updateTarjetaProducida" @ActualizarTabla="tableUpdater" />
+
+    <!-- Table tarjeta Producida  -->
+    <TableTarjetaProducida
+      ref="tableTarjetaProducida"
+      @onSelected="RowSelection"
+      @onBlockTabs="BlockTabs"
+      :TextSearch="TextSearch"
+      :style="FocusTarjetaProducida"
+    />
   </div>
   <!-- ===================================================== -->
   <!-- ** Conetenido STORE - TARJETA PRODUCIDA ** -->
@@ -107,7 +132,19 @@
   <!-- ===================================================== -->
   <div>
     <!-- Dialogo Add Proveedor -->
-    <DialogoAddProveedor ref="dialogoAddProveedor" @ActualizarTabla="tableUpdater" />
+    <AddProveedor ref="dialogoAddProveedor" @ActualizarTabla="tableUpdater" />
+
+    <!-- Dialogo Update Proveedor -->
+    <UpdateProveedor ref="updateProveedor" @ActualizarTabla="tableUpdater" />
+
+    <!-- Table Proveedor -->
+    <TableProveedor
+      ref="tableProveedor"
+      @onSelected="RowSelection"
+      @onBlockTabs="BlockTabs"
+      :TextSearch="TextSearch"
+      :style="FocusProveedor"
+    />
   </div>
   <!-- ===================================================== -->
   <!-- ** Conetenido STORE - PROVEEDOR ** -->
@@ -118,9 +155,18 @@
   <!-- ===================================================== -->
   <div>
     <!-- Dialogo Add Recepción Tarjeta Producida -->
-    <DialogAddRecepcionTarjetaBlanca
+    <AddRecepcionTarjetaBlanca
       ref="dialogAddRecepcionTarjetaBlanca"
       @ActualizarTabla="tableUpdater"
+    />
+
+    <!-- Table Recepcion Tarjeta Blanca -->
+    <TableRecepcionTarjetaBlanca
+      ref="tableRecepcionTarjetaBlanca"
+      @onSelected="RowSelection"
+      @onBlockTabs="BlockTabs"
+      :TextSearch="TextSearch"
+      :style="FocusRecepcionTarjetaBlanca"
     />
   </div>
   <!-- ===================================================== -->
@@ -152,11 +198,18 @@ const route = useRoute();
 import { getPath } from 'utils/utils_routs/utils_routs';
 import { STRINGS } from 'src/utils/import_files_nomenclador.js';
 import {
-  DialogoAddTarjetaBlanca,
-  DialogoAddProveedor,
-  DialogoAddTarjetaProducida,
-  DialogAddRecepcionTarjetaBlanca,
+  AddTarjetaBlanca,
+  AddProveedor,
+  AddTarjetaProducida,
+  AddRecepcionTarjetaBlanca,
   DialogAddSalidaTarjetaProducida,
+  UpdateTarjetaBlanca,
+  UpdateTarjetaProducida,
+  UpdateProveedor,
+  TableTarjetaBlanca,
+  TableTarjetaProducida,
+  TableProveedor,
+  TableRecepcionTarjetaBlanca,
 } from 'src/utils/import_files_store.js';
 import { DialogDeleteGeneric } from 'utils/import_files_nomenclador.js';
 import { useNotify } from 'src/utils/notify/notify.js';
@@ -168,7 +221,7 @@ const { notify_success, /*notify_warning,*/ notify_error } = useNotify();
 const tab = ref('');
 const TextSearch = ref('');
 
-/* Focus Table Nomenclador */
+/* Focus Table Store */
 const FocusTarjetaBlanca = ref('display: none');
 const FocusRecepcionTarjetaBlanca = ref('display: none');
 const FocusProveedor = ref('display: none');
@@ -240,13 +293,16 @@ const dialogoDelete = ref(null);
 
 /* Declaración de constantes Store */
 //Const Dialogo Tarjeta Blanca
-const dialogoAddTarjetaBlanca = ref(null);
+const addTarjetaBlanca = ref(null);
+const updateTarjetaBlanca = ref(null);
 
 //Const Dialogo Add Proveedor
 const dialogoAddProveedor = ref(null);
 
 //Const Dialogo Add Tarjeta Producida
-const dialogoAddTarjetaProducida = ref(null);
+const addTarjetaProducida = ref(null);
+const updateTarjetaProducida = ref(null);
+const updateProveedor = ref(null);
 
 //Const Dialogo Add Recepción Tarjeta Blanca
 const dialogAddRecepcionTarjetaBlanca = ref(null);
@@ -257,7 +313,17 @@ const dialogAddSalidaTarjetaProducida = ref(null);
 //ARRAY GLOBAL QUE SELECCIONA TODO
 const objectSelected = ref({});
 
-//Variables a evaluar clases de tabsBotton
+/* =================================================== */
+/*  ===== Constantes referencias de tablas de Store ===== */
+/* =================================================== */
+const tableTarjetaBlanca = ref(null);
+const tableTarjetaProducida = ref(null);
+const tableProveedor = ref(null);
+const tableRecepcionTarjetaBlanca = ref(null);
+
+/* =================================================== */
+/*  ===== Variables REF PARA evaluar LA CLASE DEL TAB  ===== */
+/* =================================================== */
 const disabledEdit = ref('text-xs text-bold disabled');
 const disabledDelete = ref('text-xs text-bold disabled');
 const disabledDetails = ref('text-xs text-bold disabled');
@@ -266,8 +332,17 @@ const disabledUpdate = ref('text-xs text-bold');
 const tableUpdater = (isConfirm) => {
   const current_rout = getPath(route);
   if (current_rout.includes(STRINGS.tarjeta_blancaLowercase) && isConfirm) {
-    notify_success('TODO: POR CODIFICAR');
-    return;
+    const result = tableTarjetaBlanca.value.init();
+    return result;
+  } else if (current_rout.includes(STRINGS.tarjeta_producidaLowercase) && isConfirm) {
+    const result = tableTarjetaProducida.value.init();
+    return result;
+  } else if (current_rout.includes(STRINGS.proveedorLowercase) && isConfirm) {
+    const result = tableProveedor.value.init();
+    return result;
+  } else if (current_rout.includes(STRINGS.recepcion_de_tarjeta_blancaLowercase) && isConfirm) {
+    const result = tableRecepcionTarjetaBlanca.value.init();
+    return result;
   }
 
   return false;
@@ -289,47 +364,46 @@ const BlockTabs = (value) => {
   disabledDetails.value = value ? `${style} ${disabled}` : `${style}`;
 };
 
-//Función que Captura los datos del elemento seleccionado en las tablas
-/* const RowSelection = (row) => {
-
+//Captura los datos del elemento seleccionado en las tablas
+const RowSelection = (row) => {
   if (!row) {
-    objectSelected.value = {}
-    BlockTabs(true)
-    return
+    objectSelected.value = {};
+    BlockTabs(true);
+    return;
   }
 
-  var ruta = route.fullPath
-  let result = store.DataSelection(row, ruta, objectSelected)
+  objectSelected.value.row = row;
 
-  if (result) {
-    // 🔥 Spread operator para forzar reactividad en Vue
-    objectSelected.value = { ...result }
-    BlockTabs(false)
+  if (objectSelected.value.row != null) {
+    BlockTabs(false);
   } else {
-    objectSelected.value = {}
-    BlockTabs(true)
-    notify_error(STRINGS.errorSelected)
+    notify_error(STRINGS.errorSelected);
   }
+};
 
-}
- */
 watchEffect(() => {
   changeRoute();
 });
 
 const onItemClick = (value) => {
   const current_rout = getPath(route);
+
+  if (!objectSelected.value) {
+    notify_error('Los datos seleccionados no han sido cargados');
+    return;
+  }
+
   switch (value) {
     /* =================================== */
     /*  ADD */
     /* =================================== */
     case STRINGS.add:
       if (current_rout.includes(STRINGS.tarjeta_blancaLowercase)) {
-        dialogoAddTarjetaBlanca.value.getUpDialogAdd();
+        addTarjetaBlanca.value.getUpDialogAdd();
       } else if (current_rout.includes(STRINGS.proveedorLowercase)) {
         dialogoAddProveedor.value.getUpDialogAdd();
       } else if (current_rout.includes(STRINGS.tarjeta_producidaLowercase)) {
-        dialogoAddTarjetaProducida.value.getUpDialogAdd();
+        addTarjetaProducida.value.getUpDialogAdd();
       } else if (current_rout.includes(STRINGS.recepcion_de_tarjeta_blancaLowercase)) {
         dialogAddRecepcionTarjetaBlanca.value.getUpDialogAdd();
       } else if (current_rout.includes(STRINGS.salida_de_tarjeta_producidaLowercase)) {
@@ -342,29 +416,22 @@ const onItemClick = (value) => {
     case STRINGS.edit:
       if (disabledEdit.value.includes(STRINGS.desabilitar)) return;
 
-      if (!objectSelected.value) {
-        notify_error('Los datos seleccionados no han sido cargados');
-        return;
+      if (current_rout.includes(STRINGS.tarjeta_blancaLowercase)) {
+        updateTarjetaBlanca.value.getUpDialogEdit(objectSelected.value.row);
+      } else if (current_rout.includes(STRINGS.tarjeta_producidaLowercase)) {
+        updateTarjetaProducida.value.getUpDialogEdit(objectSelected.value.row);
+      } else if (current_rout.includes(STRINGS.proveedorLowercase)) {
+        updateProveedor.value.getUpDialogEdit(objectSelected.value.row);
       }
+
       break;
     /* =================================== */
     /*  DELETE */
     /* =================================== */
     case STRINGS.delete:
-      if (disabledDelete.value.includes(STRINGS.desabilitar)) return;
-
-      if (!objectSelected.value) {
-        notify_error('Los datos seleccionados no han sido cargados');
-        return;
+      if (!disabledDelete.value.includes(STRINGS.desabilitar)) {
+        dialogoDelete.value.getUpDialogDelete(objectSelected.value.row, getPath(route));
       }
-
-      /*  dialogoDelete.value.getUpDialogDelete(
-         arraySelected.value['nombre'],
-         arraySelected.value['_id'],
-         getPath(),
-       ) */
-      notify_error('TODO: DELETE NO IMPLEMENTADO');
-
       break;
     /* =================================== */
     /*  EXPORT */

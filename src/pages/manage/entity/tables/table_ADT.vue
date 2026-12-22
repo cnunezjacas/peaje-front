@@ -1,7 +1,7 @@
 <template>
   <div class="q-px-md">
     <div class="flex justify-between padding_minimo">
-      <div class="text-center bg-green-10 rounded-borders my-cell">
+      <div class="text-center second-color rounded-borders my-cell">
         <p class="text-tittle-table">
           {{ STRINGS.gestion }} {{ STRINGS.name_areas_trabajo.toLowerCase() }}
         </p>
@@ -18,14 +18,14 @@
     </div>
     <!-- Mostrar spinner cuando está cargando -->
     <div v-if="isLoading" class="flex justify-center items-center" style="height: 300px">
-      <q-spinner size="50px" color="green" />
+      <q-spinner size="50px" color="blue-8" />
     </div>
     <!-- Mostrar la tabla cuando no está cargando -->
 
     <q-table
       v-else
       class="shadow-2 custom-horizontal-lines"
-      table-header-class="bg-green-10 text-white"
+      table-header-class="second-color text-white"
       ref="tableAddProvincia"
       :rows-per-page-label="STRINGS.record_page"
       :rows="row"

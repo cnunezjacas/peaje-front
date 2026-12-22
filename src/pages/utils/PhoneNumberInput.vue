@@ -10,7 +10,7 @@
         <q-input
           v-model="phone.number"
           :ref="(el) => (phoneInputs[index] = el)"
-          color="green"
+          color="blue-8"
           label="Teléfono"
           :disable="disabledInput"
           type="tel"
@@ -50,22 +50,22 @@
 </template>
 
 <script setup>
-import { ref, watch, onMounted } from 'vue'
-import validaciones_generales from 'src/utils/validaciones_generales'
+import { ref, watch, onMounted } from 'vue';
+import validaciones_generales from 'src/utils/validaciones_generales';
 
 const props = defineProps({
   initialPhones: {
     type: Array,
     default: () => [],
   },
-})
+});
 
-const phones = ref([{ id: Date.now(), number: '' }])
-const phoneInputs = ref([])
-const btnAddShow = ref(false)
-const disabledInput = ref(false)
+const phones = ref([{ id: Date.now(), number: '' }]);
+const phoneInputs = ref([]);
+const btnAddShow = ref(false);
+const disabledInput = ref(false);
 
-const emit = defineEmits(['UpdatePhone'])
+const emit = defineEmits(['UpdatePhone']);
 
 /**
  * Carga teléfonos iniciales desde un array (útil para modo edición)
@@ -74,7 +74,7 @@ const emit = defineEmits(['UpdatePhone'])
  */
 const loadPhones = (phonesArray) => {
   if (!phonesArray || !Array.isArray(phonesArray) || phonesArray.length === 0) {
-    return
+    return;
   }
 
   const phonesData = phonesArray
@@ -82,32 +82,32 @@ const loadPhones = (phonesArray) => {
     .map((number, index) => ({
       id: Date.now() + index + Math.random(),
       number: number.trim(),
-    }))
+    }));
 
-  phones.value = phonesData
-  btnAddShow.value = true
-  disabledInput.value = true
+  phones.value = phonesData;
+  btnAddShow.value = true;
+  disabledInput.value = true;
 
-  emitUpdate()
-}
+  emitUpdate();
+};
 
 // Watch para cargar teléfonos cuando cambian las props
 watch(
   () => props.initialPhones,
   (newVal) => {
     if (newVal && Array.isArray(newVal) && newVal.length > 0) {
-      loadPhones(newVal)
+      loadPhones(newVal);
     }
   },
-)
+);
 
 /**
  * Método expuesto para cargar teléfonos manualmente (útil para edición)
  * @param {string[]} phonesArray - Array de números telefónicos
  */
 const loadPhonesManual = (phonesArray) => {
-  loadPhones(phonesArray)
-}
+  loadPhones(phonesArray);
+};
 
 /**
  * Emite el array actualizado de números de teléfono al componente padre
@@ -116,33 +116,33 @@ const loadPhonesManual = (phonesArray) => {
 const emitUpdate = () => {
   const validNumbers = phones.value
     .map((p) => p.number)
-    .filter((number) => number && number.trim() !== '')
-  emit('UpdatePhone', validNumbers)
-}
+    .filter((number) => number && number.trim() !== '');
+  emit('UpdatePhone', validNumbers);
+};
 
 /**
  * Agrega un nuevo campo de teléfono vacío y enfoca el nuevo input
  */
 function addPhone() {
-  const newPhone = { id: Date.now() + Math.random(), number: '' }
-  phones.value.push(newPhone)
-  btnAddShow.value = false
-  disabledInput.value = false
-  emitUpdate()
+  const newPhone = { id: Date.now() + Math.random(), number: '' };
+  phones.value.push(newPhone);
+  btnAddShow.value = false;
+  disabledInput.value = false;
+  emitUpdate();
 
   setTimeout(() => {
-    const lastIndex = phones.value.length - 1
-    phoneInputs.value[lastIndex]?.focus?.()
-  }, 50)
+    const lastIndex = phones.value.length - 1;
+    phoneInputs.value[lastIndex]?.focus?.();
+  }, 50);
 }
 
 /**
  * Guarda los teléfonos actuales y bloquea los inputs (modo lectura)
  */
 function SavePhone() {
-  btnAddShow.value = true
-  disabledInput.value = true
-  emitUpdate()
+  btnAddShow.value = true;
+  disabledInput.value = true;
+  emitUpdate();
 }
 
 /**
@@ -151,11 +151,11 @@ function SavePhone() {
  */
 function removePhone(index) {
   if (phones.value.length > 1) {
-    phones.value.splice(index, 1)
-    phoneInputs.value.splice(index, 1)
-    disabledInput.value = false
-    btnAddShow.value = true
-    emitUpdate()
+    phones.value.splice(index, 1);
+    phoneInputs.value.splice(index, 1);
+    disabledInput.value = false;
+    btnAddShow.value = true;
+    emitUpdate();
   }
 }
 
@@ -164,9 +164,9 @@ function removePhone(index) {
  * Método expuesto para que el componente padre pueda hacer focus programático
  */
 function Focus() {
-  const lastInput = phoneInputs.value[phoneInputs.value.length - 1]
+  const lastInput = phoneInputs.value[phoneInputs.value.length - 1];
   if (lastInput?.focus) {
-    lastInput.focus()
+    lastInput.focus();
   }
 }
 
@@ -175,11 +175,11 @@ function Focus() {
  * Debe llamarse desde el padre al cerrar el diálogo
  */
 function ResetPhones() {
-  phones.value = [{ id: Date.now(), number: '' }]
-  phoneInputs.value = []
-  btnAddShow.value = false
-  disabledInput.value = false
-  emitUpdate()
+  phones.value = [{ id: Date.now(), number: '' }];
+  phoneInputs.value = [];
+  btnAddShow.value = false;
+  disabledInput.value = false;
+  emitUpdate();
 }
 
 /**
@@ -187,13 +187,13 @@ function ResetPhones() {
  * @returns {boolean} true si el último teléfono está vacío
  */
 function checkStatusInputs() {
-  const lastPhone = phones.value[phones.value.length - 1]?.number?.trim()
-  return !lastPhone
+  const lastPhone = phones.value[phones.value.length - 1]?.number?.trim();
+  return !lastPhone;
 }
 
 onMounted(() => {
   // Inicialización del componente
-})
+});
 
 defineExpose({
   getPhone: () =>
@@ -205,5 +205,5 @@ defineExpose({
   ResetPhones,
   loadPhonesManual,
   getPhones: () => phones.value,
-})
+});
 </script>

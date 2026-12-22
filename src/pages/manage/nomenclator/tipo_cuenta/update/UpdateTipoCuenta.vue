@@ -9,7 +9,7 @@
       :style="{ '--q-dialog-max-width': '800px' }"
     >
       <q-card class="my-dialog-card">
-        <q-card-section class="row items-center text-white q-pb-none text-h6 bg-green-5 q-pa-md">
+        <q-card-section class="row items-center text-white q-pb-none text-h6 first-color q-pa-md">
           <span class="icon-text q-mx-sm">
             <q-icon name="edit" />
           </span>
@@ -20,22 +20,22 @@
 
         <q-card-section>
           <div class="row flex justify-between">
-            <div class="col-5">
+            <div class="col-8">
               <q-input
                 v-model="TextNombre_tipoCuenta"
                 ref="textNombre_tipoCuenta"
-                color="green"
+                color="blue-8"
                 :rules="validaciones_generales.rulesOnlyText"
                 type="text"
                 :label="STRINGS.nombre_tipoCuenta"
                 @keyup="checkStatusInputs"
               />
             </div>
-            <div class="col-5">
+            <div class="col-3">
               <q-input
                 v-model="TextCodigo_tipoCuenta"
                 ref="textCodigo_tipoCuenta"
-                color="green"
+                color="blue-8"
                 type="text"
                 :rules="validaciones_generales.rulesOnlyUppercase"
                 :label="STRINGS.codigo_tipoCuenta"
@@ -46,14 +46,14 @@
         </q-card-section>
 
         <q-card-section>
-          <div class="flex justify-start">
+          <div class="flex justify-between">
             <div class="">
               <q-btn
                 icon="check"
                 :class="disabledBtnSave"
                 @click="CheckData()"
                 :label="STRINGS.save"
-                color="green"
+                color="blue-8"
               />
             </div>
 
@@ -75,21 +75,21 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import { STRINGS } from 'utils/string.js'
-import { useApi } from 'src/composables/useApi'
-import CheckField from 'utils/utils_axios/nomencladores/CheckField'
-import { expRegulares } from 'src/utils/expresiones_regulares.js'
-import { useNotify } from 'src/utils/notify/notify.js'
-import validaciones_generales from 'src/utils/validaciones_generales'
+import { ref } from 'vue';
+import { STRINGS } from 'utils/string.js';
+import { useApi } from 'src/composables/useApi';
+import CheckField from 'utils/utils_axios/nomencladores/CheckField';
+import { expRegulares } from 'src/utils/expresiones_regulares.js';
+import { useNotify } from 'src/utils/notify/notify.js';
+import validaciones_generales from 'src/utils/validaciones_generales';
 
 /* =================================================== */
 /*  ===== DECLARACIONES Y COMPOSABLES ===== */
 /* =================================================== */
-const { notify_success, notify_error } = useNotify()
-const { patchData, fetchData } = useApi()
+const { notify_success, notify_error } = useNotify();
+const { patchData, fetchData } = useApi();
 
-const emit = defineEmits(['ActualizarTabla'])
+const emit = defineEmits(['ActualizarTabla']);
 
 /**
  * Verifica si el código del tipo de cuenta ya existe en la base de datos
@@ -97,15 +97,15 @@ const emit = defineEmits(['ActualizarTabla'])
  * @returns {Promise<boolean>} true si el código existe, false si está disponible
  */
 const CheckCode = async () => {
-  const url = STRINGS.urlApiTipoCuenta
+  const url = STRINGS.urlApiTipoCuenta;
   const result = await CheckField(
     url,
     STRINGS.codigoBD,
     String(TextCodigo_tipoCuenta.value),
     fetchData,
-  )
-  return result
-}
+  );
+  return result;
+};
 
 /**
  * Valida los datos antes de enviarlos al backend
@@ -117,14 +117,14 @@ const CheckData = async () => {
     // Solo verificar código duplicado si el código cambió
     if (InputDifferent() && TextCodigo_tipoCuenta.value !== TextCodigo_tipoCuenta_copy.value) {
       if (await CheckCode()) {
-        notify_error(STRINGS.codigoRepetido)
-        return textCodigo_tipoCuenta.value.focus()
-      } else SendData()
+        notify_error(STRINGS.codigoRepetido);
+        return textCodigo_tipoCuenta.value.focus();
+      } else SendData();
     } else {
-      SendData()
+      SendData();
     }
   }
-}
+};
 
 /**
  * Envía los datos actualizados del tipo de cuenta al backend mediante PATCH
@@ -132,24 +132,24 @@ const CheckData = async () => {
  * Cierra el diálogo y resetea el formulario si la operación es exitosa
  */
 const SendData = async () => {
-  const newItem = {
-    nombre: TextNombre_tipoCuenta.value,
-    codigo: TextCodigo_tipoCuenta.value,
-  }
+  const updateItem = {
+    nombre: TextNombre_tipoCuenta.value.toUpperCase(),
+    codigo: TextCodigo_tipoCuenta.value.toUpperCase(),
+  };
 
   try {
-    const { data, error } = await patchData(STRINGS.urlApiTipoCuenta + '/' + _id.value, newItem)
+    const { data, error } = await patchData(`${STRINGS.urlApiTipoCuenta}/${_id.value}`, updateItem);
 
-    if (!data && error) return notify_error(`${STRINGS.errorEdit} ${STRINGS.type_of_account}`)
+    if (!data && error) return notify_error(`${STRINGS.errorEdit} ${STRINGS.type_of_account}`);
 
-    emit('ActualizarTabla', true)
-    notify_success(`${STRINGS.type_of_account} ${STRINGS.successEdit}`)
-    Reset()
+    emit('ActualizarTabla', true);
+    notify_success(`${STRINGS.type_of_account} ${STRINGS.successEdit}`);
+    Reset();
   } catch (error) {
-    console.error(`Error al actualizar item ${STRINGS.type_of_account}:`, error)
-    notify_error(`${STRINGS.errorEdit} ${STRINGS.type_of_account}`)
+    console.error(`Error al actualizar item ${STRINGS.type_of_account}:`, error);
+    notify_error(`${STRINGS.errorEdit} ${STRINGS.type_of_account}`);
   }
-}
+};
 
 /**
  * Abre el diálogo de edición y carga los datos del tipo de cuenta seleccionado
@@ -160,25 +160,25 @@ const SendData = async () => {
  * @param {string} row._id - ID único del tipo de cuenta en la base de datos
  */
 const getUpDialogEdit = (row) => {
-  backdropFilter.value = list
-  dialogEdit.value = true
+  backdropFilter.value = list;
+  dialogEdit.value = true;
 
-  TextNombre_tipoCuenta.value = row.nombre
-  TextCodigo_tipoCuenta.value = row.codigo
-  _id.value = row._id
+  TextNombre_tipoCuenta.value = row.nombre;
+  TextCodigo_tipoCuenta.value = row.codigo;
+  _id.value = row.id;
 
   // Guardar copias de seguridad para comparar cambios
-  TextNombre_tipoCuenta_copy.value = row.nombre
-  TextCodigo_tipoCuenta_copy.value = row.codigo
-}
+  TextNombre_tipoCuenta_copy.value = row.nombre;
+  TextCodigo_tipoCuenta_copy.value = row.codigo;
+};
 
 /**
  * Valida que todos los campos obligatorios no estén vacíos
  * @returns {boolean} true si ambos campos tienen contenido, false si alguno está vacío
  */
 const InputEmpty = () => {
-  return TextNombre_tipoCuenta.value.trim() !== '' && TextCodigo_tipoCuenta.value !== ''
-}
+  return TextNombre_tipoCuenta.value.trim() !== '' && TextCodigo_tipoCuenta.value !== '';
+};
 
 /**
  * Compara los valores actuales con las copias originales para detectar cambios
@@ -188,8 +188,8 @@ const InputDifferent = () => {
   return !(
     TextNombre_tipoCuenta.value === TextNombre_tipoCuenta_copy.value &&
     TextCodigo_tipoCuenta.value === TextCodigo_tipoCuenta_copy.value
-  )
-}
+  );
+};
 
 /**
  * Valida que los campos cumplan con las expresiones regulares
@@ -200,8 +200,8 @@ const InputRegularExpressions = () => {
   return (
     expRegulares.onlyUppercase.test(TextCodigo_tipoCuenta.value) &&
     expRegulares.onlyText.test(TextNombre_tipoCuenta.value)
-  )
-}
+  );
+};
 
 /**
  * Verifica el estado completo del formulario y habilita/deshabilita el botón guardar
@@ -209,50 +209,50 @@ const InputRegularExpressions = () => {
  * @returns {string} cadena vacía si es válido, o STRINGS.desabilitar si no lo es
  */
 const checkStatusInputs = () => {
-  const isValid = InputEmpty() && InputRegularExpressions() && InputDifferent()
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar
-  return disabledBtnSave.value
-}
+  const isValid = InputEmpty() && InputRegularExpressions() && InputDifferent();
+  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  return disabledBtnSave.value;
+};
 
 /**
  * Limpia todos los campos del formulario y restablece el estado del botón
  * Cierra el diálogo después de un submit exitoso
  */
 const Reset = () => {
-  dialogEdit.value = false
-  TextNombre_tipoCuenta.value = ''
-  TextCodigo_tipoCuenta.value = ''
-  disabledBtnSave.value = STRINGS.desabilitar
-}
+  dialogEdit.value = false;
+  TextNombre_tipoCuenta.value = '';
+  TextCodigo_tipoCuenta.value = '';
+  disabledBtnSave.value = STRINGS.desabilitar;
+};
 
 /* =================================================== */
 /*  ===== VARIABLES REACTIVAS (REFS) ===== */
 /* =================================================== */
 
 // Configuración del diálogo
-const dialogEdit = ref(false)
-const backdropFilter = ref(null)
-const list = STRINGS.OpacityDialog
-const refDialogoEdit = ref(null)
+const dialogEdit = ref(false);
+const backdropFilter = ref(null);
+const list = STRINGS.OpacityDialog;
+const refDialogoEdit = ref(null);
 
 // Campos del formulario (v-model)
-const TextNombre_tipoCuenta = ref('')
-const TextCodigo_tipoCuenta = ref('')
-const _id = ref('')
+const TextNombre_tipoCuenta = ref('');
+const TextCodigo_tipoCuenta = ref('');
+const _id = ref('');
 
 // Referencias a los inputs para focus programático
-const textNombre_tipoCuenta = ref(null)
-const textCodigo_tipoCuenta = ref(null)
+const textNombre_tipoCuenta = ref(null);
+const textCodigo_tipoCuenta = ref(null);
 
 // Copias de seguridad de los valores originales (para detectar cambios)
-const TextNombre_tipoCuenta_copy = ref('')
-const TextCodigo_tipoCuenta_copy = ref('')
+const TextNombre_tipoCuenta_copy = ref('');
+const TextCodigo_tipoCuenta_copy = ref('');
 
 // Estado del botón guardar
-const disabledBtnSave = ref(STRINGS.desabilitar)
+const disabledBtnSave = ref(STRINGS.desabilitar);
 
 /* Método para exponer funciones al componente Padre */
 defineExpose({
   getUpDialogEdit,
-})
+});
 </script>

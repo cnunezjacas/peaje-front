@@ -1,6 +1,6 @@
 <template>
   <div class="q-pb-sm">
-    <q-toolbar class="bg-green-10 text-white shadow-2">
+    <q-toolbar class="second-color text-white shadow-2">
       <q-tabs v-model="tab" shrink bordered>
         <q-tab
           name="tab1"
@@ -653,7 +653,7 @@ const tableUpdater = (isConfirm) => {
   const current_rout = getPath(route);
 
   if (current_rout.includes(STRINGS.provinciaLowercase) && isConfirm) {
-    const result = tableProvincia.value.UpdateTable();
+    const result = tableProvincia.value.init();
     return result;
   } else if (current_rout.includes(STRINGS.municipioLowercase) && isConfirm) {
     const result = tableMunicipio.value.init();
@@ -724,6 +724,12 @@ const RowSelection = (row) => {
 
 const onItemClick = async (value) => {
   const current_rout = getPath(route);
+
+  if (!objectSelected.value) {
+    notify_error('Los datos seleccionados no han sido cargados');
+    return;
+  }
+
   switch (value) {
     /* ********************************************** */
     /*  ADD */
@@ -756,11 +762,6 @@ const onItemClick = async (value) => {
     /* ********************************************** */
     case STRINGS.edit: //Caso de Tabs "Edit"
       if (disabledEdit.value.includes(STRINGS.desabilitar)) return;
-
-      if (!objectSelected.value) {
-        notify_error('Los datos seleccionados no han sido cargados');
-        return;
-      }
 
       if (current_rout.includes(STRINGS.province.toLowerCase())) {
         /*Se levanta el modal de editar*/
