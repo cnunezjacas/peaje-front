@@ -1,6 +1,6 @@
 # AGENT_CONTEXT.md — Bitácora y Handoff para Agentes
 
-> Última actualización: 2026-12-22 (Fase 4: ProvinciaService paginado, utilidades TS y paginación en servidor).
+> Última actualización: 2026-12-22 (Fase 5: fábrica CRUD tipada y nomencladores con paginación en servidor).
 > Lee este archivo completo antes de tocar código. Después actualiza la sección **Registro de Cambios**.
 
 ---
@@ -25,8 +25,8 @@
 
 ### Parcial / en progreso
 
-- **Migración a TypeScript:** 9 de 79 `.vue` usan `lang="ts"` (incluye `TableProvincia.vue`); el resto son JS. `strict: false` y varias reglas TS desactivadas.
-- **Capa de servicios:** existen `auth.service.ts`, `provincia.service.ts` y `nomenclador/catalogo.service.ts` (Fase 2: `getMonedas`, `getBancos`, `getTiposCuenta`). `ProvinciaService` (Fase 4) expone `list` paginado (`search`, `page`, `limit`), `create`, `update` y `remove`; `TableProvincia` lo usa con paginación del lado del servidor. El diálogo de alta de terminal ya usa `CatalogoService`. `utils/imports.js` ya no hace llamadas HTTP. `AddProvincia`, `UpdateProvincia` y el resto de componentes aún llaman a la API directamente con `useApi()`.
+- **Migración a TypeScript:** los 10 nomencladores (tablas, alta y edición) usan `lang="ts"`; el resto de módulos sigue en JS. `strict: false` y varias reglas TS desactivadas.
+- **Capa de servicios:** `createCrudService` (Fase 5) genera `list` paginado (`search`, `page`, `limit`), `create`, `update` (PATCH), `remove` y `exists`. Lo usan `ProvinciaService` y los 9 servicios de nomencladores (`src/services/manage/*.service.ts`). `useServerTable` centraliza la lógica de las 10 tablas paginadas en servidor. El diálogo de alta de terminal usa `CatalogoService`. `utils/imports.js` ya no hace llamadas HTTP. Los componentes de entidades y almacén aún llaman a la API con `useApi()`.
 - **Almacén:** `recepcion-tarjeta-producida` y `salida-tarjeta-producida` tienen ruta pero no carpeta de componentes; `recepcion-tarjeta-blanca` no tiene `update/`; `visualizar_movimientos_internos` está en el menú sin ruta ni página.
 - **Módulos de menú sin implementar:** orden de trabajo, tarjeta, transacción, facturación, contabilización, colecta, reportes.
 - **Configuración de usuario:** cambio de contraseña solo existe en el servicio; no hay diálogo.
@@ -46,6 +46,14 @@
 
 Formato: `## [AAAA-MM-DD] — <título>`
 Incluye: agente/persona, archivos tocados, motivo, cómo se probó y riesgos.
+
+### [2026-12-22] — Fase 5: fábrica CRUD tipada y nomencladores con paginación en servidor
+- **Agente:** Buffy (refactor TS, fork `peaje-front`).
+- **Archivos:** `src/services/createCrudService.ts`, `src/composables/useServerTable.ts`, `src/types/table.ts` y un tipo + servicio por nomenclador (nuevos); `src/services/manage/provincia.service.ts`; 10 tablas, 10 altas y 10 ediciones de `src/pages/manage/nomenclator/**`; `AGENT_CONTEXT.md`.
+- **Motivo:** los nomencladores seguían llamando a la API con `useApi()` y sus tablas traían todos los registros para paginar en cliente.
+- **Cambios:** `createCrudService<T, P, Q>` centraliza `list` (envía `search`, `page`, `limit` y normaliza `data`/`items` y `total`/`meta.total`), `create`, `update`, `remove` y `exists` (consulta `limit` amplio y compara por texto). `useServerTable` gestiona carga, paginación, debounce de búsqueda de 300 ms, selección y `getAllRows` para exportar. Las 10 tablas de nomenclador usan servicio + `serverSide`, con `align` en literales y búsqueda en servidor. Las 20 altas/ediciones usan `lang="ts"`, su servicio y ya no importan `useApi()` ni `CheckField`; se agregó `openModal` (aviso "Implementar") donde la plantilla lo referenciaba.
+- **Pruebas:** `npx vue-tsc --noEmit` (código 0) y `npm run lint` (código 0). Sin prueba en navegador.
+- **Riesgos:** la búsqueda del backend usaba `LOWER(codigo)` sobre columnas enteras en provincia (corregido con `CAST` en `provincia.service.ts` del backend); los demás nomencladores tienen `codigo` en texto. `exists` consulta hasta 100000 registros. Las tablas de entidades y almacén siguen en modo cliente.
 
 ### [2026-12-22] — Fase 4: ProvinciaService paginado, utilidades TS y paginación en servidor
 - **Agente:** Buffy (refactor TS, fork `peaje-front`).
@@ -150,8 +158,8 @@ Prioridad: **Alta** = riesgo de fallo/seguridad; **Media** = mantenibilidad; **B
 | Alta | Componentes gigantes con lógica de 10 entidades | `TabsNomenclator.vue` (954 líneas), `TabsEntity.vue` (630), `tabs_store.vue` (487) | Dividir por entidad/feature; composables de acciones |
 | Alta | Duplicación de lógica CRUD en ~60 componentes add/update/table | `pages/manage/**/{add,table,update}` | Extraer `useCrudTable`, `useCrudForm` o fábrica de columnas/servicios |
 | Alta | `.env` versionado y modificado en git | `.env`, `git status` | Añadir `.env` a `.gitignore` y sacarlo del índice; rotar secretos si los hubo |
-| Media | Resto de componentes sigue llamando a la API con `useApi()` | Solo `TableProvincia`, catálogos y auth usan servicios | Migrar `AddProvincia`, `UpdateProvincia` y demás módulos a servicios tipados (Fase 5) |
-| Media | Tablas de otros módulos cargan todos los registros | `TableProvincia` usa `serverSide`; el resto filtra y pagina en cliente | Extender la paginación en servidor con el patrón de provincia (requiere DTO de consulta en cada entidad) |
+| Media | Resto de componentes sigue llamando a la API con `useApi()` | Nomencladores, catálogos y auth ya usan servicios; entidades y almacén no | Migrar entidades y almacén a servicios tipados en una fase posterior |
+| Media | Tablas de entidades y almacén cargan todos los registros | Los 10 nomencladores usan `serverSide` vía `useServerTable`; el resto filtra y pagina en cliente | Extender la paginación en servidor con el patrón de `useServerTable` (requiere DTO de consulta en cada entidad) |
 | Resuelta | Catálogos por `api.get` directo fuera de servicios | `utils/imports.js` y `dialog_add_terminal.vue` | Resuelto en Fase 2: `CatalogoService` tipado; `imports.js` sin HTTP; funciones sin uso eliminadas |
 | Baja | Consumidores JS de `useApi` sin genéricos: `data` queda como `unknown` | ~50 componentes `.vue` en JS | Tipar en las fases de migración por módulo; usar `useApi<MiTipo>()` en código nuevo |
 | Media | `STRINGS` mezcla etiquetas, URLs de API, estilos y configuración | `src/utils/string.js` (405 líneas) | Separar `constants/strings`, `config/api`, `config/ui` |
