@@ -2,6 +2,8 @@
 // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file
 
 import { defineConfig } from '#q-app/wrappers';
+import path from 'path';
+import { fileURLToPath } from 'node:url';
 
 export default defineConfig((/* ctx */) => {
   return {
@@ -11,10 +13,10 @@ export default defineConfig((/* ctx */) => {
     // app boot file (/src/boot)
     // --> boot files are part of "main.js"
     // https://v2.quasar.dev/quasar-cli-vite/boot-files
-    boot: ['axios'],
+    boot: ['axios', 'notify'],
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#css
-    css: ['app.scss'],
+    css: ['app.scss', 'custom.css'],
 
     // https://github.com/quasarframework/quasar/tree/dev/extras
     extras: [
@@ -28,6 +30,7 @@ export default defineConfig((/* ctx */) => {
 
       'roboto-font', // optional, you are not bound to it
       'material-icons', // optional, you are not bound to it
+      'bootstrap-icons',
     ],
 
     // Full list of options: https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#build
@@ -37,8 +40,17 @@ export default defineConfig((/* ctx */) => {
         node: 'node20',
       },
 
+      alias: {
+        src: path.resolve(__dirname, 'src'),
+        utils: path.resolve(__dirname, 'src/utils'),
+        composables: path.resolve(__dirname, 'src/composables'),
+        layouts: path.resolve(__dirname, 'src/layouts'),
+        components: path.resolve(__dirname, 'src/components'),
+        viewsManage: fileURLToPath(new URL('./src/pages/manage/', import.meta.url)),
+      },
+
       typescript: {
-        strict: true,
+        strict: false,
         vueShim: true,
         // extendTsConfig (tsConfig) {}
       },

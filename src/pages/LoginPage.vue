@@ -11,30 +11,50 @@
         </div>
 
         <q-form @submit="onSubmit" class="q-gutter-md">
-          <q-input v-model="username" label="Usuario" type="text" filled lazy-rules
-            :rules="[val => val && val.length > 0 || 'Por favor escribe tu usuario']">
+          <q-input
+            v-model="username"
+            label="Usuario"
+            type="text"
+            filled
+            lazy-rules
+            :rules="[(val) => (val && val.length > 0) || 'Por favor escribe tu usuario']"
+          >
             <template v-slot:prepend>
               <q-icon name="person" />
             </template>
           </q-input>
 
-          <q-input v-model="password" label="Contraseña" type="password" filled lazy-rules
-            :rules="[val => val && val.length > 0 || 'Por favor escribe tu contraseña']">
+          <q-input
+            v-model="password"
+            label="Contraseña"
+            type="password"
+            filled
+            lazy-rules
+            :rules="[(val) => (val && val.length > 0) || 'Por favor escribe tu contraseña']"
+          >
             <template v-slot:prepend>
               <q-icon name="lock" />
             </template>
           </q-input>
 
           <div class="q-mt-xl">
-            <q-btn label="Iniciar Sesión" type="submit" color="primary" class="full-width q-py-md text-weight-bold"
-              size="lg" rounded unelevated />
+            <q-btn
+              label="Iniciar Sesión"
+              type="submit"
+              color="primary"
+              class="full-width q-py-md text-weight-bold"
+              size="lg"
+              rounded
+              unelevated
+            />
           </div>
         </q-form>
       </q-card-section>
 
       <q-card-section class="text-center q-pb-lg">
         <div class="text-grey-7">
-          ¿No tienes una cuenta? <span class="text-primary text-weight-medium">Contacta a tu administrador.</span>
+          ¿No tienes una cuenta?
+          <span class="text-primary text-weight-medium">Contacta a tu administrador.</span>
         </div>
       </q-card-section>
     </q-card>
@@ -57,25 +77,24 @@ const $q = useQuasar();
 const onSubmit = () => {
   // Simulating a login for now
   if (username.value && password.value) {
-    AuthService.login(username.value, password.value).then((res) => {
-      authStore.login(res.access_token);
-      void router.push('/');
-    }).catch(err => {
-      console.log(err);
-      $q.notify({
-        type: 'negative',
-        message: 'Usuario o contraseña incorrectos',
+    AuthService.login(username.value, password.value)
+      .then((res) => {
+        authStore.login(res.access_token, res.refresh_token);
+        void router.push('/');
       })
-    })
-  }
-  else {
+      .catch((err) => {
+        console.log(err);
+        $q.notify({
+          type: 'negative',
+          message: 'Usuario o contraseña incorrectos',
+        });
+      });
+  } else {
     $q.notify({
       type: 'negative',
       message: 'Usuario y contraseña son obligatorios',
-    })
+    });
   }
-
-
 };
 </script>
 

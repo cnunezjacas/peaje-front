@@ -12,4 +12,15 @@ export const AuthService = {
     const response = await api.get('auth/userInfo');
     return response.data;
   },
+  changePassword: async (oldPassword: string, newPassword: string) => {
+    const response = await api.post('/auth/change-password', {
+      oldPassword,
+      newPassword,
+    });
+    return response.data;
+  },
+  refreshToken: async () => {
+    const response = await api.post('/auth/refresh');
+    return response.data;
+  },
 };
