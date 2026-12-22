@@ -26,8 +26,10 @@
       :selected-rows-label="customSelectedLabel"
       v-model:selected="selectedRows"
       @update:selected="onSelectedRowsChange"
+      v-model:pagination="pagination"
+      @request="onRequest"
       class="shadow-2 custom-horizontal-lines my-sticky-virtscroll-table"
-      virtual-scroll
+      :virtual-scroll="!props.serverSide"
       table-header-class="second-color text-white"
       ref="tableRef"
       flat
@@ -50,7 +52,7 @@
  * - Encabezado sticky con diseño personalizado
  */
 
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import autoBreadcrumbs from 'viewsManage/breadcrumbs/autoBreadcrumbs.vue';
 
 /**
@@ -84,6 +86,14 @@ const props = defineProps({
     type: Array,
     default: () => [],
   },
+  serverSide: {
+    type: Boolean,
+    default: false,
+  },
+  total: {
+    type: Number,
+    default: 0,
+  },
 });
 
 /**
@@ -91,13 +101,72 @@ const props = defineProps({
  * - seleccionado: envía la fila seleccionada o null
  * - onBlockTabs: indica si deben bloquearse/desbloquearse los tabs de acción
  */
-const emit = defineEmits(['seleccionado', 'onBlockTabs']);
+const emit = defineEmits(['seleccionado', 'onBlockTabs', 'request']);
 
 /**
  * Refs del componente
  */
 const selectedRows = ref([]);
 const tableRef = ref(null);
+
+/**
+ * Estado de paginación de la tabla.
+ * En modo servidor (serverSide=true) incluye rowsNumber para que QTable
+ * solicite los datos por página mediante el evento request.
+ */
+const pagination = ref({
+  page: 1,
+  rowsPerPage:
+    Array.isArray(props.rowsPerPageOptions) && props.rowsPerPageOptions.length > 0
+      ? props.rowsPerPageOptions[0]
+      : 10,
+  rowsNumber: props.serverSide ? props.total : undefined,
+});
+
+watch(
+  () => props.total,
+  (total) => {
+    if (props.serverSide) {
+      pagination.value = { ...pagination.value, rowsNumber: total };
+    }
+  },
+);
+
+/**
+ * Maneja el evento request de QTable en modo servidor.
+ * Actualiza la página y emite la nueva consulta al componente padre.
+ */
+const onRequest = (requestProp) => {
+  if (!props.serverSide) return;
+
+  const nextPagination = requestProp.pagination;
+  const changed =
+    nextPagination.page !== pagination.value.page ||
+    nextPagination.rowsPerPage !== pagination.value.rowsPerPage;
+
+  pagination.value = { ...nextPagination, rowsNumber: props.total };
+
+  if (changed) {
+    selectedRows.value = [];
+    EnableItemsTabs.value = true;
+    emit('seleccionado', null);
+    emit('onBlockTabs', true);
+  }
+
+  emit('request', {
+    page: nextPagination.page,
+    rowsPerPage: nextPagination.rowsPerPage,
+  });
+};
+
+/**
+ * Reinicia la página actual a 1 (usado, por ejemplo, al cambiar la búsqueda).
+ */
+const resetPagination = () => {
+  if (props.serverSide && pagination.value.page !== 1) {
+    pagination.value = { ...pagination.value, page: 1 };
+  }
+};
 
 /**
  * Estado local para rastrear si los tabs deben estar habilitados
@@ -142,6 +211,7 @@ defineExpose({
   selectedRows,
   getRows: () => props.filteredRows,
   getColumns: () => props.columns,
+  resetPagination,
 });
 </script>
 
