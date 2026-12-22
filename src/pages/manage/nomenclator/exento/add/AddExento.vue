@@ -109,36 +109,31 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue';
 import { STRINGS } from 'utils/string.js';
-import { useApi } from 'src/composables/useApi';
-import CheckField from 'src/utils/utils_axios/nomencladores/CheckField.js';
 import { expRegulares } from 'src/utils/expresiones_regulares';
 import { useNotify } from 'src/utils/notify/notify.js';
 import validaciones_generales from 'src/utils/validaciones_generales';
+import { ExentoService } from 'src/services/manage/exento.service';
 
 /* =================================================== */
 /*  ===== DECLARACIONES ===== */
 /* =================================================== */
-const { notify_success, notify_error } = useNotify();
-const { postData, fetchData } = useApi();
+const { notify_success, notify_error, notify_warning } = useNotify();
 
 const emit = defineEmits(['ActualizarTabla']);
+
+const openModal = () => {
+  notify_warning('Implementar');
+};
 
 /**
  * Verifica si el código del exento ya existe en la base de datos
  * @returns {Promise<boolean>} true si el código existe, false si está disponible
  */
 const CheckCode = async () => {
-  const url = STRINGS.urlApiExento;
-  const result = await CheckField(
-    url,
-    STRINGS.codigoBD,
-    String(TextCodigo_exento.value),
-    fetchData,
-  );
-  return result;
+  return await ExentoService.exists(STRINGS.codigoBD, String(TextCodigo_exento.value));
 };
 
 /**
@@ -163,10 +158,7 @@ const SendData = async () => {
       };
 
       try {
-        const { data, error } = await postData(STRINGS.urlApiExento, newItem); // POST /items
-
-        // Mostrar posible alerta de error
-        if (!data && error) return notify_error(`${STRINGS.errorAdd} ${STRINGS.exempt}`);
+        await ExentoService.create(newItem);
 
         // Mostrar alerta positiva de éxito
         emit('ActualizarTabla', true);
@@ -249,17 +241,17 @@ const list = STRINGS.OpacityDialog;
 const refDialogoAdd = ref(null);
 
 //V-model
-const TextCodigo_exento = ref('');
-const TextNombre_exento = ref('');
-const TextNomenclador_exento = ref(null);
-const TextDetalles_exento = ref('');
+const TextCodigo_exento = ref<any>('');
+const TextNombre_exento = ref<any>('');
+const TextNomenclador_exento = ref<any>(null);
+const TextDetalles_exento = ref<any>('');
 
 //ref
-const textNombre_exento = ref(null);
-const textCodigo_exento = ref(null);
-const textDetalles_exento = ref(null);
+const textNombre_exento = ref<any>(null);
+const textCodigo_exento = ref<any>(null);
+const textDetalles_exento = ref<any>(null);
 
-const textNomenclador_exento = ref(null);
+const textNomenclador_exento = ref<any>(null);
 const options = [1, 2, 3, 4];
 const disabledBtnSave = ref(STRINGS.desabilitar);
 

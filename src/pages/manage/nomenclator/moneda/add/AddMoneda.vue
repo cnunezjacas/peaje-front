@@ -172,33 +172,31 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, watch } from 'vue';
 import { STRINGS } from 'utils/string.js';
-import { useApi } from 'src/composables/useApi';
 import { expRegulares } from 'src/utils/expresiones_regulares';
-import CheckField from 'src/utils/utils_axios/nomencladores/CheckField.js';
 import validaciones_generales from 'src/utils/validaciones_generales';
 import { useNotify } from 'src/utils/notify/notify.js';
+import { MonedaService } from 'src/services/manage/moneda.service';
 
 /* =================================================== */
 /*  ===== DECLARACIONES ===== */
 /* =================================================== */
-const { notify_success, notify_error } = useNotify();
-const { fetchData, postData } = useApi();
+const { notify_success, notify_error, notify_warning } = useNotify();
 
 const emit = defineEmits(['ActualizarTabla']);
 
+const openModal = () => {
+  notify_warning('Implementar');
+};
+
 /* función para verificar si un valor existe en la API */
 const CheckCode = async () => {
-  const url = STRINGS.urlApiMoneda;
-  const result = await CheckField(
-    url,
+  return await MonedaService.exists(
     STRINGS.acronym.toLocaleLowerCase(),
     String(TextSiglas_moneda.value),
-    fetchData,
   );
-  return result;
 };
 
 /*Funcion de procesado de Datos*/
@@ -219,9 +217,7 @@ const SendData = async () => {
       };
 
       try {
-        const { data, error } = await postData(STRINGS.urlApiMoneda, newItem); // POST /items
-
-        if (!data && error) return notify_error(`${STRINGS.errorAdd} ${STRINGS.currency}`);
+        await MonedaService.create(newItem);
 
         // Mostrar alerta positiva de éxito
         notify_success(`${STRINGS.currency} ${STRINGS.successAdd}`);
@@ -303,7 +299,7 @@ const TextIdCondor_moneda = ref('');
 const options = [1, 2, 3, 4];
 
 /* Referencia del campo key */
-const textSiglas_monedas = ref(null);
+const textSiglas_monedas = ref<any>(null);
 
 /* Referencia del botón de enviar datos */
 const disabledBtnSave = ref(STRINGS.desabilitar);

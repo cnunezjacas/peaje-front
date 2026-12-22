@@ -76,22 +76,20 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /* Importaciones */
 import { ref, watch, onBeforeMount } from 'vue';
 import { STRINGS } from 'utils/string.js';
-import { useApi } from 'src/composables/useApi';
 import { expRegulares } from 'src/utils/expresiones_regulares';
-import CheckField from 'src/utils/utils_axios/nomencladores/CheckField.js';
 import getNomenclator from 'src/utils/utils_axios/nomencladores/getNomenclator';
 import validaciones_generales from 'src/utils/validaciones_generales';
 import { useNotify } from 'src/utils/notify/notify.js';
+import { MunicipioService } from 'src/services/manage/municipio.service';
 
 /* =================================================== */
 /*  ===== DECLARACIONES ===== */
 /* =================================================== */
 const { notify_success, notify_error } = useNotify();
-const { fetchData, patchData } = useApi();
 
 /* Función que realiza la carga de todas las provincias del sistema */
 const loadProvincias = async () => {
@@ -119,9 +117,7 @@ const emit = defineEmits(['ActualizarTabla']);
 
 /* función para verificar si un valor existe en la API */
 const CheckCode = async () => {
-  const url = STRINGS.urlApiMunicipio;
-  const result = await CheckField(url, STRINGS.codigoBD, Number(TextCodigo_mun.value), fetchData);
-  return result;
+  return await MunicipioService.exists(STRINGS.codigoBD, Number(TextCodigo_mun.value));
 };
 
 /* Comprueba que existan cambios y que el código key no sea repetido */
@@ -151,9 +147,7 @@ const SendData = async () => {
   };
 
   try {
-    const { data, error } = await patchData(`${STRINGS.urlApiMunicipio}/${_id.value}`, updateItem); // POST /items
-
-    if (!data && error) return notify_error(`${STRINGS.errorEdit} ${STRINGS.municipality}`);
+    await MunicipioService.update(_id.value, updateItem);
 
     notify_success(`${STRINGS.municipality} ${STRINGS.successEdit}`);
     emit('ActualizarTabla', true);
@@ -165,7 +159,7 @@ const SendData = async () => {
 };
 
 /*Función que levanta el dialogo*/
-const getUpDialogEdit = async (row) => {
+const getUpDialogEdit = async (row: any) => {
   /* Se levanta el dialogo */
   backdropFilter.value = list;
   dialog.value = true;
@@ -239,19 +233,19 @@ const backdropFilter = ref(null);
 const list = STRINGS.OpacityDialog;
 
 //Campos Originales
-const TextCodigo_mun = ref('');
-const TextNombre_mun = ref('');
-const SelectNombre_prov = ref('');
-const options = ref([]);
+const TextCodigo_mun = ref<any>('');
+const TextNombre_mun = ref<any>('');
+const SelectNombre_prov = ref<any>('');
+const options = ref<any[]>([]);
 const _id = ref('');
 
 //Campos Copias
-const TextCodigo_mun_copy = ref('');
-const TextNombre_mun_copy = ref('');
-const SelectNombre_prov_copy = ref('');
+const TextCodigo_mun_copy = ref<any>('');
+const TextNombre_mun_copy = ref<any>('');
+const SelectNombre_prov_copy = ref<any>('');
 
 /* Referencia del campo key */
-const textCodigo_Mun = ref(null);
+const textCodigo_Mun = ref<any>(null);
 
 /* Referencia del botón de enviar datos */
 const disabledBtnSave = ref(STRINGS.desabilitar);

@@ -144,33 +144,31 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, watch } from 'vue';
 import { STRINGS } from 'utils/string.js';
-import { useApi } from 'src/composables/useApi';
 import { expRegulares } from 'src/utils/expresiones_regulares';
-import CheckField from 'src/utils/utils_axios/nomencladores/CheckField.js';
 import validaciones_generales from 'src/utils/validaciones_generales';
 import { useNotify } from 'src/utils/notify/notify.js';
+import { MonedaService } from 'src/services/manage/moneda.service';
 
 /* =================================================== */
 /*  ===== DECLARACIONES ===== */
 /* =================================================== */
-const { notify_success, notify_error } = useNotify();
-const { fetchData, patchData } = useApi();
+const { notify_success, notify_error, notify_warning } = useNotify();
 
 const emit = defineEmits(['ActualizarTabla']);
 
+const openModal = () => {
+  notify_warning('Implementar');
+};
+
 /* función para verificar si un valor existe en la API */
 const CheckCode = async () => {
-  const url = STRINGS.urlApiMoneda;
-  const result = await CheckField(
-    url,
+  return await MonedaService.exists(
     STRINGS.acronym.toLocaleLowerCase(),
     String(TextSiglas_moneda.value),
-    fetchData,
   );
-  return result;
 };
 
 /* Comprueba que existan cambios y que el código key no sea repetido */
@@ -203,9 +201,7 @@ const SendData = async () => {
   };
 
   try {
-    const { data, error } = await patchData(`${STRINGS.urlApiMoneda}/${_id.value}`, newItem); // POST /items
-
-    if (!data && error) return notify_error(`${STRINGS.errorEdit} ${STRINGS.currency}`);
+    await MonedaService.update(_id.value, newItem);
 
     notify_success(`${STRINGS.currency} ${STRINGS.successEdit}`);
     emit('ActualizarTabla', true);
@@ -217,7 +213,7 @@ const SendData = async () => {
 };
 
 /*Función que levanta el dialogo*/
-const getUpDialogEdit = (row) => {
+const getUpDialogEdit = (row: any) => {
   backdropFilter.value = list;
   dialog.value = true;
 
@@ -300,25 +296,25 @@ const backdropFilter = ref(null);
 const list = STRINGS.OpacityDialog;
 
 //Campos Originales
-const TextSiglas_moneda = ref('');
-const TextNombre_moneda = ref('');
-const TextTasaCambio_moneda = ref('');
-const Textnomenclador_moneda = ref('');
-const TextmBase_moneda = ref('');
-const TextIdCondor_moneda = ref('');
+const TextSiglas_moneda = ref<any>('');
+const TextNombre_moneda = ref<any>('');
+const TextTasaCambio_moneda = ref<any>('');
+const Textnomenclador_moneda = ref<any>('');
+const TextmBase_moneda = ref<any>('');
+const TextIdCondor_moneda = ref<any>('');
 const _id = ref('');
 const options = [1, 2, 3, 4];
 
 //Campos Copias
-const TextSiglas_moneda_copy = ref('');
-const TextNombre_moneda_copy = ref('');
-const TextTasaCambio_moneda_copy = ref('');
-const Textnomenclador_moneda_copy = ref('');
-const TextmBase_moneda_copy = ref('');
-const TextIdCondor_moneda_copy = ref('');
+const TextSiglas_moneda_copy = ref<any>('');
+const TextNombre_moneda_copy = ref<any>('');
+const TextTasaCambio_moneda_copy = ref<any>('');
+const Textnomenclador_moneda_copy = ref<any>('');
+const TextmBase_moneda_copy = ref<any>('');
+const TextIdCondor_moneda_copy = ref<any>('');
 
 /* Referencia del campo key */
-const textSiglas_monedas = ref(null);
+const textSiglas_monedas = ref<any>(null);
 
 /* Referencia del botón de enviar datos */
 const disabledBtnSave = ref(STRINGS.desabilitar);

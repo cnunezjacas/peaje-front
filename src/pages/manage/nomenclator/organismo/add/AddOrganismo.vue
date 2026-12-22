@@ -66,36 +66,29 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /* Importaciones */
 import { ref } from 'vue';
 import { STRINGS } from 'utils/string.js';
-import CheckField from 'src/utils/utils_axios/nomencladores/CheckField';
 import { expRegulares } from 'src/utils/expresiones_regulares';
 import validaciones_generales from 'src/utils/validaciones_generales';
-import { useApi } from 'composables/useApi';
 import { useNotify } from 'src/utils/notify/notify.js';
+import { OrganismoService } from 'src/services/manage/organismo.service';
 
 /* =================================================== */
 /*  ===== DECLARACIONES ===== */
 /* =================================================== */
 const { notify_success, notify_error } = useNotify();
-//  Inicializar el composable
-const { postData, fetchData } = useApi();
 
 /* Inicialización del Emit */
 const emit = defineEmits(['ActualizarTabla']);
 
 /* función para verificar si un valor existe en la API */
 const CheckCode = async () => {
-  const url = STRINGS.urlApiOrganismo;
-  const result = await CheckField(
-    url,
+  return await OrganismoService.exists(
     STRINGS.acronym.toLocaleLowerCase(),
     String(TextNombreAbrOrg.value),
-    fetchData,
   );
-  return result;
 };
 
 /*Funcion de procesado de Datos*/
@@ -111,9 +104,7 @@ const SendData = async () => {
         siglas: TextNombreAbrOrg.value,
       };
       try {
-        const { data, error } = await postData(STRINGS.urlApiOrganismo, newItem);
-
-        if (!data && error) return notify_error(`${STRINGS.errorAdd} ${STRINGS.body}`);
+        await OrganismoService.create(newItem);
 
         emit('ActualizarTabla', true);
         notify_success(`${STRINGS.body} ${STRINGS.successAdd}`);
@@ -173,7 +164,7 @@ const TextNombreOrg = ref('');
 const TextNombreAbrOrg = ref('');
 
 //Ref key
-const textNombre_AbrOrg = ref(null);
+const textNombre_AbrOrg = ref<any>(null);
 
 //Ref BtnSave
 const disabledBtnSave = ref(STRINGS.desabilitar);

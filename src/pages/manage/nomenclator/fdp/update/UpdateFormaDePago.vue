@@ -87,7 +87,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /**
  * @module UpdateFormaDePago
  * @description Componente de diálogo para editar formas de pago existentes
@@ -96,15 +96,14 @@
 
 import { ref, watch } from 'vue';
 import { STRINGS } from 'utils/string.js';
-import { useApi } from 'src/composables/useApi';
 import validaciones_generales from 'src/utils/validaciones_generales';
 import { useNotify } from 'src/utils/notify/notify.js';
+import { FormaDePagoService } from 'src/services/manage/formaDePago.service';
 
 /* =================================================== */
 /*  ===== DECLARACIONES Y COMPOSABLES ===== */
 /* =================================================== */
 const { notify_success, notify_warning, notify_error } = useNotify();
-const { patchData } = useApi();
 
 const emit = defineEmits(['ActualizarTabla']);
 
@@ -130,12 +129,7 @@ const SendData = async () => {
     };
 
     try {
-      const { data, error } = await patchData(
-        `${STRINGS.urlApiFormaDePago}/${_id.value}`,
-        updateItem,
-      );
-
-      if (!data && error) return notify_error(`${STRINGS.errorEdit} ${STRINGS.method_of_payment}`);
+      await FormaDePagoService.update(_id.value, updateItem);
 
       emit('ActualizarTabla', true);
       notify_success(`${STRINGS.method_of_payment} ${STRINGS.successEdit}`);
@@ -156,7 +150,7 @@ const SendData = async () => {
  * @param {string} row.detalles - Detalles adicionales
  * @param {string} row.id - ID único de la forma de pago en la base de datos
  */
-const getUpDialogEdit = (row) => {
+const getUpDialogEdit = (row: any) => {
   backdropFilter.value = list;
   dialog.value = true;
 
@@ -224,9 +218,9 @@ const list = STRINGS.OpacityDialog;
 const backdropFilter = ref(null);
 
 // Campos del formulario (v-model)
-const TextDescripcion_fdp = ref('');
-const TextNomenclador_fdp = ref('');
-const TextDetalles_fdp = ref('');
+const TextDescripcion_fdp = ref<any>('');
+const TextNomenclador_fdp = ref<any>('');
+const TextDetalles_fdp = ref<any>('');
 const _id = ref('');
 
 /**
@@ -235,14 +229,14 @@ const _id = ref('');
 const options = [1, 2, 3, 4];
 
 // Copias de seguridad de los valores originales (para detectar cambios)
-const TextDescripcion_fdp_copy = ref('');
-const TextNomenclador_fdp_copy = ref('');
-const TextDetalles_fdp_copy = ref('');
+const TextDescripcion_fdp_copy = ref<any>('');
+const TextNomenclador_fdp_copy = ref<any>('');
+const TextDetalles_fdp_copy = ref<any>('');
 
 // Referencias a los inputs (no utilizadas actualmente, reservadas para focus programático)
-const textDescripcion_fdp = ref(null);
-const textNomenclador_fdp = ref(null);
-const textDetalles_fdp = ref(null);
+const textDescripcion_fdp = ref<any>(null);
+const textNomenclador_fdp = ref<any>(null);
+const textDetalles_fdp = ref<any>(null);
 
 // Estado del botón guardar
 const disabledBtnSave = ref(STRINGS.desabilitar);

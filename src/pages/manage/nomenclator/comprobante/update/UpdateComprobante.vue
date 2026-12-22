@@ -113,22 +113,20 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /* Importaciones */
 import { ref, onBeforeMount, watch } from 'vue';
 import { STRINGS } from 'utils/string.js';
-import { useApi } from 'src/composables/useApi';
 import { expRegulares } from 'src/utils/expresiones_regulares';
 import getNomenclator from 'src/utils/utils_axios/nomencladores/getNomenclator';
-import CheckField from 'src/utils/utils_axios/nomencladores/CheckField.js';
 import validaciones_generales from 'src/utils/validaciones_generales';
 import { useNotify } from 'src/utils/notify/notify.js';
+import { ComprobanteService } from 'src/services/manage/comprobante.service';
 
 /* =================================================== */
 /*  ===== DECLARACIONES REF ===== */
 /* =================================================== */
-const { notify_success, notify_error } = useNotify();
-const { fetchData, patchData } = useApi();
+const { notify_success, notify_error, notify_warning } = useNotify();
 
 /* Carga todas las monedas de la BD */
 const loadCoins = async () => {
@@ -153,14 +151,7 @@ onBeforeMount(() => {
 
 /* función para verificar si un valor existe en la API */
 const CheckCode = async () => {
-  const url = STRINGS.urlApiComprobante;
-  const result = await CheckField(
-    url,
-    STRINGS.codigoBD,
-    String(TextCodigo_comprobante.value),
-    fetchData,
-  );
-  return result;
+  return await ComprobanteService.exists(STRINGS.codigoBD, String(TextCodigo_comprobante.value));
 };
 
 /* Comprueba que existan cambios y que el código key no sea repetido */
@@ -183,6 +174,13 @@ const CheckData = async () => {
 
 const emit = defineEmits(['ActualizarTabla']);
 
+const openModal = () => {
+  notify_warning('Implementar');
+};
+
+const rulesNomenclador_comprobante = validaciones_generales.rulesNoEmpty;
+const options = [1, 2, 3, 4];
+
 /*Funcion de procesado de Datos*/
 const SendData = async () => {
   const newItem = {
@@ -195,10 +193,8 @@ const SendData = async () => {
   };
 
   try {
-    const { data, error } = await patchData(STRINGS.urlApiComprobante + '/' + _id.value, newItem); // POST /items
+    await ComprobanteService.update(_id.value, newItem);
     // Mostrar alerta positiva de éxito
-
-    if (!data && error) notify_error(`${STRINGS.errorEdit} ${STRINGS.voucher}`);
 
     emit('ActualizarTabla', true);
     notify_success(`${STRINGS.voucher} ${STRINGS.successEdit}`);
@@ -210,7 +206,7 @@ const SendData = async () => {
 };
 
 /*Función que levanta el dialogo*/
-const getUpDialogEdit = async (row) => {
+const getUpDialogEdit = async (row: any) => {
   backdropFilter.value = list;
   dialog.value = true;
 
@@ -289,27 +285,27 @@ const _id = ref('');
 const list = STRINGS.OpacityDialog;
 
 //v-model
-const TextCodigo_comprobante = ref('');
-const TextNombre_Comprobante = ref('');
-const TextNomenclador_comprobante = ref('');
+const TextCodigo_comprobante = ref<any>('');
+const TextNombre_Comprobante = ref<any>('');
+const TextNomenclador_comprobante = ref<any>('');
 //const TextValueNomenclador_comprobante = ref('')
 //const TextDetalles_exento = ref('')
-const TextValor_comprobante = ref('');
-const TextMoneda_comprobante = ref({});
-const TextValueMoneda_comprobante = ref('');
-const optionsMoneda = ref([]);
+const TextValor_comprobante = ref<any>('');
+const TextMoneda_comprobante = ref<any>({});
+const TextValueMoneda_comprobante = ref<any>('');
+const optionsMoneda = ref<any[]>([]);
 
 //v-model copy
-const TextCodigo_comprobante_copy = ref('');
-const TextNombre_Comprobante_copy = ref('');
+const TextCodigo_comprobante_copy = ref<any>('');
+const TextNombre_Comprobante_copy = ref<any>('');
 //const TextNomenclador_comprobante_copy = ref('')
 
 //const TextDetalles_exento = ref('')
-const TextValor_comprobante_copy = ref('');
-const TextMoneda_comprobante_copy = ref({});
+const TextValor_comprobante_copy = ref<any>('');
+const TextMoneda_comprobante_copy = ref<any>({});
 
 /* Referencia del campo key */
-const textCodigo_comprobante = ref(null);
+const textCodigo_comprobante = ref<any>(null);
 
 /* ("observador") que permite reaccionar a cambios en datos específicos del/los componente/s */
 watch(TextMoneda_comprobante, (newVal) => {

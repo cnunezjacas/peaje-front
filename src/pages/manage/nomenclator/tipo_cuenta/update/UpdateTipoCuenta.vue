@@ -74,20 +74,18 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue';
 import { STRINGS } from 'utils/string.js';
-import { useApi } from 'src/composables/useApi';
-import CheckField from 'utils/utils_axios/nomencladores/CheckField';
 import { expRegulares } from 'src/utils/expresiones_regulares';
 import { useNotify } from 'src/utils/notify/notify.js';
 import validaciones_generales from 'src/utils/validaciones_generales';
+import { TipoCuentaService } from 'src/services/manage/tipoCuenta.service';
 
 /* =================================================== */
 /*  ===== DECLARACIONES Y COMPOSABLES ===== */
 /* =================================================== */
 const { notify_success, notify_error } = useNotify();
-const { patchData, fetchData } = useApi();
 
 const emit = defineEmits(['ActualizarTabla']);
 
@@ -97,14 +95,7 @@ const emit = defineEmits(['ActualizarTabla']);
  * @returns {Promise<boolean>} true si el código existe, false si está disponible
  */
 const CheckCode = async () => {
-  const url = STRINGS.urlApiTipoCuenta;
-  const result = await CheckField(
-    url,
-    STRINGS.codigoBD,
-    String(TextCodigo_tipoCuenta.value),
-    fetchData,
-  );
-  return result;
+  return await TipoCuentaService.exists(STRINGS.codigoBD, String(TextCodigo_tipoCuenta.value));
 };
 
 /**
@@ -138,9 +129,7 @@ const SendData = async () => {
   };
 
   try {
-    const { data, error } = await patchData(`${STRINGS.urlApiTipoCuenta}/${_id.value}`, updateItem);
-
-    if (!data && error) return notify_error(`${STRINGS.errorEdit} ${STRINGS.type_of_account}`);
+    await TipoCuentaService.update(_id.value, updateItem);
 
     emit('ActualizarTabla', true);
     notify_success(`${STRINGS.type_of_account} ${STRINGS.successEdit}`);
@@ -159,7 +148,7 @@ const SendData = async () => {
  * @param {string} row.codigo - Código del tipo de cuenta
  * @param {string} row._id - ID único del tipo de cuenta en la base de datos
  */
-const getUpDialogEdit = (row) => {
+const getUpDialogEdit = (row: any) => {
   backdropFilter.value = list;
   dialogEdit.value = true;
 
@@ -241,8 +230,8 @@ const TextCodigo_tipoCuenta = ref('');
 const _id = ref('');
 
 // Referencias a los inputs para focus programático
-const textNombre_tipoCuenta = ref(null);
-const textCodigo_tipoCuenta = ref(null);
+const textNombre_tipoCuenta = ref<any>(null);
+const textCodigo_tipoCuenta = ref<any>(null);
 
 // Copias de seguridad de los valores originales (para detectar cambios)
 const TextNombre_tipoCuenta_copy = ref('');

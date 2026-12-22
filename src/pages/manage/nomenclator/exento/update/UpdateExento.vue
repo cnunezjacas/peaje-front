@@ -102,36 +102,31 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, watch } from 'vue';
 import { STRINGS } from 'utils/string.js';
-import { useApi } from 'src/composables/useApi';
-import CheckField from 'src/utils/utils_axios/nomencladores/CheckField.js';
 import { expRegulares } from 'src/utils/expresiones_regulares';
 import { useNotify } from 'src/utils/notify/notify.js';
 import validaciones_generales from 'src/utils/validaciones_generales';
+import { ExentoService } from 'src/services/manage/exento.service';
 
 /* =================================================== */
 /*  ===== DECLARACIONES ===== */
 /* =================================================== */
-const { notify_success, notify_error } = useNotify();
-const { fetchData, patchData } = useApi();
+const { notify_success, notify_error, notify_warning } = useNotify();
 
 const emit = defineEmits(['ActualizarTabla']);
+
+const openModal = () => {
+  notify_warning('Implementar');
+};
 
 /**
  * Verifica si el código del exento ya existe en la base de datos
  * @returns {Promise<boolean>} true si el código existe, false si está disponible
  */
 const CheckCode = async () => {
-  const url = STRINGS.urlApiExento;
-  const result = await CheckField(
-    url,
-    STRINGS.codigoBD,
-    String(TextCodigo_exento.value),
-    fetchData,
-  );
-  return result;
+  return await ExentoService.exists(STRINGS.codigoBD, String(TextCodigo_exento.value));
 };
 
 /**
@@ -169,9 +164,7 @@ const SendData = async () => {
   };
 
   try {
-    const { data, error } = await patchData(`${STRINGS.urlApiExento}/${_id.value}`, updateItem);
-
-    if (!data && error) notify_error(`${STRINGS.errorEdit} ${STRINGS.exempt}`);
+    await ExentoService.update(_id.value, updateItem);
 
     emit('ActualizarTabla', true);
     notify_success(`${STRINGS.exempt} ${STRINGS.successEdit}`);
@@ -191,7 +184,7 @@ const SendData = async () => {
  * @param {string} detalles - Detalles adicionales del exento
  * @param {string} id - ID único del exento en la base de datos
  */
-const getUpDialogEdit = (row) => {
+const getUpDialogEdit = (row: any) => {
   backdropFilter.value = list;
   dialog.value = true;
 
@@ -282,23 +275,23 @@ const list = STRINGS.OpacityDialog;
 const refDialogoEdit = ref(null);
 
 // V-model
-const TextCodigo_exento = ref('');
-const TextNombre_exento = ref('');
-const TextNomenclador_exento = ref(null);
-const TextDetalles_exento = ref('');
+const TextCodigo_exento = ref<any>('');
+const TextNombre_exento = ref<any>('');
+const TextNomenclador_exento = ref<any>(null);
+const TextDetalles_exento = ref<any>('');
 const _id = ref(''); // TODO: Considerar renombrar a IdExento para mayor claridad
 
 // Copias de valores originales para detectar cambios
-const TextCodigo_exento_copy = ref('');
-const TextNombre_exento_copy = ref('');
-const TextNomenclador_exento_copy = ref(null);
-const TextDetalles_exento_copy = ref('');
+const TextCodigo_exento_copy = ref<any>('');
+const TextNombre_exento_copy = ref<any>('');
+const TextNomenclador_exento_copy = ref<any>(null);
+const TextDetalles_exento_copy = ref<any>('');
 
 // refs para acceso directo a los inputs
-const textNombre_exento = ref(null);
-const textCodigo_exento = ref(null);
-const textDetalles_exento = ref(null);
-const textNomenclador_exento = ref(null);
+const textNombre_exento = ref<any>(null);
+const textCodigo_exento = ref<any>(null);
+const textDetalles_exento = ref<any>(null);
+const textNomenclador_exento = ref<any>(null);
 
 const options = [1, 2, 3, 4];
 const disabledBtnSave = ref(STRINGS.desabilitar);

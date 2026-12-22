@@ -87,7 +87,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /**
  * @module AddFormaDePago
  * @description Componente de diálogo para crear nuevas formas de pago
@@ -96,15 +96,14 @@
 
 import { ref, watch } from 'vue';
 import { STRINGS } from 'utils/string.js';
-import { useApi } from 'src/composables/useApi';
 import validaciones_generales from 'src/utils/validaciones_generales';
 import { useNotify } from 'src/utils/notify/notify.js';
+import { FormaDePagoService } from 'src/services/manage/formaDePago.service';
 
 /* =================================================== */
 /*  ===== DECLARACIONES Y COMPOSABLES ===== */
 /* =================================================== */
 const { notify_success, notify_warning, notify_error } = useNotify();
-const { postData } = useApi();
 
 const emit = defineEmits(['ActualizarTabla']);
 
@@ -130,9 +129,7 @@ const SendData = async () => {
     };
 
     try {
-      const { data, error } = await postData(STRINGS.urlApiFormaDePago, newItem);
-
-      if (!data && error) return notify_error(`${STRINGS.errorAdd} ${STRINGS.method_of_payment}`);
+      await FormaDePagoService.create(newItem);
 
       emit('ActualizarTabla', true);
       notify_success(`${STRINGS.method_of_payment} ${STRINGS.successAdd}`);
@@ -194,9 +191,9 @@ const backdropFilter = ref(null);
 const list = STRINGS.OpacityDialog;
 
 // Campos del formulario (v-model)
-const TextDescripcion_fdp = ref('');
-const TextNomenclador_fdp = ref('');
-const TextDetalles_fdp = ref('');
+const TextDescripcion_fdp = ref<any>('');
+const TextNomenclador_fdp = ref<any>('');
+const TextDetalles_fdp = ref<any>('');
 
 /**
  * TODO: Cargar opciones reales desde API de nomencladores
@@ -204,9 +201,9 @@ const TextDetalles_fdp = ref('');
 const options = [1, 2, 3, 4];
 
 // Referencias a los inputs (no utilizadas actualmente, reservadas para focus programático)
-const textDescripcion_fdp = ref(null);
-const textNomenclador_fdp = ref(null);
-const textDetalles_fdp = ref(null);
+const textDescripcion_fdp = ref<any>(null);
+const textNomenclador_fdp = ref<any>(null);
+const textDetalles_fdp = ref<any>(null);
 
 // Estado del botón guardar
 const disabledBtnSave = ref(STRINGS.desabilitar);

@@ -66,35 +66,27 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue';
 import { STRINGS } from 'utils/string.js';
-import { useApi } from 'composables/useApi';
 import { expRegulares } from 'src/utils/expresiones_regulares';
-import CheckField from 'src/utils/utils_axios/nomencladores/CheckField';
 import validaciones_generales from 'src/utils/validaciones_generales';
 import { useNotify } from 'src/utils/notify/notify.js';
+import { OrganismoService } from 'src/services/manage/organismo.service';
 
 /* =================================================== */
 /*  ===== DECLARACIONES ===== */
 /* =================================================== */
 const { notify_success, notify_error } = useNotify();
 
-//  Inicializar el composable
-const { patchData, fetchData } = useApi();
-
 const emit = defineEmits(['ActualizarTabla']);
 
 /* función para verificar si un valor existe en la API */
 const CheckCode = async () => {
-  const url = STRINGS.urlApiOrganismo;
-  const result = await CheckField(
-    url,
+  return await OrganismoService.exists(
     STRINGS.acronym.toLocaleLowerCase(),
     String(TextNombreAbrOrg.value),
-    fetchData,
   );
-  return result;
 };
 
 /* Comprueba que existan cambios y que el código key no sea repetido */
@@ -123,9 +115,7 @@ const SendData = async () => {
   };
 
   try {
-    const { data, error } = await patchData(`${STRINGS.urlApiOrganismo}/${_id.value}`, newItem); // POST /items
-
-    if (!data && error) return notify_error(`${STRINGS.errorEdit} ${STRINGS.body}`);
+    await OrganismoService.update(_id.value, newItem);
 
     emit('ActualizarTabla', true);
     notify_success(`${STRINGS.body} ${STRINGS.successEdit}`);
@@ -137,7 +127,7 @@ const SendData = async () => {
 };
 
 /*Función que levanta el dialogo*/
-const getUpDialogEdit = (row) => {
+const getUpDialogEdit = (row: any) => {
   backdropFilter.value = list;
   dialog.value = true;
 
@@ -203,7 +193,7 @@ const TextNombreOrg_copy = ref('');
 const TextNombreAbrOrg_copy = ref('');
 
 /* Referencia del campo key */
-const textNombre_AbrOrg = ref(null);
+const textNombre_AbrOrg = ref<any>(null);
 
 /* Referencia del botón de enviar datos */
 const disabledBtnSave = ref(STRINGS.desabilitar);

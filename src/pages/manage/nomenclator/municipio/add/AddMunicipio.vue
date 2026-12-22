@@ -77,22 +77,20 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /* Importaciones */
 import { ref, watch, onBeforeMount } from 'vue';
 import { STRINGS } from 'utils/string.js';
 import { expRegulares } from 'src/utils/expresiones_regulares';
 import getNomenclator from 'utils/utils_axios/nomencladores/getNomenclator.js';
 import validaciones_generales from 'src/utils/validaciones_generales';
-import CheckField from 'src/utils/utils_axios/nomencladores/CheckField.js';
 import { useNotify } from 'src/utils/notify/notify.js';
-import { useApi } from 'src/composables/useApi';
+import { MunicipioService } from 'src/services/manage/municipio.service';
 
 /* =================================================== */
 /*  ===== DECLARACIONES ===== */
 /* =================================================== */
 const { notify_success, notify_error } = useNotify();
-const { postData, fetchData } = useApi();
 
 /* Función encargada de realizar la petición y retornar el listado de provincias */
 const loadProvincias = async () => {
@@ -109,9 +107,7 @@ const emit = defineEmits(['ActualizarTabla']);
 
 /* función para verificar si un valor existe en la API */
 const CheckCode = async () => {
-  const url = STRINGS.urlApiMunicipio;
-  const result = await CheckField(url, STRINGS.codigoBD, Number(TextCodigo_mun.value), fetchData);
-  return result;
+  return await MunicipioService.exists(STRINGS.codigoBD, Number(TextCodigo_mun.value));
 };
 
 /*Funcion de procesado de Datos*/
@@ -131,9 +127,7 @@ const SendData = async () => {
       };
 
       try {
-        const { data, error } = await postData(STRINGS.urlApiMunicipio, newItem); // POST /items
-
-        if (!data && error) return notify_error(`${STRINGS.errorAdd} ${STRINGS.municipality}`);
+        await MunicipioService.create(newItem);
 
         notify_success(`${STRINGS.municipality} ${STRINGS.successAdd}`);
         emit('ActualizarTabla', true);
@@ -197,14 +191,14 @@ const backdropFilter = ref(null);
 const refDialogoAdd = ref(null);
 
 //Ref Variables
-const TextCodigo_mun = ref('');
-const TextNombre_mun = ref('');
-const SelectNombre_prov = ref('');
-const selectProv = ref(null);
-const options = ref([]);
+const TextCodigo_mun = ref<any>('');
+const TextNombre_mun = ref<any>('');
+const SelectNombre_prov = ref<any>('');
+const selectProv = ref<any>(null);
+const options = ref<any[]>([]);
 
 //Ref key
-const textCodigo_Mun = ref(null);
+const textCodigo_Mun = ref<any>(null);
 
 //Ref BtnSave
 const disabledBtnSave = ref(STRINGS.desabilitar);
