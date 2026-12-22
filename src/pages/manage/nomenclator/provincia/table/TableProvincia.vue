@@ -26,7 +26,7 @@ import { STRINGS } from 'utils/string.js';
 //import api from 'src/axios.js'
 import imports from 'src/utils/imports.js';
 import BaseTable from 'src/components/shared/table/TableGeneric.vue';
-import { useApi } from 'composables/useApi.js';
+import { useApi } from 'composables/useApi';
 import { useNotify } from 'src/utils/notify/notify.js';
 
 /* =================================================== */

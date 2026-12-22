@@ -73,7 +73,7 @@ import { STRINGS } from 'utils/string.js';
 import CheckField from 'src/utils/utils_axios/nomencladores/CheckField';
 import { expRegulares } from 'src/utils/expresiones_regulares.js';
 import validaciones_generales from 'src/utils/validaciones_generales';
-import { useApi } from 'composables/useApi.js';
+import { useApi } from 'composables/useApi';
 import { useNotify } from 'src/utils/notify/notify.js';
 
 /* =================================================== */

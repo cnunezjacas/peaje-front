@@ -29,7 +29,7 @@
  */
 import { ref, onBeforeMount, computed } from 'vue'
 import { STRINGS } from 'utils/string.js'
-import { useApi } from 'composables/useApi.js'
+import { useApi } from 'composables/useApi'
 import imports from 'src/utils/imports.js'
 import BaseTable from 'src/components/shared/table/TableGeneric.vue'
 import { useNotify } from 'src/utils/notify/notify.js'

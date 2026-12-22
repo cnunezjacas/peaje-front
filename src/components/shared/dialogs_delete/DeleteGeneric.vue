@@ -66,7 +66,7 @@ import { ref } from 'vue';
 import { STRINGS } from 'utils/string.js';
 import imports from 'src/utils/imports.js';
 import getNomenclator from 'src/utils/utils_axios/nomencladores/getNomenclator';
-import { useApi } from 'composables/useApi.js';
+import { useApi } from 'composables/useApi';
 import { useNotify } from 'src/utils/notify/notify.js';
 import { UtilsDelete } from 'src/utils/UtilsDelete';
 

@@ -83,7 +83,7 @@
 import { ref, watch } from 'vue';
 import { STRINGS } from 'utils/string.js';
 import { expRegulares } from 'src/utils/expresiones_regulares.js';
-import { useApi } from 'composables/useApi.js';
+import { useApi } from 'composables/useApi';
 import validaciones_generales from 'src/utils/validaciones_generales.js';
 import CheckField from 'src/utils/utils_axios/nomencladores/CheckField.js';
 import { useNotify } from 'src/utils/notify/notify.js';
