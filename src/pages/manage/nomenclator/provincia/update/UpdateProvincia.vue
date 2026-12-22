@@ -69,29 +69,25 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /* Importaciones */
 import { ref, watch } from 'vue';
 import { STRINGS } from 'utils/string.js';
-import { useApi } from 'src/composables/useApi';
 import { expRegulares } from 'src/utils/expresiones_regulares';
-import CheckField from 'src/utils/utils_axios/nomencladores/CheckField.js';
 import validaciones_generales from 'src/utils/validaciones_generales';
 import { useNotify } from 'src/utils/notify/notify.js';
+import { ProvinciaService } from 'src/services/manage/provincia.service';
 
 /* =================================================== */
 /*  ===== DECLARACIONES ===== */
 /* =================================================== */
 const { notify_success, notify_error } = useNotify();
-const { fetchData, patchData } = useApi();
 
 const emit = defineEmits(['ActualizarTabla']);
 
 /* función para verificar si un valor existe en la API */
 const CheckCode = async () => {
-  const url = STRINGS.urlApiProvincia;
-  const result = await CheckField(url, STRINGS.codigoBD, Number(TextCodigo_prov.value), fetchData);
-  return result;
+  return await ProvinciaService.exists(STRINGS.codigoBD, Number(TextCodigo_prov.value));
 };
 
 /* Comprueba que existan cambios y que el código key no sea repetido */
@@ -117,9 +113,7 @@ const SendData = async () => {
   const updateItem = { nombre: TextNombre_prov.value, codigo: Number(TextCodigo_prov.value) };
 
   try {
-    const { data, error } = await patchData(`${STRINGS.urlApiProvincia}/${_id.value}`, updateItem); // POST /items
-
-    if (!data && error) return notify_error(`${STRINGS.errorEdit} ${STRINGS.province}`);
+    await ProvinciaService.update(_id.value, updateItem);
 
     notify_success(`${STRINGS.province} ${STRINGS.successEdit}`);
     emit('ActualizarTabla', true);
@@ -131,7 +125,7 @@ const SendData = async () => {
 };
 
 /*Función que levanta el dialogo*/
-const getUpDialogEdit = (row) => {
+const getUpDialogEdit = (row: any) => {
   /* Se levanta el dialogo */
   backdropFilter.value = list;
   dialog.value = true;
@@ -202,7 +196,7 @@ const TextNombre_prov__copy = ref('');
 const _id = ref('');
 
 /* Referencia del campo key */
-const textCodigo_prov = ref(null);
+const textCodigo_prov = ref<any>(null);
 
 /* Referencia del botón de enviar datos */
 const disabledBtnSave = ref(STRINGS.desabilitar);

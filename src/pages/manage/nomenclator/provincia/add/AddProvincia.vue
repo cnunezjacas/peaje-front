@@ -66,28 +66,24 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue';
 import { STRINGS } from 'utils/string.js';
 import { expRegulares } from 'src/utils/expresiones_regulares';
 import validaciones_generales from 'src/utils/validaciones_generales';
-import CheckField from 'src/utils/utils_axios/nomencladores/CheckField.js';
 import { useNotify } from 'src/utils/notify/notify.js';
-import { useApi } from 'src/composables/useApi';
+import { ProvinciaService } from 'src/services/manage/provincia.service';
 
 /* =================================================== */
 /*  ===== DECLARACIONES ===== */
 /* =================================================== */
 const { notify_success, notify_error } = useNotify();
-const { postData, fetchData } = useApi();
 
 const emit = defineEmits(['ActualizarTabla']);
 
 /* función para verificar si un valor existe en la API */
 const CheckCode = async () => {
-  const url = STRINGS.urlApiProvincia;
-  const result = await CheckField(url, STRINGS.codigoBD, Number(Text_codigo.value), fetchData);
-  return result;
+  return await ProvinciaService.exists(STRINGS.codigoBD, Number(Text_codigo.value));
 };
 
 /*Funcion de procesado de Datos*/
@@ -102,11 +98,9 @@ const SendData = async () => {
       const newItem = { nombre: Text_Nombre.value, codigo: Number(Text_codigo.value) };
 
       try {
-        const { data, error } = await postData(STRINGS.urlApiProvincia, newItem); // POST /items
+        await ProvinciaService.create(newItem);
 
         // Mostrar alerta positiva de éxito
-        if (!data && error) return notify_error(`${STRINGS.errorAdd} ${STRINGS.province}`);
-
         emit('ActualizarTabla', true);
         notify_success(`${STRINGS.province} ${STRINGS.successAdd}`);
         Reset();
@@ -166,7 +160,7 @@ const Text_codigo = ref('');
 const Text_Nombre = ref('');
 
 //Ref key
-const textCodigo_prov = ref(null);
+const textCodigo_prov = ref<any>(null);
 
 //Ref BtnSave
 const disabledBtnSave = ref(STRINGS.desabilitar);
