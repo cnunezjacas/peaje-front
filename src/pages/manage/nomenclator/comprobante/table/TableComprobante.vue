@@ -9,7 +9,10 @@
     :separator="separator"
     :rows-per-page-options="numberForPage"
     :rows-per-page-label="STRINGS.number_of_page"
-    searchTerm="props.TextSearch"
+    :search-term="props.TextSearch"
+    :server-side="true"
+    :total="total"
+    @request="onRequest"
     @onBlockTabs="BlockTabs"
     @seleccionado="DataSelected"
     icon="bi-receipt-cutoff"
@@ -18,43 +21,56 @@
   </BaseTable>
 </template>
 
-<script setup>
-import { ref, computed, onBeforeMount } from 'vue';
+<script setup lang="ts">
+import { ref } from 'vue';
+import type { QTableColumn } from 'quasar';
 import { STRINGS } from 'utils/string.js';
-import { useApi } from 'src/composables/useApi';
-import imports from 'src/utils/imports.js';
 import BaseTable from 'src/components/shared/table/TableGeneric.vue';
-import { useNotify } from 'src/utils/notify/notify.js';
+import { ComprobanteService } from 'src/services/manage/comprobante.service';
+import type { Comprobante } from 'src/types/comprobante';
+import { useServerTable } from 'src/composables/useServerTable';
 
 // ******* Variables *******
-const { /*notify_success, notify_warning,*/ notify_error } = useNotify();
 const title = ref(STRINGS.voucher.toLowerCase());
-const { fetchData } = useApi();
-const rows = ref([]);
-const separator = ref('vertical');
-const numberForPage = imports.getNumberForPage();
-const tableGeneric = ref([]);
-const isLoading = ref(true);
-// Props
-const props = defineProps({
-  TextSearch: String,
-});
 
-/* Detalles de las columnas de la tabla, referencias de los nombres de las columnas de la tabla en BD */
-const columns = [
+// Props
+const props = defineProps<{
+  TextSearch?: string;
+}>();
+
+const emit = defineEmits(['onBlockTabs', 'onSelected']);
+
+const {
+  numberForPage,
+  rows,
+  tableGeneric,
+  isLoading,
+  separator,
+  total,
+  filteredRows,
+  BlockTabs,
+  DataSelected,
+  onRequest,
+  UpdateTable,
+  EmptySelected,
+  getAllRows,
+  init,
+} = useServerTable<Comprobante>(ComprobanteService.list, () => props.TextSearch, emit);
+
+const columns: QTableColumn<Comprobante>[] = [
   {
     name: 'codigo',
-    align: STRINGS.TableAlign,
+    align: 'left',
     label: STRINGS.code,
-    field: (rows) => rows.codigo,
+    field: (row) => row.codigo,
     sortable: true,
   },
   {
     name: 'nombre',
     required: true,
     label: STRINGS.name,
-    align: STRINGS.TableAlign,
-    field: (rows) => rows.nombre,
+    align: 'left',
+    field: (row) => row.nombre,
     format: (val) => `${val}`,
     sortable: true,
   },
@@ -62,8 +78,8 @@ const columns = [
     name: 'valor',
     required: true,
     label: STRINGS.valor,
-    field: (rows) => rows.valor,
-    align: STRINGS.TableAlign,
+    field: (row) => row.valor,
+    align: 'left',
     format: (val) => `${val} $`,
     sortable: true,
   },
@@ -71,94 +87,20 @@ const columns = [
     name: STRINGS.currency.toLowerCase(),
     required: true,
     label: STRINGS.currency,
-    align: STRINGS.TableAlign,
-    field: (rows) => rows.moneda?.siglas,
+    align: 'left',
+    field: (row) => row.moneda?.siglas,
     sortable: true,
   },
 ];
-
-const InitDataTable = async () => {
-  isLoading.value = true;
-
-  const { data, error } = await fetchData(STRINGS.urlApiComprobante);
-
-  if (!data || error) {
-    console.error(STRINGS.errorFetch, { error });
-    notify_error(STRINGS.loadingTablesError);
-    return false;
-  } else {
-    rows.value = data.data || [];
-  }
-
-  isLoading.value = false;
-  return true;
-};
-
-// Reacción a cambios en TextSearch
-const filteredRows = computed(() => {
-  if (!props.TextSearch) {
-    return rows.value;
-  }
-  const searchTerm = props.TextSearch.toLowerCase();
-  return rows.value.filter((row) => {
-    return (
-      row.nombre.toLowerCase().includes(searchTerm) ||
-      row.codigo.toLowerCase().includes(searchTerm) ||
-      row.valor.toLowerCase().includes(searchTerm) ||
-      row.moneda?.siglas.toLowerCase().includes(searchTerm)
-    );
-  });
-});
-
-const emit = defineEmits(['onBlockTabs']);
-
-/* Función destinada a emit un evento que hablita/desabilita los tabs [Add,Editar,Delete ... ect] */
-const BlockTabs = (value) => {
-  if (value) {
-    emit('onBlockTabs', true);
-  } else {
-    emit('onBlockTabs', false);
-  }
-};
-
-/* Función destinada a recibir de template BaseTable los valores de la fila seleccionada en la tabla */
-const DataSelected = (row) => {
-  // Puede ser null si se deseleccionó
-  if (row && row._id) {
-    // ✅ Emitir el objeto completo hacia el padre
-    emit('onSelected', row);
-  } else {
-    // Opcional: emitir null para que el padre sepa que no hay selección
-    emit('onSelected', null);
-  }
-};
-
-/**
- * Función encargada actualizar los datos de la tabla
- */
-const UpdateTable = async () => {
-  tableGeneric.value.selectedRows = [];
-  BlockTabs(true);
-  return await InitDataTable();
-};
-/**
- * Función encargada de limpiar los datos capturados en la selección
- */
-const EmptySelected = () => {
-  tableGeneric.value.selectedRows = [];
-};
-
-//******* Métodos *******
-/**
- * Método encargado de realizar operaciones, previo de que el componente sea montado en el DOM
- */
-onBeforeMount(() => {
-  InitDataTable();
-});
 
 //Exponer Funciones y Métodos a Template Padre
 defineExpose({
   UpdateTable,
   EmptySelected,
+  rows,
+  filteredRows,
+  columns,
+  init,
+  getAllRows,
 });
 </script>
