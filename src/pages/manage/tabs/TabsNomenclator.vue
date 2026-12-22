@@ -869,12 +869,14 @@ const handleExport = async () => {
   }
 
   // 4. 🔥 Obtener datos y columnas (con fallback seguro)
-  // Prioridad: filteredRows > rows > getRows() > []
+  // Si la tabla expone getAllRows (paginación en servidor), se usa para exportar todo
   const data =
-    tableRef.filteredRows ||
-    tableRef.rows ||
-    (typeof tableRef.getRows === 'function' ? tableRef.getRows() : []) ||
-    [];
+    typeof tableRef.getAllRows === 'function'
+      ? await tableRef.getAllRows()
+      : tableRef.filteredRows ||
+        tableRef.rows ||
+        (typeof tableRef.getRows === 'function' ? tableRef.getRows() : []) ||
+        [];
 
   // Prioridad: columns > getColumns() > []
   const columns =
