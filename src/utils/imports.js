@@ -1,7 +1,6 @@
 //Función para realizar el Capitalize del nombre del organismo
 
 import { STRINGS } from 'utils/string';
-import { api } from 'src/boot/axios';
 
 function capitalizeWords(str, capitalizeFirstWord = false) {
   // Dividimos la cadena en palabras
@@ -41,34 +40,6 @@ const getNumberForPage = () => {
   return aux;
 };
 
-//Función para traer id de tabla monedas
-const getIdCoin = async (moneda) => {
-  let coinId = '';
-  try {
-    const response = await api.get(STRINGS.urlApiMoneda);
-    // Asumiendo que response.data es un array
-    response.data.forEach((element) => {
-      if (element.siglas === moneda) {
-        coinId = element._id;
-      }
-    });
-  } catch (error) {
-    console.error('Error fetching coin ID:', error);
-  }
-  return coinId;
-};
-
-//Función para realizar FROM * tabla monedas
-const getCoin = async () => {
-  try {
-    const response = await api.get(STRINGS.urlApiMoneda);
-    return response;
-    // Asumiendo que response.data es un array
-  } catch (error) {
-    console.error('Error fetching coin ID:', error);
-  }
-};
-
 const getGestFemale = () => {
   const gestFemale = [
     STRINGS.provinciaLowercase.toUpperCase(),
@@ -80,45 +51,6 @@ const getGestFemale = () => {
     STRINGS.tarjeta_producidaLowercase.toUpperCase(),
   ];
   return gestFemale;
-};
-
-/* Carga los datos de la tabla moneda */
-const loadCoins = async () => {
-  const response = await api.get(STRINGS.urlApiMoneda);
-  let optionsMoneda = response.data.map((element) => element['siglas']);
-
-  if (optionsMoneda.value === null) {
-    console.error('Problemas de carga de datos..');
-  }
-  return optionsMoneda !== null ? optionsMoneda : (optionsMoneda = ['Empty']);
-};
-
-/* Carga los datos de la tabla banco */
-const loadbank = async () => {
-  const response = await api.get(STRINGS.urlApiBanco);
-  let result = response.data.map((element) => ({
-    id: element['_id'],
-    codigo: element['codigo'],
-  }));
-
-  if (result.value === null) {
-    console.error('Problemas de carga de datos..');
-  }
-  return result !== null ? result : null;
-};
-
-/* Carga los datos de la tabla tipo cuenta */
-const loadAccountType = async () => {
-  const response = await api.get(STRINGS.urlApiTipoCuenta);
-  let result = response.data.map((element) => ({
-    id: element['_id'],
-    codigo: element['codigo'],
-  }));
-
-  if (result.value === null) {
-    console.error('Problemas de carga de datos..');
-  }
-  return result !== null ? result : null;
 };
 
 const isCamelCase = (str) => {
@@ -160,13 +92,8 @@ const cardOfBankToNumber = (card) => {
 
 export default {
   capitalizeWords,
-  getIdCoin,
-  getCoin,
-  loadbank,
-  loadAccountType,
   searchWebPath,
   getGestFemale,
-  loadCoins,
   getNumberForPage,
   JoinCamelCase,
   isCamelCase,
