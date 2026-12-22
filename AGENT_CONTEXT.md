@@ -1,6 +1,6 @@
 # AGENT_CONTEXT.md — Bitácora y Handoff para Agentes
 
-> Última actualización: 2026-12-22 (auditoría inicial).
+> Última actualización: 2026-12-22 (Fase 1: Axios unificado y useApi en TS).
 > Lee este archivo completo antes de tocar código. Después actualiza la sección **Registro de Cambios**.
 
 ---
@@ -21,6 +21,7 @@
 - Componentes compartidos: `TableGeneric`, `DialogDetails` (campos por entidad desde `detailsConfig.js`), `DeleteGeneric` (borrado genérico con aviso de dependencias para provincia).
 - Utilidades: notificaciones, validaciones y regex, exportación a Excel/CSV/PDF (`useTableExport`), carga de catálogos (`getNomenclator`, `CheckField`).
 - Base TypeScript: `tsconfig.json`, `env.d.ts`, `boot/axios.ts`, `router/*.ts`, `stores/*.ts`, `services/*.ts`, ESLint con `@vue/eslint-config-typescript` y `vue-tsc`.
+- Capa HTTP unificada (Fase 1): una sola instancia `api` en `src/boot/axios.ts` (con interceptores de token/refresh) usada por todos, incluidos `utils/imports.js` y los diálogos. `src/boot/api.js` eliminado. `useApi.ts` tipado con `ApiResponse<T>`, `ApiError` y `ApiRequestConfig`.
 
 ### Parcial / en progreso
 
@@ -46,6 +47,15 @@
 Formato: `## [AAAA-MM-DD] — <título>`
 Incluye: agente/persona, archivos tocados, motivo, cómo se probó y riesgos.
 
+### [2026-12-22] — Fase 1: unificar instancia de Axios y tipar useApi
+- **Agente:** Buffy (refactor TS, fork `peaje-front`).
+- **Archivos:** `src/composables/useApi.js` → `src/composables/useApi.ts` (nuevo); 15 `.vue` con import `composables/useApi.js` → `composables/useApi`; `src/boot/api.js` (eliminado); `src/utils/imports.js` y `src/pages/manage/entity/dialogs_insert/dialog_add_terminal.vue` (importan `api` de `boot/axios`); `AGENT_CONTEXT.md`.
+- **Motivo:** había dos instancias de Axios; `boot/api.js` no tenía interceptores y las peticiones de `utils/imports.js` y `dialog_add_terminal.vue` viajaban sin token. `useApi` no estaba tipado.
+- **Cambios:** `useApi.ts` define `ApiResponse<T>`, `ApiError`, `ApiRequestConfig<P>` y un método `request<T, P>`; los métodos `fetchData/postData/putData/patchData/deleteData` mantienen el retorno `{ data, error }` y los mismos logs. `fetchData` acepta `params` y `headers` opcionales. Sin cambios en stores ni en lógica de componentes. `boot/axios.ts` no necesitó cambios: el interceptor de refresh sigue igual.
+- **Commits:** `refactor(useApi): migrar useApi.js a TypeScript con genéricos` (`c4f2a1e`) y `refactor(axios): unificar instancia eliminando boot/api.js`.
+- **Pruebas:** `npx vue-tsc --noEmit` (código 0), `npm run lint` (código 0) y búsqueda sin resultados de `boot/api` en `src/`. No se ejecutó la app en navegador.
+- **Riesgos:** las peticiones de `imports.js` y `dialog_add_terminal.vue` ahora envían token; si el backend rechaza el token en esos endpoints, revisar. Los consumidores JS de `useApi` reciben `data` como `unknown` hasta que se tipen (Fase 2/3).
+
 ### [2026-12-22] — Auditoría inicial y documentación base
 - **Agente:** Arquitecto Senior (auditoría).
 - **Archivos:** `README.md` (reescrito), `AGENT_CONTEXT.md` (nuevo), `BEST_PRACTICES_AND_TS_MIGRATION.md` (nuevo).
@@ -69,7 +79,7 @@ Incluye: agente/persona, archivos tocados, motivo, cómo se probó y riesgos.
 1. **No renombrar** archivos históricos en `snake_case` (`tabs_store.vue`, `content_page.vue`, `dialog_add_*.vue`, `table_ADT.vue`) ni carpetas de entidades sin actualizar todos los imports y rutas.
 2. **No modificar `src/utils/string.js`** de forma masiva: es la fuente de textos y URLs; un cambio de clave rompe muchos componentes. Añade claves, no las elimines ni renombres.
 3. **No cambiar `vueRouterMode: 'hash'`** sin revisar despliegue (los enlaces actuales dependen del `#/`).
-4. **No cambiar la lista `boot`** de `quasar.config.ts` (hoy `['axios', 'notify']`) sin entender el orden. `boot/api.js` NO está en la lista y es una instancia antigua sin interceptores.
+4. **No cambiar la lista `boot`** de `quasar.config.ts` (hoy `['axios', 'notify']`) sin entender el orden. La antigua `boot/api.js` fue eliminada en la Fase 1; no crees otra instancia de Axios.
 5. **No desactivar** reglas de ESLint ni `vue-tsc` para "hacer pasar" un cambio. Arregla la causa.
 6. **No subir `.env`** ni credenciales. `.env` está versionado actualmente (ver Deuda Técnica); no añadas secretos nuevos.
 7. **No borrar** `src/stores/example-store.ts`, `EssentialLink.vue`, `ExampleComponent.vue` salvo limpieza aprobada; son residuos de plantilla.
@@ -79,7 +89,7 @@ Incluye: agente/persona, archivos tocados, motivo, cómo se probó y riesgos.
 
 - Componentes nuevos: Vue 3 `<script setup lang="ts">`, Composition API. Nada de Options API ni mixins.
 - Estado global: Pinia con stores tipados (`defineStore` con `state()`, `getters`, `actions` o setup store). Un store por dominio, no un store gigante.
-- Peticiones HTTP: **solo** la instancia `api` de `src/boot/axios.ts` (tiene interceptores de token/refresh). No uses `src/boot/api.js` ni `axios` directo en componentes. Para código nuevo, crea/usa un servicio en `src/services/<dominio>/<recurso>.service.ts`; no llames `api` desde componentes nuevos.
+- Peticiones HTTP: **solo** la instancia `api` de `src/boot/axios.ts` (tiene interceptores de token/refresh). No uses `axios` directo en componentes. Para código nuevo, crea/usa un servicio en `src/services/<dominio>/<recurso>.service.ts`; no llames `api` desde componentes nuevos.
 - Errores: `useApi()` devuelve `{ data, error }` sin lanzar. Si usas un servicio con `try/catch`, normaliza el error y notifica con `$q.notify`/`useNotify()`. Nunca dejes un error solo en `console.error`.
 - Notificaciones: `useNotify()` o `useQuasar().notify`.
 - Textos: claves en `STRINGS` (`src/utils/string.js`). URLs de API: claves `urlApi*` en `STRINGS` hasta que se centralicen en un cliente por recurso.
@@ -109,11 +119,13 @@ Prioridad: **Alta** = riesgo de fallo/seguridad; **Media** = mantenibilidad; **B
 
 | Prio | Problema | Evidencia / ubicación | Acción sugerida |
 |---|---|---|---|
-| Alta | Dos instancias Axios; `src/boot/api.js` no tiene interceptores de token | `boot/api.js`, usado por `utils/imports.js` | Unificar en `src/boot/axios.ts` y eliminar `api.js` |
+| Resuelta | Dos instancias Axios; `src/boot/api.js` sin interceptores de token | `boot/api.js`, usado por `utils/imports.js` | Resuelto en Fase 1: `api.js` eliminado; todos usan `boot/axios.ts` |
 | Alta | Componentes gigantes con lógica de 10 entidades | `TabsNomenclator.vue` (954 líneas), `TabsEntity.vue` (630), `tabs_store.vue` (487) | Dividir por entidad/feature; composables de acciones |
 | Alta | Duplicación de lógica CRUD en ~60 componentes add/update/table | `pages/manage/**/{add,table,update}` | Extraer `useCrudTable`, `useCrudForm` o fábrica de columnas/servicios |
 | Alta | `.env` versionado y modificado en git | `.env`, `git status` | Añadir `.env` a `.gitignore` y sacarlo del índice; rotar secretos si los hubo |
 | Media | `services/` existe pero no se usa | `services/manage/provincia.service.ts` solo tiene `create` | Migrar llamadas de componentes a servicios |
+| Media | Catálogos por `api.get` directo fuera de servicios | `utils/imports.js` (moneda, banco, tipo de cuenta) y `dialog_add_terminal.vue` | Mover a servicios tipados en una fase posterior |
+| Baja | Consumidores JS de `useApi` sin genéricos: `data` queda como `unknown` | ~50 componentes `.vue` en JS | Tipar en las fases de migración por módulo; usar `useApi<MiTipo>()` en código nuevo |
 | Media | `STRINGS` mezcla etiquetas, URLs de API, estilos y configuración | `src/utils/string.js` (405 líneas) | Separar `constants/strings`, `config/api`, `config/ui` |
 | Media | Lógica de rutas repetida: 26 rutas apuntan al mismo `content_page.vue` | `router/routes.ts` | Ruta dinámica por dominio con `meta` o tabla de configuración |
 | Media | Menú jerárquico definido a mano en `MainLayout.vue` (~330 líneas) con ids que deben coincidir con rutas | `MainLayout.vue` | Mover a `config/navigation.ts` derivado de las rutas |
