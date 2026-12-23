@@ -72,7 +72,7 @@
               <Phone
                 ref="phoneRef"
                 @UpdatePhone="onPhoneUpdated"
-                :initialPhones="Text_phoneNumbers.value"
+                :initialPhones="Text_phoneNumbers"
               />
             </div>
 
@@ -206,7 +206,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /**
  * @module UpdateEstacion
  * @description Componente de diálogo para editar estaciones de peaje existentes
@@ -216,12 +216,14 @@
 
 import { ref, onBeforeMount, watch, nextTick } from 'vue';
 import { STRINGS } from 'utils/string.js';
-import { useApi } from 'src/composables/useApi';
-import CheckField from 'src/utils/utils_axios/nomencladores/CheckField';
-import searchIdAccount from 'utils/utils_axios/entity/searchIdAccount.js';
 import { expRegulares } from 'src/utils/expresiones_regulares';
 import validaciones_generales from 'src/utils/validaciones_generales';
-import getNomenclator from 'src/utils/utils_axios/nomencladores/getNomenclator';
+import searchIdAccount, {
+  type AccountValidationResult,
+} from 'src/utils/utils_axios/entity/searchIdAccount';
+import { EstacionService } from 'src/services/manage/estacion.service';
+import { CatalogoService } from 'src/services/nomenclador/catalogo.service';
+import type { Estacion } from 'src/types/estacion';
 import Phone from 'src/pages/utils/PhoneNumberInput.vue';
 import { useNotify } from 'src/utils/notify/notify.js';
 
@@ -229,29 +231,26 @@ import { useNotify } from 'src/utils/notify/notify.js';
 /*  ===== DECLARACIONES Y COMPOSABLES ===== */
 /* =================================================== */
 const { notify_success, notify_warning, notify_error } = useNotify();
-const { patchData, fetchData } = useApi();
 
 /* Emisor */
 const emit = defineEmits(['ActualizarTabla']);
 
+interface SelectOption {
+  label: string;
+  value: string;
+}
+
 /**
  * Verifica si el código de estación ya existe en la base de datos
- * @async
- * @returns {Promise<boolean>} true si el código existe, false si está disponible
  */
 const CheckCode = async () => {
-  const url = STRINGS.urlApiEstacion;
-  const result = await CheckField(url, STRINGS.codigoBD, TextCodigo_estacion.value, fetchData);
-  return result;
+  return await EstacionService.exists(STRINGS.codigoBD, TextCodigo_estacion.value);
 };
 
 /**
  * Valida que la cuenta bancaria exista y sea del tipo correcto (CUC/CUP)
- * @param {Object} objectAccount - Resultado de searchIdAccount
- * @param {Ref} refInput - Referencia reactiva al input para hacer focus
- * @returns {boolean} true si la cuenta es válida
  */
-const CheckAccount = (objectAccount, refInput) => {
+const CheckAccount = (objectAccount: AccountValidationResult, refInput: any) => {
   if (objectAccount.id !== null && !objectAccount.isValidType) {
     notify_warning(objectAccount.message);
     refInput.value.focus();
@@ -270,15 +269,12 @@ const CheckAccount = (objectAccount, refInput) => {
 
 /**
  * Valida que todos los números telefónicos cumplan con el formato esperado
- * Usa for...of en lugar de forEach para poder retornar false correctamente
- * @param {string[]} phones - Array de números telefónicos
- * @returns {boolean} true si todos son válidos
  */
-const CheckPhoneNumbers = (phones) => {
+const CheckPhoneNumbers = (phones: string[]) => {
   phones.forEach((element) => {
     const result = expRegulares.numberPhone.test(element) || element !== '' ? true : false;
     if (!result) {
-      phoneRef.value.Focus();
+      phoneRef.value?.Focus();
       return false;
     }
   });
@@ -311,8 +307,8 @@ const CheckData = async () => {
  * Valida cuentas bancarias CUC y CUP antes de enviar
  */
 const SendData = async () => {
-  const idAccountCuc = await searchIdAccount(TextCuenta_CUC.value, STRINGS.CUC, fetchData);
-  const idAccountCup = await searchIdAccount(TextCuenta_CUP.value, STRINGS.CUP, fetchData);
+  const idAccountCuc = await searchIdAccount(TextCuenta_CUC.value, STRINGS.CUC);
+  const idAccountCup = await searchIdAccount(TextCuenta_CUP.value, STRINGS.CUP);
 
   if (!CheckAccount(idAccountCuc, textCuenta_CUC) || !CheckAccount(idAccountCup, textCuenta_CUP))
     return;
@@ -322,18 +318,15 @@ const SendData = async () => {
     nombre: TextNombre_estacion.value,
     codigo: TextCodigo_estacion.value,
     direccion: TextDireccion_estacion.value,
-    provincia: Text_Provincia.value['value'],
-    municipio: Text_Municipio.value['value'],
+    provincia_id: String(Text_Provincia.value?.value ?? ''),
+    municipio_id: String(Text_Municipio.value?.value ?? ''),
     telefonos: Text_phoneNumbers.value,
     nit: Number(TextNit_estacion.value),
-    cuentaCuc: idAccountCuc.id,
-    cuentaCup: idAccountCup.id,
+    cuenta_cup_id: String(idAccountCup.id ?? ''),
   };
 
   try {
-    const { data, error } = await patchData(STRINGS.urlApiEstacion + '/' + Text_id.value, newItem); // POST /items
-
-    if (!data && error) return notify_error(`${STRINGS.errorEdit} ${STRINGS.station}`);
+    await EstacionService.update(Text_id.value, newItem);
 
     emit('ActualizarTabla', true);
     // Mostrar alerta positiva de éxito
@@ -348,9 +341,8 @@ const SendData = async () => {
 /**
  * Abre el diálogo de edición y carga los datos de la estación seleccionada
  * Usa nextTick para asegurar que el componente Phone esté montado antes de cargar teléfonos
- * @param {Object} row - Objeto completo con los datos de la estación
  */
-const getUpDialogEdit = async (row) => {
+const getUpDialogEdit = async (row: Estacion) => {
   // Filtrar teléfonos limpios
   const telefonosLimpios = Array.isArray(row.telefonos)
     ? row.telefonos.filter((t) => t && typeof t === 'string' && t.trim() !== '')
@@ -373,29 +365,38 @@ const getUpDialogEdit = async (row) => {
     phoneRef.value.loadPhonesManual(telefonosLimpios);
   }
 
+  const provinciaOption = {
+    label: row.provincia?.nombre,
+    value: row.provincia?.id ?? row.provincia?._id ?? row.provincia_id ?? '',
+  };
+  const municipioOption = {
+    label: row.municipio?.nombre,
+    value: row.municipio?.id ?? row.municipio?._id ?? row.municipio_id ?? '',
+  };
+
   // Cargar datos del formulario
   TextCodigo_estacion.value = row.codigo;
   TextNombre_estacion.value = row.nombre;
   TextDireccion_estacion.value = row.direccion;
-  TextNit_estacion.value = row.nit;
-  TextCuenta_CUC.value = row.cuentaCuc?.numero;
-  TextCuenta_CUP.value = row.cuentaCup?.numero;
-  Text_id.value = row._id;
+  TextNit_estacion.value = String(row.nit ?? '');
+  TextCuenta_CUC.value = row.cuentaCuc?.numero ?? '';
+  TextCuenta_CUP.value = row.cuentaCup?.numero ?? '';
+  Text_id.value = row.id ?? row._id ?? '';
 
   // Campos de selección
-  Text_Provincia.value = { label: row.provincia?.nombre, value: row.provincia?._id };
-  Text_Municipio.value = { label: row.municipio?.nombre, value: row.municipio?._id };
+  Text_Provincia.value = provinciaOption;
+  Text_Municipio.value = municipioOption;
 
   //Copias de Seguridad
   TextCodigo_estacion_copy.value = row.codigo;
   TextNombre_estacion_copy.value = row.nombre;
   TextDireccion_estacion_copy.value = row.direccion;
-  TextNit_estacion_copy.value = row.nit;
-  TextCuenta_CUC_copy.value = row.cuentaCuc?.numero;
-  TextCuenta_CUP_copy.value = row.cuentaCup?.numero;
+  TextNit_estacion_copy.value = String(row.nit ?? '');
+  TextCuenta_CUC_copy.value = row.cuentaCuc?.numero ?? '';
+  TextCuenta_CUP_copy.value = row.cuentaCup?.numero ?? '';
   Text_phoneNumbers_copy.value = telefonosLimpios;
-  Text_Provincia_copy.value = { label: row.provincia?.nombre, value: row.provincia?._id };
-  Text_Municipio_copy.value = { label: row.municipio?.nombre, value: row.municipio?._id };
+  Text_Provincia_copy.value = { ...provinciaOption };
+  Text_Municipio_copy.value = { ...municipioOption };
 
   // Forzar re-validación después de un delay
   setTimeout(() => {
@@ -441,15 +442,14 @@ const Reset = () => {
 
 /**
  * Handler del evento UpdatePhone del componente Phone
- * @param {string[]} phonesArray - Array actualizado de teléfonos
  */
-const onPhoneUpdated = (phonesArray) => {
+const onPhoneUpdated = (phonesArray: string[]) => {
   Text_phoneNumbers.value = phonesArray;
 };
 
 /**
  * Compara los teléfonos actuales con los originales para detectar cambios
- * @returns {boolean} true si no hay cambios, false si hay cambios
+ * @returns true si no hay cambios, false si hay cambios
  */
 const phoneDifferent = () => {
   const current = Text_phoneNumbers.value
@@ -471,7 +471,6 @@ const phoneDifferent = () => {
 
 /**
  * Valida que todos los campos obligatorios no estén vacíos
- * @returns {boolean} true si todos los campos tienen contenido
  */
 const InputEmpty = () => {
   if (
@@ -491,7 +490,6 @@ const InputEmpty = () => {
 
 /**
  * Valida que los campos cumplan con las expresiones regulares
- * @returns {boolean} true si todos los campos son válidos
  */
 const InputRegularExpressions = () => {
   if (
@@ -509,7 +507,6 @@ const InputRegularExpressions = () => {
 
 /**
  * Evalúa si algún campo ha sido modificado comparando con las copias
- * @returns {boolean} true si hay al menos un cambio
  */
 const InputDifferent = () => {
   return !(
@@ -527,7 +524,6 @@ const InputDifferent = () => {
 
 /**
  * Verifica el estado completo del formulario y habilita/deshabilita el botón guardar
- * @returns {string} cadena vacía si válido, STRINGS.desabilitar si no
  */
 const checkStatusInputs = () => {
   const isValid = InputEmpty() && InputRegularExpressions() && InputDifferent();
@@ -539,7 +535,17 @@ const checkStatusInputs = () => {
  * Carga las provincias disponibles para el selector
  */
 const loadProvincias = async () => {
-  return (optionsProvince.value = await getNomenclator.loadProvincias());
+  try {
+    const provincias = await CatalogoService.getProvincias();
+    optionsProvince.value = provincias.map((provincia) => ({
+      label: provincia.nombre,
+      value: provincia.id ?? provincia._id ?? '',
+    }));
+  } catch (error) {
+    console.error('Error al cargar provincias:', error);
+    optionsProvince.value = [];
+  }
+  return optionsProvince.value;
 };
 
 /* =================================================== */
@@ -549,63 +555,72 @@ const loadProvincias = async () => {
 //Ref dialogo
 const dialog = ref(false);
 const list = STRINGS.OpacityDialog;
-const backdropFilter = ref(null);
-//const isEditMode = ref(true)
+const backdropFilter = ref<any>(null);
 
 // Campos del formulario
 const TextNombre_estacion = ref('');
 const TextCodigo_estacion = ref('');
 const TextDireccion_estacion = ref('');
-const Text_Provincia = ref({});
-const Text_Municipio = ref({});
+const Text_Provincia = ref<any>({});
+const Text_Municipio = ref<any>({});
 const TextNit_estacion = ref('');
 const disabledSelectMun = ref(true);
 const TextCuenta_CUC = ref('');
 const TextCuenta_CUP = ref('');
-const Text_phoneNumbers = ref([]);
+const Text_phoneNumbers = ref<string[]>([]);
 const Text_id = ref('');
+const TextmBase_moneda = ref('');
 
 // Copias de seguridad
 const TextNombre_estacion_copy = ref('');
 const TextCodigo_estacion_copy = ref('');
 const TextDireccion_estacion_copy = ref('');
-const Text_Provincia_copy = ref({});
-const Text_Municipio_copy = ref({});
+const Text_Provincia_copy = ref<any>({});
+const Text_Municipio_copy = ref<any>({});
 const TextNit_estacion_copy = ref('');
 const TextCuenta_CUC_copy = ref('');
 const TextCuenta_CUP_copy = ref('');
-const Text_phoneNumbers_copy = ref([]);
+const Text_phoneNumbers_copy = ref<string[]>([]);
 
 // Referencias a inputs
-const textNombre_estacion = ref(null);
-const textCodigo_estacion = ref(null);
-const textDireccion_estacion = ref(null);
-const text_Provincia = ref(null);
-const text_Municipio = ref(null);
-const textNit_estacion = ref(null);
-const textCuenta_CUC = ref(null);
-const textCuenta_CUP = ref(null);
-const phoneRef = ref(null);
+const textNombre_estacion = ref<any>(null);
+const textCodigo_estacion = ref<any>(null);
+const textDireccion_estacion = ref<any>(null);
+const text_Provincia = ref<any>(null);
+const text_Municipio = ref<any>(null);
+const textNit_estacion = ref<any>(null);
+const textCuenta_CUC = ref<any>(null);
+const textCuenta_CUP = ref<any>(null);
+const phoneRef = ref<any>(null);
 
 //Ref BtnSave
 const disabledBtnSave = ref(STRINGS.desabilitar);
 
 /* Constantes que precargan los datos de los selectores
  provincia y municipio */
-const optionsProvince = ref([]);
-const optionsMunicipio = ref([]);
+const optionsProvince = ref<SelectOption[]>([]);
+const optionsMunicipio = ref<SelectOption[]>([]);
 
 /* =================================================== */
 /*  ===== WATCHERS ===== */
 /* =================================================== */
 
 /* ("observador") que permite reaccionar a cambios en datos específicos del/los componente/s */
-watch(Text_Provincia, async (newVal, oldVal) => {
-  if (newVal.label && oldVal.label !== undefined) {
+watch(Text_Provincia, async (newVal: any, oldVal: any) => {
+  if (newVal?.label && oldVal?.label !== undefined) {
     disabledSelectMun.value = false;
-    optionsMunicipio.value = await getNomenclator.loadMunicipiosByProvincia(newVal);
+    try {
+      const municipios = await CatalogoService.getMunicipios(String(newVal.value ?? ''));
+      optionsMunicipio.value = municipios.map((municipio) => ({
+        label: municipio.nombre,
+        value: municipio.id ?? municipio._id ?? '',
+      }));
+    } catch (error) {
+      console.error('Error al cargar municipios:', error);
+      optionsMunicipio.value = [];
+    }
     Text_Municipio.value = { label: '', value: '' };
-  } else if (newVal.label && oldVal.label == undefined) {
+  } else if (newVal?.label && oldVal?.label == undefined) {
     disabledSelectMun.value = true;
   }
 
