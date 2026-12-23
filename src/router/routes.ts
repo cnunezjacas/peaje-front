@@ -293,26 +293,6 @@ const routes: RouteRecordRaw[] = [
           requiresAuth: true,
         },
       },
-      {
-        path: STRINGS.recepcion_de_tarjeta_producidaLowercase,
-        name: 'recepcionTarjetaProducida',
-        component: () => import('pages/manage/store/view/ContentPage.vue'),
-        meta: {
-          breadcrumb: STRINGS.recepcion_de_tarjeta_producidaLowercase,
-          icon: 'post_add',
-          requiresAuth: true,
-        },
-      },
-      {
-        path: STRINGS.salida_de_tarjeta_producidaLowercase,
-        name: 'salidaTarjetaProducida',
-        component: () => import('pages/manage/store/view/ContentPage.vue'),
-        meta: {
-          breadcrumb: STRINGS.salida_de_tarjeta_producidaLowercase,
-          icon: 'post_add',
-          requiresAuth: true,
-        },
-      },
     ],
   },
 

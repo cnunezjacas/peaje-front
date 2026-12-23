@@ -14,9 +14,8 @@ import UpdateProveedor from 'src/pages/manage/store/proveedor/update/UpdateProve
 import TableProveedor from 'src/pages/manage/store/proveedor/table/TableProveedor.vue';
 
 import AddRecepcionTarjetaBlanca from 'src/pages/manage/store/recepcionTarjetaBlanca/add/AddRecepcionTarjetaBlanca.vue';
+import UpdateRecepcionTarjetaBlanca from 'src/pages/manage/store/recepcionTarjetaBlanca/update/UpdateRecepcionTarjetaBlanca.vue';
 import TableRecepcionTarjetaBlanca from 'src/pages/manage/store/recepcionTarjetaBlanca/table/TableRecepcionTarjetaBlanca.vue';
-
-import DialogAddSalidaTarjetaProducida from 'src/pages/manage/store/dialogsInsert/DialogAddSalidaTarjetaProducida.vue';
 
 export const STORE_TABS: TabsGroupConfig = {
   exportAction: 'error',
@@ -44,11 +43,8 @@ export const STORE_TABS: TabsGroupConfig = {
     {
       routeKey: STRINGS.recepcion_de_tarjeta_blancaLowercase,
       addComponent: AddRecepcionTarjetaBlanca,
+      updateComponent: UpdateRecepcionTarjetaBlanca,
       tableComponent: TableRecepcionTarjetaBlanca,
-    },
-    {
-      routeKey: STRINGS.salida_de_tarjeta_producidaLowercase,
-      addComponent: DialogAddSalidaTarjetaProducida,
     },
   ],
 };

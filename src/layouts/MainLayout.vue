@@ -388,27 +388,6 @@ const linksNavLeft = [
             level: 3,
             icon: 'bi-postcard',
           },
-          {
-            id: STRINGS.recepcion_de_tarjeta_producidaLowercase,
-            label: STRINGS.name_recepcion_de_tarjeta_producida,
-            idPadre: STRINGS.gestionAlmacenLowercase,
-            level: 3,
-            icon: 'bi-postcard-fill',
-          },
-          {
-            id: STRINGS.salida_de_tarjeta_producidaLowercase,
-            label: STRINGS.name_salida_de_tarjeta_producida,
-            idPadre: STRINGS.gestionAlmacenLowercase,
-            level: 3,
-            icon: 'bi-send-check',
-          },
-          {
-            id: STRINGS.visualizar_movimientos_internosLowercase,
-            label: STRINGS.name_visualizar_movimientos_internos,
-            idPadre: STRINGS.gestionAlmacenLowercase,
-            level: 3,
-            icon: 'bi-arrow-down-up',
-          },
         ],
       },
       {
