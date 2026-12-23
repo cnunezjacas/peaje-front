@@ -16,8 +16,9 @@
 - Layout principal con header, drawer, menú jerárquico (nomencladores, entidades, almacén) y footer. Menú de usuario con configuración, ayuda y cerrar sesión.
 - Páginas: Login, Inicio, Ayuda, Configuración, 404.
 - Módulo **Nomencladores** (10 entidades): provincia, municipio, organismo, banco, tipo de cuenta, moneda, vehículo, exento, comprobante, forma de pago. Cada una con tabla, búsqueda, alta, edición y baja.
-- Módulo **Entidades** (Fase 6): cuenta y estación con tabla paginada en servidor, búsqueda, alta, edición y baja; diálogos de alta de área de trabajo, terminal, punto de venta, operador, cliente y tramitador; tabla ADT. Tablas, altas, ediciones, diálogos, `TabsEntity` y vista en `lang="ts"`.
+- Módulo **Entidades** (Fase 6): cuenta y estación con tabla paginada en servidor, búsqueda, alta, edición y baja; diálogos de alta de área de trabajo, terminal, punto de venta, operador, cliente y tramitador; tabla ADT. Tablas, altas, ediciones, diálogos y vista en `lang="ts"`; pestañas con `TabsManager`.
 - Módulo **Almacén**: tarjeta blanca, tarjeta producida, proveedor, recepción de tarjeta blanca (falta parte del CRUD; ver pendientes).
+- **Pestañas de gestión:** `TabsManager.vue` genérico dirigido por configuración (`nomenclatorTabs.ts`, `entityTabs.ts`, `storeTabs.ts`) con el composable `useTabsManager`; sustituye a `TabsNomenclator`, `TabsEntity` y `TabsStore`. Se eliminaron los agregadores `importFilesNomenclador.js`, `importFilesStore.js` y `filesEntity.js`.
 - Componentes compartidos: `TableGeneric` (con modo servidor opcional: `serverSide`, `total`, evento `request`), `DialogDetails` (campos por entidad desde `detailsConfig.ts`), `DeleteGeneric` (borrado genérico con aviso de dependencias para provincia).
 - Utilidades: notificaciones, validaciones y regex (migradas a `.ts` en Fase 4), exportación a Excel/CSV/PDF (`useTableExport`), carga de catálogos (`getNomenclator`, `CheckField`).
 - Base TypeScript: `tsconfig.json`, `env.d.ts`, `boot/axios.ts`, `router/*.ts`, `stores/*.ts`, `services/*.ts`, ESLint con `@vue/eslint-config-typescript` y `vue-tsc`.
@@ -25,7 +26,7 @@
 
 ### Parcial / en progreso
 
-- **Migración a TypeScript:** los 10 nomencladores (tablas, alta y edición) y el módulo Entidades (tablas, alta, edición, diálogos, `TabsEntity`, vista, tabla ADT) usan `lang="ts"`; almacén, layouts, componentes compartidos y utilidades restantes siguen en JS. `strict: false` y varias reglas TS desactivadas.
+- **Migración a TypeScript:** los 10 nomencladores (tablas, alta y edición) y el módulo Entidades (tablas, alta, edición, diálogos, vista, tabla ADT) usan `lang="ts"`; almacén, layouts, componentes compartidos y utilidades restantes siguen en JS. `TabsManager`, sus configuraciones y `useTabsManager` están en TS. `strict: false` y varias reglas TS desactivadas.
 - **Capa de servicios:** `createCrudService` (Fase 5) genera `list` paginado (`search`, `page`, `limit`), `create`, `update` (PATCH), `remove` y `exists`. Lo usan `ProvinciaService`, los 9 servicios de nomencladores y los servicios de entidad `CuentaService` (con `existsByNumeroBanco`) y `EstacionService` (`src/services/manage/*.service.ts`). `useServerTable` centraliza la lógica de las 12 tablas paginadas en servidor. `CatalogoService` (Fase 6) devuelve monedas, bancos, tipos de cuenta, provincias, organismos y municipios tipados desde los servicios. `utils/imports.js` ya no hace llamadas HTTP. Los componentes de almacén aún llaman a la API con `useApi()`.
 - **Almacén:** `recepcion-tarjeta-producida` y `salida-tarjeta-producida` tienen ruta pero no carpeta de componentes; `recepcion-tarjeta-blanca` no tiene `update/`; `visualizar_movimientos_internos` está en el menú sin ruta ni página.
 - **Módulos de menú sin implementar:** orden de trabajo, tarjeta, transacción, facturación, contabilización, colecta, reportes.
@@ -46,6 +47,14 @@
 
 Formato: `## [AAAA-MM-DD] — <título>`
 Incluye: agente/persona, archivos tocados, motivo, cómo se probó y riesgos.
+
+### [2026-12-23] — Pestañas dinámicas con `TabsManager` (pre-Fase 7)
+- **Agente:** Buffy (refactor TS, fork `peaje-front`).
+- **Archivos:** `src/pages/manage/tabs/TabsManager.vue`, `src/composables/useTabsManager.ts`, `src/types/tabs.ts`, `src/config/nomenclatorTabs.ts`, `src/config/entityTabs.ts`, `src/config/storeTabs.ts` (nuevos); `src/pages/manage/nomenclator/view/ContentPage.vue`, `src/pages/manage/entity/view/ContentPage.vue`, `src/pages/manage/store/view/ContentPage.vue`; eliminados `TabsNomenclator.vue`, `TabsEntity.vue`, `TabsStore.vue`, `importFilesNomenclador.js`, `importFilesStore.js`, `filesEntity.js`.
+- **Motivo:** los tres componentes de pestañas concentraban listas repetidas de diálogos, tablas, rutas y acciones (954, 630 y 487 líneas) y eran difíciles de mantener.
+- **Cambios:** `TabsManager.vue` renderiza las pestañas de acción y los componentes de cada entidad según `TabsGroupConfig`. Cada módulo declara sus ítems en `src/config/*Tabs.ts` con `routeKey`, componente de alta, edición y tabla; el comportamiento común (selección, bloqueo de pestañas, alta, edición, baja, actualización, búsqueda, detalles y exportación) vive en `useTabsManager.ts`. La tabla activa se actualiza con `refreshMethod` (por defecto `init`; nomencladores usan `UpdateTable` salvo provincia y municipio). `TabsManager` escucha `@onSelected` en todas las tablas (corrige la selección de 8 nomencladores que aún usaban `@seleccionado`) y corrige la visibilidad de `recepcionDeTarjetaBlanca` en almacén. La exportación de nomencladores usa la tabla activa y `getAllRows`; entidad y almacén conservan sus avisos `TODO`. Los agregadores de imports sin consumidores se eliminaron.
+- **Pruebas:** `npx vue-tsc --noEmit` (código 0), `npm run lint` (código 0) y `npm run build` (SPA compilada con éxito). Sin prueba en navegador.
+- **Riesgos:** el orden de montaje cambia: todas las entidades se montan con `v-show` (igual que antes con `display: none`) y los diálogos son compartidos; comprobar en navegador alta/edición/baja/exportación en nomencladores, entidades y almacén, y la selección en tablas de organismo, banco, tipo de cuenta, moneda, vehículo, exento, comprobante y forma de pago.
 
 ### [2026-12-23] — Normalización de nombres a CamelCase/PascalCase (pre-Fase 7)
 - **Agente:** Buffy (refactor TS, fork `peaje-front`).
@@ -155,6 +164,7 @@ Incluye: agente/persona, archivos tocados, motivo, cómo se probó y riesgos.
 - Textos: claves en `STRINGS` (`src/utils/string.js`). URLs de API: claves `urlApi*` en `STRINGS` hasta que se centralicen en un cliente por recurso.
 - Validaciones de formulario: reutiliza `validacionesGenerales` / `expRegulares`.
 - Tablas: envuelve `TableGeneric.vue`; no crees una `q-table` propia si no hace falta.
+- Pestañas de gestión: usa `TabsManager.vue` y agrega cada módulo en `src/config/nomenclatorTabs.ts`, `entityTabs.ts` o `storeTabs.ts`; no crees componentes de pestañas con listas manuales de entidades.
 - Formato: Prettier (`singleQuote`, `printWidth: 100`), 2 espacios, punto y coma al final de sentencias (el código actual lo usa en JS/TS).
 - Imports: respeta los alias configurados (`src`, `utils`, `composables`, `layouts`, `components`, `viewsManage`). No inventes alias nuevos sin añadirlos en `quasar.config.ts`.
 - Toca lo mínimo: no refactorices archivos ajenos al encargo ni reformatees masivamente (crea diffs enormes).
@@ -180,7 +190,7 @@ Prioridad: **Alta** = riesgo de fallo/seguridad; **Media** = mantenibilidad; **B
 | Prio | Problema | Evidencia / ubicación | Acción sugerida |
 |---|---|---|---|
 | Resuelta | Dos instancias Axios; `src/boot/api.js` sin interceptores de token | `boot/api.js`, usado por `utils/imports.js` | Resuelto en Fase 1: `api.js` eliminado; todos usan `boot/axios.ts` |
-| Alta | Componentes gigantes con lógica de 10 entidades | `TabsNomenclator.vue` (954 líneas), `TabsEntity.vue` (630), `TabsStore.vue` (487) | Dividir por entidad/feature; composables de acciones |
+| Resuelta | Componentes gigantes con lógica de 10 entidades | `TabsNomenclator.vue` (954 líneas), `TabsEntity.vue` (630), `TabsStore.vue` (487) | Resuelto en refactor pre-Fase 7: `TabsManager.vue`, `useTabsManager.ts`, `src/types/tabs.ts` y configuración en `src/config/*Tabs.ts` |
 | Alta | Duplicación de lógica CRUD en ~60 componentes add/update/table | `pages/manage/**/{add,table,update}` | Extraer `useCrudTable`, `useCrudForm` o fábrica de columnas/servicios |
 | Alta | `.env` versionado y modificado en git | `.env`, `git status` | Añadir `.env` a `.gitignore` y sacarlo del índice; rotar secretos si los hubo |
 | Media | Componentes de almacén siguen llamando a la API con `useApi()` | Nomencladores, catálogos, auth y entidades ya usan servicios; almacén no | Migrar almacén a servicios tipados (Fase 7) |
@@ -198,7 +208,7 @@ Prioridad: **Alta** = riesgo de fallo/seguridad; **Media** = mantenibilidad; **B
 | Baja | Imports mezclan alias y rutas `src/...`; `main` de componentes en `import_files_*` | `utils/import_files_nomenclador.js`, etc. | Convención única de import y reexportación |
 | Baja | Restos de plantilla y configuración antigua | `.eslintrc.js`, `ExampleComponent.vue`, `EssentialLink.vue`, `example-store.ts` | Eliminar cuando se confirme que nada los usa |
 | Baja | Colores hardcodeados (`#04499c`) y estilos duplicados en componentes | `TableGeneric.vue`, `custom.css` | Mover a variables SCSS/tema Quasar |
-| Baja | `useNotify` declara funciones `async` sin `await`; sobran `console.log` de depuración | `utils/notify/notify.js`, `TabsNomenclator.vue` (`handleExport`) | Funciones síncronas; quitar logs |
+| Baja | `useNotify` declara funciones `async` sin `await`; sobran `console.log` de depuración | `utils/notify/notify.js` | Funciones síncronas; quitar logs |
 
 ### Seguridad y calidad
 

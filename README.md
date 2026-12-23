@@ -58,7 +58,10 @@ Aplicación web de gestión administrativa para el control de peajes. Permite ad
     │   ├── useApi.js                # Envoltorio de Axios: fetch/post/put/patch/delete con { data, error }
     │   └── useTableExport.js        # Exportación de tablas a Excel, CSV y PDF
     ├── config/
-    │   └── detailsConfig.js         # Configuración de campos por entidad para DialogDetails
+    │   ├── detailsConfig.ts         # Configuración de campos por entidad para DialogDetails
+    │   ├── nomenclatorTabs.ts       # Configuración de pestañas de nomencladores
+    │   ├── entityTabs.ts            # Configuración de pestañas de entidades
+    │   └── storeTabs.ts             # Configuración de pestañas de almacén
     ├── css/
     │   ├── app.scss                 # Estilos globales Quasar
     │   ├── custom.css               # Estilos personalizados (colores, clases utilitarias)
@@ -78,10 +81,8 @@ Aplicación web de gestión administrativa para el control de peajes. Permite ad
     │   ├── utils/PhoneNumberInput.vue
     │   └── manage/                  # Dominio de gestión
     │       ├── breadcrumbs/AutoBreadcrumbs.vue
-    │       ├── tabs/                # Contenedores por módulo
-    │       │   ├── TabsNomenclator.vue  # ~950 líneas: tabs + diálogos + acciones de nomencladores
-    │       │   ├── TabsEntity.vue       # ~630 líneas: tabs + diálogos + acciones de entidades
-    │       │   └── TabsStore.vue       # ~487 líneas: tabs + diálogos + acciones de almacén
+    │       ├── tabs/
+    │       │   └── TabsManager.vue  # Pestañas genéricas dirigidas por configuración
     │       ├── nomenclator/
     │       │   ├── view/ContentPage.vue        # Página contenedora (tabs + spinner)
     │       │   └── <entidad>/{add,table,update}/ # provincia, municipio, organismo, banco,
@@ -115,8 +116,6 @@ Aplicación web de gestión administrativa para el control de peajes. Permite ad
         ├── imports.js               # Helpers de datos (monedas, bancos, tipos de cuenta, texto)
         ├── utilsDelete.ts           # Campo visible por categoría para el diálogo de borrado
         ├── utilsIcons.ts            # Icono por categoría
-        ├── filesEntity.js           # Reexportación de componentes de entidad
-        ├── importFilesNomenclador.js / importFilesStore.js # Agrupadores de imports
         ├── validacionesGenerales.ts # Reglas `:rules` para q-input
         ├── expresionesRegulares.ts  # Regex de validación
         ├── notify/notify.js         # notify_success / notify_error / notify_warning
@@ -221,6 +220,7 @@ Se lee en `src/boot/axios.ts` y `src/boot/api.js` con `import.meta.env.VITE_API_
 - **Notificaciones:** `useNotify()` (`notify_success`, `notify_error`, `notify_warning`) o `$q.notify` en componentes TS.
 - **Diálogos de alta/edición:** exponen `getUpDialogAdd` / `getUpDialogEdit` con `defineExpose` y emiten `ActualizarTabla`.
 - **Tablas:** cada entidad tiene su `TableXxx.vue` que envuelve `TableGeneric.vue`, filtra en un `computed` y expone `UpdateTable`, `EmptySelected`, `rows`, `filteredRows`, `columns`, `init`.
+- **Pestañas de gestión:** `TabsManager.vue` usa la configuración de `src/config/nomenclatorTabs.ts`, `entityTabs.ts` o `storeTabs.ts`; la lógica común vive en `useTabsManager.ts`.
 - **Tablas de datos:** usan `TableGeneric` (selección única, scroll virtual, spinner).
 - **Formularios:** `q-input` con `:rules` desde `validacionesGenerales`.
 - **Tipados TS existentes:** interfaces `IProvincia` en `provincia.service.ts`; `auth.ts` usa `as` para tokens y usuario. `strict` está desactivado.

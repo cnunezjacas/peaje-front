@@ -16,6 +16,7 @@
 | Fase 5 | ✅ Hecha | Fábrica CRUD y 10 nomencladores paginados en servidor |
 | Fase 6 | ✅ Hecha | Módulo Entidades (cuenta, estación y diálogos) |
 | Nombres | ✅ Hecho | Normalización de archivos y carpetas a CamelCase/PascalCase |
+| Pestañas | ✅ Hecho | `TabsManager` genérico y configuración por módulo (pre-Fase 7) |
 | Fase 7 | ⏳ Pendiente | Módulo Almacén (tarjetas, proveedor, recepción) |
 | Fase 8 | ⏳ Pendiente | Componentes compartidos, layouts y utilidades restantes |
 | Fase 9 | ⏳ Pendiente | Calidad: tests, CI, roles, TS estricto y limpieza |
@@ -77,6 +78,15 @@ Reglas acordadas:
 - Utilidades `.ts`/`.js` en camelCase (`expresionesRegulares`, `validacionesGenerales`, `importFilesNomenclador`, `importFilesStore`, `filesEntity`, `utilsDelete`, `utilsIcons`, `formatCardNumberBank`, `checkField`, `utilsRoutes`, `exampleStore`).
 - Imports, rutas y etiquetas actualizados; `vue-tsc --noEmit` y `npm run lint` en 0.
 
+### Pestañas dinámicas con `TabsManager` (pre-Fase 7) ✅
+- `TabsManager.vue` genérico dirigido por configuración; reemplaza a `TabsNomenclator.vue`, `TabsEntity.vue` y `TabsStore.vue`.
+- Configuraciones por módulo: `src/config/nomenclatorTabs.ts`, `entityTabs.ts` y `storeTabs.ts`; tipos en `src/types/tabs.ts`.
+- Lógica común en `src/composables/useTabsManager.ts`: selección, bloqueo de pestañas, alta, edición, baja, actualización, búsqueda, detalles y exportación.
+- Cada ítem declara `routeKey`, componentes de alta/edición/tabla y `refreshMethod` opcional; agregar una entidad requiere solo una entrada de configuración.
+- Eliminados los agregadores `importFilesNomenclador.js`, `importFilesStore.js` y `filesEntity.js`.
+- Correcciones incluidas: escucha `@onSelected` en todas las tablas y visibilidad de recepción de tarjeta blanca.
+- Verificación: `npx vue-tsc --noEmit`, `npm run lint` y `npm run build` en 0.
+
 ---
 
 ## Fases por realizar
@@ -87,7 +97,7 @@ Objetivo: mismo patrón de servicios y paginación en servidor para tarjetas y p
 - Tipos y servicios: tarjeta blanca, tarjeta producida, proveedor y recepción de tarjeta blanca (el backend ya tiene DTO de consulta con `search`, `page`, `limit`).
 - Tablas: `TableTarjetaBlanca`, `TableTarjetaProducida`, `TableProveedor` y `TableRecepcionTarjetaBlanca` con `useServerTable` y `align` literal.
 - Altas y ediciones en TS usando servicios (`AddTarjetaBlanca`, `AddTarjetaProducida`, `AddProveedor`, `AddRecepcionTarjetaBlanca`, sus `Update`).
-- `TabsStore.vue`, `store/view/ContentPage.vue` y `DialogAddSalidaTarjetaProducida.vue` a TS.
+- `store/view/ContentPage.vue` y `DialogAddSalidaTarjetaProducida.vue` a TS; las pestañas de almacén ya usan `TabsManager` y `storeTabs.ts`.
 - Revisar módulos incompletos: `recepcion-tarjeta-producida`, `salida-tarjeta-producida`, `recepcionTarjetaBlanca/update` y `visualizar_movimientos_internos` (implementar o retirar del menú/rutas).
 - Verificación: `npx vue-tsc --noEmit` y `npm run lint` en 0; sin `useApi` en `store/`.
 - Commits atómicos y actualización de `AGENT_CONTEXT.md`.
@@ -98,7 +108,7 @@ Objetivo: completar la migración a TS y quitar los últimos helpers HTTP antigu
 - Componentes compartidos: `TableGeneric.vue`, `DialogDetails.vue`, `DeleteGeneric.vue`.
 - Layout y navegación: `MainLayout.vue`, `MenuItems.vue`, `TreeItems.vue`, `PrincipalNavLeft.vue`.
 - Páginas: `IndexPage`, `PageAyuda`, `PageConfiguracion`, `PhoneNumberInput`, `AutoBreadcrumbs`, vistas `ContentPage.vue`.
-- Utilidades a TS: `imports.js`, `useTableExport.js`, `notify.js`, `utilsRoutes.js`, `filesEntity.js`, `importFilesNomenclador.js`, `importFilesStore.js`.
+- Utilidades a TS: `imports.js`, `useTableExport.js`, `notify.js`, `utilsRoutes.js`.
 - Sustituir `getNomenclator` por servicios tipados en los diálogos restantes; retirar `checkField`/helpers `utilsAxios` sin uso.
 - Importaciones por defecto en `notify.js` y `imports.js`; revisar imports con alias si se unifica la convención.
 - Verificación: `npx vue-tsc --noEmit` y `npm run lint` en 0; búsqueda de `useApi` limitada a casos justificados.
