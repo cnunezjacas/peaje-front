@@ -9,132 +9,76 @@
     :separator="separator"
     :rows-per-page-options="numberForPage"
     :rows-per-page-label="STRINGS.number_of_page"
-    searchTerm="props.TextSearch"
+    :search-term="props.TextSearch"
+    :server-side="true"
+    :total="total"
+    @request="onRequest"
     @onBlockTabs="BlockTabs"
     @seleccionado="DataSelected"
     :icon="UtilsIcons(STRINGS.proveedorLowercase)"
-    :url="STRINGS.urlApiProveedor"
     ref="tableGeneric"
   >
   </BaseTable>
 </template>
 
-<script setup>
-import { ref, computed, onBeforeMount } from 'vue';
+<script setup lang="ts">
+/**
+ * @module TableProveedor
+ * @description Tabla de proveedores con paginación y búsqueda en servidor.
+ */
+
+import { ref } from 'vue';
+import type { QTableColumn } from 'quasar';
 import { STRINGS } from 'utils/string.js';
-import imports from 'src/utils/imports.js';
 import BaseTable from 'src/components/shared/table/TableGeneric.vue';
-import { useApi } from 'composables/useApi';
-import { useNotify } from 'src/utils/notify/notify.js';
+import { ProveedorService } from 'src/services/manage/proveedor.service';
+import type { Proveedor } from 'src/types/proveedor';
+import { useServerTable } from 'src/composables/useServerTable';
 import { UtilsIcons } from 'src/utils/utilsIcons';
 
-const { notify_error } = useNotify();
-
-const numberForPage = imports.getNumberForPage();
-const rows = ref([]);
-const tableGeneric = ref([]);
-const isLoading = ref(true);
-const separator = ref('vertical');
 const title = ref(STRINGS.supplier.toUpperCase());
 
-const { fetchData } = useApi();
+const props = defineProps<{
+  TextSearch?: string;
+}>();
 
-const props = defineProps({
-  TextSearch: String,
-});
+const emit = defineEmits(['onBlockTabs', 'onSelected']);
 
-const columns = [
+const {
+  numberForPage,
+  rows,
+  tableGeneric,
+  isLoading,
+  separator,
+  total,
+  filteredRows,
+  BlockTabs,
+  DataSelected,
+  onRequest,
+  UpdateTable,
+  EmptySelected,
+  getAllRows,
+  init,
+} = useServerTable<Proveedor>(ProveedorService.list, () => props.TextSearch, emit);
+
+const columns: QTableColumn<Proveedor>[] = [
   {
-    name: `${STRINGS.code}`,
+    name: 'codigo',
     label: STRINGS.code,
-    align: STRINGS.TableAlign,
+    align: 'left',
     field: (row) => row.codigo ?? '',
     sortable: true,
   },
   {
-    name: `${STRINGS.nombre}`,
+    name: 'nombre',
     label: STRINGS.nombre,
-    align: STRINGS.TableAlign,
+    align: 'left',
     field: (row) => row.nombre ?? '',
     sortable: true,
   },
-  /*  {
-    name: `${STRINGS.visible}`,
-    label: STRINGS.visible,
-    align: STRINGS.TableAlign,
-    field: (row) => (row.visible ? '✅ Activo' : '❌ Inactivo'),
-    sortable: true,
-  },
-  {
-    name: 'created_at',
-    label: STRINGS.fecha_creacion ?? 'Creado',
-    align: STRINGS.TableAlign,
-    field: (row) => (row.created_at ? new Date(row.created_at).toLocaleDateString() : '-'),
-    sortable: true,
-  }, */
 ];
 
-const InitDataTable = async () => {
-  isLoading.value = true;
-  const { data, error } = await fetchData(STRINGS.urlApiProveedor);
-
-  if (error) {
-    console.error(STRINGS.errorFetch, error);
-    notify_error(STRINGS.loadingTablesError);
-    return false;
-  } else {
-    rows.value = data?.data || data || [];
-  }
-
-  isLoading.value = false;
-  return true;
-};
-
-const filteredRows = computed(() => {
-  if (!props.TextSearch) {
-    return rows.value;
-  }
-  const searchTerm = props.TextSearch.toLowerCase();
-  return rows.value.filter((row) => {
-    return (
-      String(row.codigo).toLowerCase().includes(searchTerm) ||
-      (row.nombre && row.nombre.toLowerCase().includes(searchTerm))
-    );
-  });
-});
-
-const emit = defineEmits(['onBlockTabs', 'onSelected']);
-
-const BlockTabs = (value) => {
-  emit('onBlockTabs', !!value);
-};
-
-const DataSelected = (row) => {
-  if (row && row.id) {
-    emit('onSelected', row);
-  } else {
-    emit('onSelected', null);
-  }
-};
-
-const UpdateTable = async () => {
-  tableGeneric.value.selectedRows = [];
-  BlockTabs(true);
-  return await InitDataTable();
-};
-
-const EmptySelected = () => {
-  tableGeneric.value.selectedRows = [];
-};
-
-const init = async () => {
-  return await InitDataTable();
-};
-
-onBeforeMount(() => {
-  InitDataTable();
-});
-
+//Exponer Funciones y Métodos a Template Padre
 defineExpose({
   UpdateTable,
   EmptySelected,
@@ -142,5 +86,6 @@ defineExpose({
   filteredRows,
   columns,
   init,
+  getAllRows,
 });
 </script>

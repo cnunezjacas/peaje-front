@@ -9,163 +9,121 @@
     :separator="separator"
     :rows-per-page-options="numberForPage"
     :rows-per-page-label="STRINGS.number_of_page"
-    searchTerm="props.TextSearch"
+    :search-term="props.TextSearch"
+    :server-side="true"
+    :total="total"
+    @request="onRequest"
     @onBlockTabs="BlockTabs"
     @seleccionado="DataSelected"
     icon="bi-inbox"
-    :url="STRINGS.urlApiRecepcionTarjetaBlanca"
     ref="tableGeneric"
   >
   </BaseTable>
 </template>
 
-<script setup>
-import { ref, computed, onBeforeMount } from 'vue';
+<script setup lang="ts">
+/**
+ * @module TableRecepcionTarjetaBlanca
+ * @description Tabla de recepciones de tarjeta blanca con paginación y búsqueda en servidor.
+ */
+
+import { ref } from 'vue';
+import type { QTableColumn } from 'quasar';
 import { STRINGS } from 'utils/string.js';
-import imports from 'src/utils/imports.js';
 import BaseTable from 'src/components/shared/table/TableGeneric.vue';
-import { useApi } from 'composables/useApi';
-import { useNotify } from 'src/utils/notify/notify.js';
+import { RecepcionTarjetaBlancaService } from 'src/services/manage/recepcionTarjetaBlanca.service';
+import type { RecepcionTarjetaBlanca } from 'src/types/recepcionTarjetaBlanca';
+import { useServerTable } from 'src/composables/useServerTable';
 
-const { notify_error } = useNotify();
+const title = ref(STRINGS.name_recepcion_de_tarjeta_blanca.toUpperCase());
 
-const numberForPage = imports.getNumberForPage();
-const rows = ref([]);
-const tableGeneric = ref([]);
-const isLoading = ref(true);
-const separator = ref('vertical');
-const title = ref(STRINGS.name_recepcion_tarjeta_blanca.toUpperCase());
+const props = defineProps<{
+  TextSearch?: string;
+}>();
 
-const { fetchData } = useApi();
+const emit = defineEmits(['onBlockTabs', 'onSelected']);
 
-const props = defineProps({
-  TextSearch: String,
-});
+const {
+  numberForPage,
+  rows,
+  tableGeneric,
+  isLoading,
+  separator,
+  total,
+  filteredRows,
+  BlockTabs,
+  DataSelected,
+  onRequest,
+  UpdateTable,
+  EmptySelected,
+  getAllRows,
+  init,
+} = useServerTable<RecepcionTarjetaBlanca>(
+  RecepcionTarjetaBlancaService.list,
+  () => props.TextSearch,
+  emit,
+);
 
-const columns = [
+const columns: QTableColumn<RecepcionTarjetaBlanca>[] = [
   {
     name: 'numero',
     label: STRINGS.numero_recepcion,
-    align: STRINGS.TableAlign,
+    align: 'left',
     field: (row) => row.numero || '',
     sortable: true,
   },
   {
     name: 'fecha',
     label: STRINGS.fecha,
-    align: STRINGS.TableAlign,
+    align: 'left',
     field: (row) => (row.fecha ? new Date(row.fecha).toLocaleDateString() : '-'),
     sortable: true,
   },
   {
     name: 'producto',
     label: STRINGS.producto,
-    align: STRINGS.TableAlign,
+    align: 'left',
     field: (row) => row.producto?.codigo || '-',
     sortable: true,
   },
   {
     name: 'cantidad',
     label: STRINGS.cantidad,
-    align: STRINGS.TableAlign,
+    align: 'left',
     field: (row) => row.cantidad ?? '',
     sortable: true,
   },
   {
     name: 'proveedor',
     label: STRINGS.proveedor,
-    align: STRINGS.TableAlign,
+    align: 'left',
     field: (row) => row.proveedor?.nombre || '-',
     sortable: true,
   },
   {
     name: 'existencias',
     label: STRINGS.existencias,
-    align: STRINGS.TableAlign,
+    align: 'left',
     field: (row) => row.existencias ?? '',
     sortable: true,
   },
   {
     name: 'no_factura',
     label: STRINGS.no_factura,
-    align: STRINGS.TableAlign,
+    align: 'left',
     field: (row) => row.no_factura || '-',
     sortable: true,
   },
   {
     name: 'registrado',
     label: STRINGS.registrado,
-    align: STRINGS.TableAlign,
+    align: 'left',
     field: (row) => row.registrado || '-',
     sortable: true,
   },
 ];
 
-const InitDataTable = async () => {
-  isLoading.value = true;
-  const { data, error } = await fetchData(STRINGS.urlApiRecepcionTarjetaBlanca);
-
-  if (error) {
-    console.error(STRINGS.errorFetch, error);
-    notify_error(STRINGS.loadingTablesError);
-    isLoading.value = false;
-    return false;
-  } else {
-    rows.value = data?.data || [];
-  }
-
-  isLoading.value = false;
-  return true;
-};
-
-const filteredRows = computed(() => {
-  if (!props.TextSearch) {
-    return rows.value;
-  }
-  const searchTerm = props.TextSearch.toLowerCase();
-  return rows.value.filter((row) => {
-    return (
-      (row.numero && row.numero.toLowerCase().includes(searchTerm)) ||
-      (row.no_factura && row.no_factura.toLowerCase().includes(searchTerm)) ||
-      (row.registrado && row.registrado.toLowerCase().includes(searchTerm)) ||
-      (row.producto?.codigo && String(row.producto.codigo).toLowerCase().includes(searchTerm)) ||
-      (row.proveedor?.nombre && row.proveedor.nombre.toLowerCase().includes(searchTerm))
-    );
-  });
-});
-
-const emit = defineEmits(['onBlockTabs', 'onSelected']);
-
-const BlockTabs = (value) => {
-  emit('onBlockTabs', !!value);
-};
-
-const DataSelected = (row) => {
-  if (row && row.id) {
-    emit('onSelected', row);
-  } else {
-    emit('onSelected', null);
-  }
-};
-
-const UpdateTable = async () => {
-  tableGeneric.value.selectedRows = [];
-  BlockTabs(true);
-  return await InitDataTable();
-};
-
-const EmptySelected = () => {
-  tableGeneric.value.selectedRows = [];
-};
-
-const init = async () => {
-  return await InitDataTable();
-};
-
-onBeforeMount(() => {
-  InitDataTable();
-});
-
+//Exponer Funciones y Métodos a Template Padre
 defineExpose({
   UpdateTable,
   EmptySelected,
@@ -173,5 +131,6 @@ defineExpose({
   filteredRows,
   columns,
   init,
+  getAllRows,
 });
 </script>
