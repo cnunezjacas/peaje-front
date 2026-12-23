@@ -81,10 +81,10 @@
 import { ref, watch, onBeforeMount } from 'vue';
 import { STRINGS } from 'utils/string.js';
 import { expRegulares } from 'src/utils/expresionesRegulares';
-import getNomenclator from 'src/utils/utilsAxios/nomencladores/getNomenclator';
 import validaciones_generales from 'src/utils/validacionesGenerales';
 import { useNotify } from 'src/utils/notify/notify';
 import { MunicipioService } from 'src/services/manage/municipio.service';
+import { CatalogoService } from 'src/services/nomenclador/catalogo.service';
 
 /* =================================================== */
 /*  ===== DECLARACIONES ===== */
@@ -93,7 +93,17 @@ const { notify_success, notify_error } = useNotify();
 
 /* Función que realiza la carga de todas las provincias del sistema */
 const loadProvincias = async () => {
-  options.value = await getNomenclator.loadProvincias();
+  try {
+    const provincias = await CatalogoService.getProvincias();
+    options.value = provincias.map((provincia) => ({
+      label: provincia.nombre,
+      value: provincia.id,
+    }));
+  } catch (error) {
+    console.error('Error al cargar provincias:', error);
+    notify_error(STRINGS.loadingTablesError);
+    options.value = [];
+  }
 };
 
 /* Funcion encargada de asignar label y value de la provincia traida de BD al Select de Provincias */

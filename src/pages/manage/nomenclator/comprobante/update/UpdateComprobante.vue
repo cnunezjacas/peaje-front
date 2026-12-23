@@ -118,10 +118,10 @@
 import { ref, onBeforeMount, watch } from 'vue';
 import { STRINGS } from 'utils/string.js';
 import { expRegulares } from 'src/utils/expresionesRegulares';
-import getNomenclator from 'src/utils/utilsAxios/nomencladores/getNomenclator';
 import validaciones_generales from 'src/utils/validacionesGenerales';
 import { useNotify } from 'src/utils/notify/notify';
 import { ComprobanteService } from 'src/services/manage/comprobante.service';
+import { CatalogoService } from 'src/services/nomenclador/catalogo.service';
 
 /* =================================================== */
 /*  ===== DECLARACIONES REF ===== */
@@ -130,7 +130,18 @@ const { notify_success, notify_error, notify_warning } = useNotify();
 
 /* Carga todas las monedas de la BD */
 const loadCoins = async () => {
-  optionsMoneda.value = await getNomenclator.loadCoins();
+  try {
+    const monedas = await CatalogoService.getMonedas();
+    optionsMoneda.value = monedas.map((moneda) => ({
+      label: moneda.siglas,
+      value: moneda.id,
+      tasa: moneda.tasa,
+    }));
+  } catch (error) {
+    console.error('Error al cargar monedas:', error);
+    notify_error(STRINGS.loadingTablesError);
+    optionsMoneda.value = [];
+  }
 };
 
 /* Funcion encargada de asignar label y value de la moneda traida de BD */
