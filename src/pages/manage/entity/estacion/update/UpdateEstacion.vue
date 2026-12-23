@@ -216,11 +216,11 @@
 
 import { ref, onBeforeMount, watch, nextTick } from 'vue';
 import { STRINGS } from 'utils/string.js';
-import { expRegulares } from 'src/utils/expresiones_regulares';
-import validaciones_generales from 'src/utils/validaciones_generales';
+import { expRegulares } from 'src/utils/expresionesRegulares';
+import validaciones_generales from 'src/utils/validacionesGenerales';
 import searchIdAccount, {
   type AccountValidationResult,
-} from 'src/utils/utils_axios/entity/searchIdAccount';
+} from 'src/utils/utilsAxios/entity/searchIdAccount';
 import { EstacionService } from 'src/services/manage/estacion.service';
 import { CatalogoService } from 'src/services/nomenclador/catalogo.service';
 import type { Estacion } from 'src/types/estacion';

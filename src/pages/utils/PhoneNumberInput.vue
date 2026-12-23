@@ -51,7 +51,7 @@
 
 <script setup>
 import { ref, watch, onMounted } from 'vue';
-import validaciones_generales from 'src/utils/validaciones_generales';
+import validaciones_generales from 'src/utils/validacionesGenerales';
 
 const props = defineProps({
   initialPhones: {

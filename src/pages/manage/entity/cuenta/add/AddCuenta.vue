@@ -106,9 +106,9 @@
 <script setup lang="ts">
 import { ref, onBeforeMount, watch } from 'vue';
 import { STRINGS } from 'utils/string.js';
-import FormatCardNumberBank from 'src/utils/utils_axios/entity/FormatCardNumberBank';
-import { expRegulares } from 'src/utils/expresiones_regulares';
-import validaciones_generales from 'src/utils/validaciones_generales';
+import FormatCardNumberBank from 'src/utils/utilsAxios/entity/formatCardNumberBank';
+import { expRegulares } from 'src/utils/expresionesRegulares';
+import validaciones_generales from 'src/utils/validacionesGenerales';
 import { useNotify } from 'src/utils/notify/notify.js';
 import { CuentaService } from 'src/services/manage/cuenta.service';
 import { CatalogoService } from 'src/services/nomenclador/catalogo.service';

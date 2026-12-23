@@ -116,9 +116,9 @@
 /* Importaciones */
 import { ref, onBeforeMount, watch } from 'vue';
 import { STRINGS } from 'utils/string.js';
-import { expRegulares } from 'src/utils/expresiones_regulares';
-import validaciones_generales from 'src/utils/validaciones_generales';
-import getNomenclator from 'src/utils/utils_axios/nomencladores/getNomenclator';
+import { expRegulares } from 'src/utils/expresionesRegulares';
+import validaciones_generales from 'src/utils/validacionesGenerales';
+import getNomenclator from 'src/utils/utilsAxios/nomencladores/getNomenclator';
 import { useNotify } from 'src/utils/notify/notify.js';
 import { ComprobanteService } from 'src/services/manage/comprobante.service';
 

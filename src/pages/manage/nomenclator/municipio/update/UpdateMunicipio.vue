@@ -80,9 +80,9 @@
 /* Importaciones */
 import { ref, watch, onBeforeMount } from 'vue';
 import { STRINGS } from 'utils/string.js';
-import { expRegulares } from 'src/utils/expresiones_regulares';
-import getNomenclator from 'src/utils/utils_axios/nomencladores/getNomenclator';
-import validaciones_generales from 'src/utils/validaciones_generales';
+import { expRegulares } from 'src/utils/expresionesRegulares';
+import getNomenclator from 'src/utils/utilsAxios/nomencladores/getNomenclator';
+import validaciones_generales from 'src/utils/validacionesGenerales';
 import { useNotify } from 'src/utils/notify/notify.js';
 import { MunicipioService } from 'src/services/manage/municipio.service';
 

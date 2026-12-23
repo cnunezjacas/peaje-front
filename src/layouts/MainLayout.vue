@@ -119,7 +119,7 @@ import { useAuthStore } from 'src/stores/auth';
 
 // Constantes globales
 import { STRINGS } from 'src/utils/string.js';
-import { UtilsIcons } from 'src/utils/UtilsIcons';
+import { UtilsIcons } from 'src/utils/utilsIcons';
 
 /* =================================================== */
 /*  ===== COMPOSABLES Y STORES ===== */

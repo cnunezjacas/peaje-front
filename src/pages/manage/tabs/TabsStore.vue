@@ -195,8 +195,8 @@
 import { ref, watchEffect } from 'vue';
 import { useRoute } from 'vue-router';
 const route = useRoute();
-import { getPath } from 'utils/utils_routs/utils_routs';
-import { STRINGS } from 'src/utils/import_files_nomenclador.js';
+import { getPath } from 'utils/utilsRoutes/utilsRoutes';
+import { STRINGS } from 'src/utils/importFilesNomenclador.js';
 import {
   AddTarjetaBlanca,
   AddProveedor,
@@ -210,8 +210,8 @@ import {
   TableTarjetaProducida,
   TableProveedor,
   TableRecepcionTarjetaBlanca,
-} from 'src/utils/import_files_store.js';
-import { DialogDeleteGeneric } from 'utils/import_files_nomenclador.js';
+} from 'src/utils/importFilesStore.js';
+import { DialogDeleteGeneric } from 'utils/importFilesNomenclador.js';
 import { useNotify } from 'src/utils/notify/notify.js';
 
 /* ============================================================ */

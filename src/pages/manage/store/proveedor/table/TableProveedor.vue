@@ -26,7 +26,7 @@ import imports from 'src/utils/imports.js';
 import BaseTable from 'src/components/shared/table/TableGeneric.vue';
 import { useApi } from 'composables/useApi';
 import { useNotify } from 'src/utils/notify/notify.js';
-import { UtilsIcons } from 'src/utils/UtilsIcons';
+import { UtilsIcons } from 'src/utils/utilsIcons';
 
 const { notify_error } = useNotify();
 

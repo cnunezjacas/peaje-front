@@ -345,12 +345,12 @@ import {
   TableExento,
   TableComprobante,
   TableFormaDePago,
-} from 'src/utils/import_files_nomenclador.js';
+} from 'src/utils/importFilesNomenclador.js';
 //Importar componente y config
 import DialogDetails from 'src/components/shared/DialogDetails.vue';
 import { getDetailsConfig } from 'src/config/detailsConfig';
 import { useNotify } from 'src/utils/notify/notify.js';
-import { getPath } from 'utils/utils_routs/utils_routs';
+import { getPath } from 'utils/utilsRoutes/utilsRoutes';
 import { useTableExport } from 'src/composables/useTableExport.js';
 
 /* =================================================== */

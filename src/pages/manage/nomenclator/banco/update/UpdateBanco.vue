@@ -74,8 +74,8 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 import { STRINGS } from 'utils/string.js';
-import { expRegulares } from 'src/utils/expresiones_regulares';
-import validaciones_generales from 'src/utils/validaciones_generales';
+import { expRegulares } from 'src/utils/expresionesRegulares';
+import validaciones_generales from 'src/utils/validacionesGenerales';
 import { useNotify } from 'src/utils/notify/notify.js';
 import { BancoService } from 'src/services/manage/banco.service';
 

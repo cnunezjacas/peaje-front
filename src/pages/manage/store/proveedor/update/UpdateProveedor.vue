@@ -71,11 +71,11 @@
 <script setup>
 import { ref } from 'vue';
 import { STRINGS } from 'utils/string.js';
-import validaciones_generales from 'src/utils/validaciones_generales';
+import validaciones_generales from 'src/utils/validacionesGenerales';
 import imports from 'src/utils/imports';
 import { useNotify } from 'src/utils/notify/notify.js';
 import { useApi } from 'src/composables/useApi';
-import { expRegulares } from 'src/utils/expresiones_regulares';
+import { expRegulares } from 'src/utils/expresionesRegulares';
 
 const { notify_success, notify_error } = useNotify();
 const { patchData } = useApi();

@@ -96,7 +96,7 @@
 
 import { ref, watch } from 'vue';
 import { STRINGS } from 'utils/string.js';
-import validaciones_generales from 'src/utils/validaciones_generales';
+import validaciones_generales from 'src/utils/validacionesGenerales';
 import { useNotify } from 'src/utils/notify/notify.js';
 import { FormaDePagoService } from 'src/services/manage/formaDePago.service';
 

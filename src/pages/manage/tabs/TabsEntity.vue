@@ -219,9 +219,9 @@ import {
   UpdateEstacion,
   TableCuenta,
   TableEstacion,
-} from 'src/utils/FilesEntity.js';
-import { DialogDeleteGeneric } from 'src/utils/import_files_nomenclador.js';
-import { getPath } from 'utils/utils_routs/utils_routs';
+} from 'src/utils/filesEntity.js';
+import { DialogDeleteGeneric } from 'src/utils/importFilesNomenclador.js';
+import { getPath } from 'utils/utilsRoutes/utilsRoutes';
 import { useNotify } from 'src/utils/notify/notify.js';
 
 // Componente y configuración de detalles

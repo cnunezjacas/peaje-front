@@ -121,8 +121,8 @@
 import { ref, onBeforeMount } from 'vue';
 import { STRINGS } from 'utils/string.js';
 //import api from 'src/axios.js'
-//import verificarCodigoExistente from '../../../../utils/utils_axios/nomencladores/verificarCodigoExistenteProvincia.js'
-import { expRegulares } from 'src/utils/expresiones_regulares';
+//import verificarCodigoExistente from '../../../../utils/utilsAxios/nomencladores/verificarCodigoExistenteProvincia.js'
+import { expRegulares } from 'src/utils/expresionesRegulares';
 
 import { useNotify } from 'src/utils/notify/notify.js';
 

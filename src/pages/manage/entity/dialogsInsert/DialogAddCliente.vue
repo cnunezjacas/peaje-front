@@ -255,9 +255,9 @@
 import { ref, watch, onBeforeMount } from 'vue';
 import { STRINGS } from 'utils/string.js';
 //import api from 'src/axios.js'
-//import CheckBankAccount from 'utils/utils_axios/entity/CheckBankAccount.js'
-import { expRegulares } from 'src/utils/expresiones_regulares';
-import validacionesGenerales from 'utils/validaciones_generales';
+//import CheckBankAccount from 'utils/utilsAxios/entity/CheckBankAccount.js'
+import { expRegulares } from 'src/utils/expresionesRegulares';
+import validacionesGenerales from 'utils/validacionesGenerales';
 import { CatalogoService } from 'src/services/nomenclador/catalogo.service';
 import imports from 'src/utils/imports';
 import Phone from 'src/pages/utils/PhoneNumberInput.vue';

@@ -223,12 +223,12 @@
 <script setup>
 import { ref, onBeforeMount } from 'vue';
 import { STRINGS } from 'utils/string.js';
-import validaciones_generales from 'src/utils/validaciones_generales';
+import validaciones_generales from 'src/utils/validacionesGenerales';
 import imports from 'src/utils/imports';
-import CheckField from 'src/utils/utils_axios/nomencladores/CheckField.js';
+import CheckField from 'src/utils/utilsAxios/nomencladores/checkField.js';
 import { useNotify } from 'src/utils/notify/notify.js';
-import getNomenclator from 'src/utils/utils_axios/nomencladores/getNomenclator';
-import { UtilsIcons } from 'src/utils/UtilsIcons';
+import getNomenclator from 'src/utils/utilsAxios/nomencladores/getNomenclator';
+import { UtilsIcons } from 'src/utils/utilsIcons';
 import { useApi } from 'src/composables/useApi';
 
 /* =================================================== */

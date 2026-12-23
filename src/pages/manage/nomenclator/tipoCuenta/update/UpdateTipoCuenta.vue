@@ -77,9 +77,9 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { STRINGS } from 'utils/string.js';
-import { expRegulares } from 'src/utils/expresiones_regulares';
+import { expRegulares } from 'src/utils/expresionesRegulares';
 import { useNotify } from 'src/utils/notify/notify.js';
-import validaciones_generales from 'src/utils/validaciones_generales';
+import validaciones_generales from 'src/utils/validacionesGenerales';
 import { TipoCuentaService } from 'src/services/manage/tipoCuenta.service';
 
 /* =================================================== */

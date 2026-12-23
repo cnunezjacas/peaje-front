@@ -1,6 +1,6 @@
 import type { ValidationRule } from 'quasar';
 import { STRINGS } from 'utils/string';
-import { expRegulares } from 'utils/expresiones_regulares';
+import { expRegulares } from 'utils/expresionesRegulares';
 
 /*Validaciones*/
 const rulesOnlyNumbers: ValidationRule[] = [

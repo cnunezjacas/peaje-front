@@ -175,8 +175,8 @@
 import { ref, onBeforeMount, watch } from 'vue';
 import { STRINGS } from 'utils/string.js';
 import { CatalogoService } from 'src/services/nomenclador/catalogo.service';
-//import CheckBankAccount from 'utils/utils_axios/entity/CheckBankAccount.js'
-import { expRegulares } from 'src/utils/expresiones_regulares';
+//import CheckBankAccount from 'utils/utilsAxios/entity/CheckBankAccount.js'
+import { expRegulares } from 'src/utils/expresionesRegulares';
 import { useNotify } from 'src/utils/notify/notify.js';
 
 /* =================================================== */
