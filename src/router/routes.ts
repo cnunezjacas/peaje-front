@@ -68,7 +68,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: STRINGS.provinciaLowercase,
         name: 'provincia',
-        component: () => import('pages/manage/nomenclator/view/content_page.vue'),
+        component: () => import('pages/manage/nomenclator/view/ContentPage.vue'),
         meta: {
           breadcrumb: STRINGS.name_provincia,
           icon: 'post_add',
@@ -78,7 +78,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: STRINGS.municipioLowercase,
         name: 'municipio',
-        component: () => import('pages/manage/nomenclator/view/content_page.vue'),
+        component: () => import('pages/manage/nomenclator/view/ContentPage.vue'),
         meta: {
           breadcrumb: STRINGS.name_municipio,
           icon: 'post_add',
@@ -88,7 +88,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: STRINGS.organismoLowercase,
         name: 'organismo',
-        component: () => import('pages/manage/nomenclator/view/content_page.vue'),
+        component: () => import('pages/manage/nomenclator/view/ContentPage.vue'),
         meta: {
           breadcrumb: STRINGS.organismoLowercase,
           icon: 'post_add',
@@ -98,7 +98,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: STRINGS.bancoLowercase,
         name: 'banco',
-        component: () => import('pages/manage/nomenclator/view/content_page.vue'),
+        component: () => import('pages/manage/nomenclator/view/ContentPage.vue'),
         meta: {
           breadcrumb: STRINGS.bancoLowercase,
           icon: 'post_add',
@@ -108,7 +108,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: STRINGS.monedasLowercase,
         name: 'moneda',
-        component: () => import('pages/manage/nomenclator/view/content_page.vue'),
+        component: () => import('pages/manage/nomenclator/view/ContentPage.vue'),
         meta: {
           breadcrumb: STRINGS.monedasLowercase,
           icon: 'post_add',
@@ -118,7 +118,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: STRINGS.vehiculosLowercase,
         name: 'vehiculo',
-        component: () => import('pages/manage/nomenclator/view/content_page.vue'),
+        component: () => import('pages/manage/nomenclator/view/ContentPage.vue'),
         meta: {
           breadcrumb: STRINGS.vehiculosLowercase,
           icon: 'post_add',
@@ -128,7 +128,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: STRINGS.exentoLowercase,
         name: 'exento',
-        component: () => import('pages/manage/nomenclator/view/content_page.vue'),
+        component: () => import('pages/manage/nomenclator/view/ContentPage.vue'),
         meta: {
           breadcrumb: STRINGS.exentoLowercase,
           icon: 'post_add',
@@ -138,7 +138,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: STRINGS.comprobanteLowercase,
         name: 'comprobante',
-        component: () => import('pages/manage/nomenclator/view/content_page.vue'),
+        component: () => import('pages/manage/nomenclator/view/ContentPage.vue'),
         meta: {
           breadcrumb: STRINGS.comprobanteLowercase,
           icon: 'post_add',
@@ -148,7 +148,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: STRINGS.formaDePagoLowercaseURL,
         name: 'formaDePago',
-        component: () => import('pages/manage/nomenclator/view/content_page.vue'),
+        component: () => import('pages/manage/nomenclator/view/ContentPage.vue'),
         meta: {
           breadcrumb: 'Forma de Pago',
           icon: 'post_add',
@@ -158,7 +158,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: STRINGS.tipoCuentaLowercaseURL,
         name: 'tipoCuenta',
-        component: () => import('pages/manage/nomenclator/view/content_page.vue'),
+        component: () => import('pages/manage/nomenclator/view/ContentPage.vue'),
         meta: {
           breadcrumb: 'Tipo de Cuenta',
           icon: 'post_add',
@@ -172,7 +172,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: STRINGS.cuentaLowercase,
         name: 'cuenta',
-        component: () => import('pages/manage/entity/view/content_page.vue'),
+        component: () => import('pages/manage/entity/view/ContentPage.vue'),
         meta: {
           breadcrumb: STRINGS.cuentaLowercase,
           icon: 'post_add',
@@ -182,7 +182,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: STRINGS.estacionesLowercase,
         name: 'estaciones',
-        component: () => import('pages/manage/entity/view/content_page.vue'),
+        component: () => import('pages/manage/entity/view/ContentPage.vue'),
         meta: {
           breadcrumb: STRINGS.estacionesLowercase,
           icon: 'post_add',
@@ -192,7 +192,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: STRINGS.areasDeTrabajoLowercase,
         name: 'areasDeTrabajo',
-        component: () => import('pages/manage/entity/view/content_page.vue'),
+        component: () => import('pages/manage/entity/view/ContentPage.vue'),
         meta: {
           breadcrumb: 'Áreas de Trabajo',
           icon: 'post_add',
@@ -202,7 +202,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: STRINGS.puntosDeVentasLowercase,
         name: 'puntosDeVentas',
-        component: () => import('pages/manage/entity/view/content_page.vue'),
+        component: () => import('pages/manage/entity/view/ContentPage.vue'),
         meta: {
           breadcrumb: 'Puntos de Venta',
           icon: 'post_add',
@@ -212,7 +212,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: STRINGS.terminalLowercase,
         name: 'terminal',
-        component: () => import('pages/manage/entity/view/content_page.vue'),
+        component: () => import('pages/manage/entity/view/ContentPage.vue'),
         meta: {
           breadcrumb: STRINGS.terminalLowercase,
           icon: 'post_add',
@@ -222,7 +222,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: STRINGS.operadoresLowercase,
         name: 'operadores',
-        component: () => import('pages/manage/entity/view/content_page.vue'),
+        component: () => import('pages/manage/entity/view/ContentPage.vue'),
         meta: {
           breadcrumb: STRINGS.operadoresLowercase,
           icon: 'post_add',
@@ -232,7 +232,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: STRINGS.clientesLowercase,
         name: 'clientes',
-        component: () => import('pages/manage/entity/view/content_page.vue'),
+        component: () => import('pages/manage/entity/view/ContentPage.vue'),
         meta: {
           breadcrumb: STRINGS.clientesLowercase,
           icon: 'post_add',
@@ -242,7 +242,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: STRINGS.tramitadorLowercase,
         name: 'tramitador',
-        component: () => import('pages/manage/entity/view/content_page.vue'),
+        component: () => import('pages/manage/entity/view/ContentPage.vue'),
         meta: {
           breadcrumb: STRINGS.tramitadorLowercase,
           icon: 'post_add',
@@ -256,7 +256,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: STRINGS.tarjeta_blancaLowercase,
         name: 'tarjetaBlanca',
-        component: () => import('pages/manage/store/view/content_page.vue'),
+        component: () => import('pages/manage/store/view/ContentPage.vue'),
         meta: {
           breadcrumb: STRINGS.name_tarjeta_blanca,
           icon: 'post_add',
@@ -266,7 +266,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: STRINGS.proveedorLowercase,
         name: 'proveedor',
-        component: () => import('pages/manage/store/view/content_page.vue'),
+        component: () => import('pages/manage/store/view/ContentPage.vue'),
         meta: {
           breadcrumb: STRINGS.proveedorLowercase,
           icon: 'post_add',
@@ -276,7 +276,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: STRINGS.tarjeta_producidaLowercase,
         name: 'tarjetaProducida',
-        component: () => import('pages/manage/store/view/content_page.vue'),
+        component: () => import('pages/manage/store/view/ContentPage.vue'),
         meta: {
           breadcrumb: STRINGS.tarjeta_producidaLowercase,
           icon: 'post_add',
@@ -286,7 +286,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: STRINGS.recepcion_de_tarjeta_blancaLowercase,
         name: 'recepcionTarjetaBlanca',
-        component: () => import('pages/manage/store/view/content_page.vue'),
+        component: () => import('pages/manage/store/view/ContentPage.vue'),
         meta: {
           breadcrumb: STRINGS.recepcion_de_tarjeta_blancaLowercase,
           icon: 'post_add',
@@ -296,7 +296,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: STRINGS.recepcion_de_tarjeta_producidaLowercase,
         name: 'recepcionTarjetaProducida',
-        component: () => import('pages/manage/store/view/content_page.vue'),
+        component: () => import('pages/manage/store/view/ContentPage.vue'),
         meta: {
           breadcrumb: STRINGS.recepcion_de_tarjeta_producidaLowercase,
           icon: 'post_add',
@@ -306,7 +306,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: STRINGS.salida_de_tarjeta_producidaLowercase,
         name: 'salidaTarjetaProducida',
-        component: () => import('pages/manage/store/view/content_page.vue'),
+        component: () => import('pages/manage/store/view/ContentPage.vue'),
         meta: {
           breadcrumb: STRINGS.salida_de_tarjeta_producidaLowercase,
           icon: 'post_add',

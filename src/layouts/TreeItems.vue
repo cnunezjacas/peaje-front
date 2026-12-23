@@ -1,4 +1,4 @@
-<!-- treeItems.vue -->
+<!-- TreeItems.vue -->
 <template>
   <div>
     <!-- Nodo con hijos (expansible) -->
@@ -37,7 +37,7 @@
 import { defineProps, defineEmits, ref } from 'vue';
 
 // Para evitar conflictos con componente hijo, usar mayúscula en la importación
-import TreeItem from 'layouts/treeItems.vue';
+import TreeItem from 'layouts/TreeItems.vue';
 
 const props = defineProps({
   item: Object,

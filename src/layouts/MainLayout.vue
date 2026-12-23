@@ -12,7 +12,7 @@
         <q-btn-dropdown class="text-sm text-bold" stretch flat :label="STRINGS.gestion">
           <q-list>
             <template v-for="(item, index) in linksNavLeft" :key="index">
-              <treeItems :item="item" @navigate="handleNavigation" />
+              <TreeItems :item="item" @navigate="handleNavigation" />
             </template>
           </q-list>
         </q-btn-dropdown>
@@ -110,7 +110,7 @@ import { storeToRefs } from 'pinia';
 //import { useQuasar } from 'quasar';
 
 // Importaciones de componentes
-import treeItems from 'layouts/treeItems.vue';
+import TreeItems from 'layouts/TreeItems.vue';
 import PrincipalNavLeft from 'components/PrincipalNavLeft.vue';
 
 // Importaciones del sistema de autenticación (del proyecto nuevo)

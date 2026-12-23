@@ -3,7 +3,7 @@
     <!-- Breadcrumbs automáticos basados en la ruta -->
     <div class="flex justify-end padding_minimo">
       <div>
-        <autoBreadcrumbs :icon="props.icon" />
+        <AutoBreadcrumbs :icon="props.icon" />
       </div>
     </div>
 
@@ -53,7 +53,7 @@
  */
 
 import { ref, watch } from 'vue';
-import autoBreadcrumbs from 'viewsManage/breadcrumbs/autoBreadcrumbs.vue';
+import AutoBreadcrumbs from 'viewsManage/breadcrumbs/AutoBreadcrumbs.vue';
 
 /**
  * Props del componente
