@@ -1,6 +1,6 @@
 # FASES_MIGRACION.md — Plan de migración a TypeScript de `vialidad-peaje`
 
-> Última actualización: 2026-12-23 (Fase 7 completada).
+> Última actualización: 2026-12-23 (Fase 8 completada).
 > Documento de seguimiento del orden de migración del front (fork `peaje-front`).
 > El detalle de cada fase ejecutada está en `AGENT_CONTEXT.md` (sección **Registro de cambios**).
 
@@ -18,7 +18,7 @@
 | Nombres | ✅ Hecho | Normalización de archivos y carpetas a CamelCase/PascalCase |
 | Pestañas | ✅ Hecho | `TabsManager` genérico y configuración por módulo (pre-Fase 7) |
 | Fase 7 | ✅ Hecha | Módulo Almacén (tarjetas, proveedor, recepción) |
-| Fase 8 | ⏳ Pendiente | Componentes compartidos, layouts y utilidades restantes |
+| Fase 8 | ✅ Hecha | Componentes compartidos, layouts, páginas y utilidades restantes |
 | Fase 9 | ⏳ Pendiente | Calidad: tests, CI, roles, TS estricto y limpieza |
 
 Reglas acordadas:
@@ -97,19 +97,18 @@ Reglas acordadas:
 
 ---
 
+### Fase 8 — Componentes compartidos, layouts y utilidades restantes ✅
+- Utilidades a TS: `notify.ts` (síncrono y tipado), `boot/notify.ts`, `utilsRoutes.ts`, `imports.ts` y `useTableExport.ts`; imports sin `.js` en todo `src/`.
+- `getNomenclator` y `checkField` eliminados: municipio y comprobante usan `CatalogoService`; `DeleteGeneric` usa `CatalogoService.getMunicipios` y el nuevo `deleteResource` (`DELETE_SERVICES` en `deleteResource.service.ts`).
+- Compartidos en TS: `TableGeneric.vue`, `DialogDetails.vue` y `DeleteGeneric.vue`.
+- Layouts y navegación en TS: `MenuItems.vue`, `TreeItems.vue` y `PrincipalNavLeft.vue`, con el tipo `MenuItem` (`src/types/menu.ts`).
+- Páginas en TS: `AutoBreadcrumbs.vue`, `PhoneNumberInput.vue` y `nomenclator/view/ContentPage.vue`.
+- Resultado: todo `.vue` con script usa `lang="ts"`; el único `.js` de `src/` es `utils/string.js`. Sin usos de `useApi` en componentes.
+- Verificación: `npx vue-tsc --noEmit`, `npm run lint` y `npm run build` en 0. Sin prueba en navegador.
+
+---
+
 ## Fases por realizar
-
-### Fase 8 — Componentes compartidos, layouts y utilidades restantes ⏳
-Objetivo: completar la migración a TS y quitar los últimos helpers HTTP antiguos.
-
-- Componentes compartidos: `TableGeneric.vue`, `DialogDetails.vue`, `DeleteGeneric.vue`.
-- Layout y navegación: `MainLayout.vue`, `MenuItems.vue`, `TreeItems.vue`, `PrincipalNavLeft.vue`.
-- Páginas: `IndexPage`, `PageAyuda`, `PageConfiguracion`, `PhoneNumberInput`, `AutoBreadcrumbs`, vistas `ContentPage.vue`.
-- Utilidades a TS: `imports.js`, `useTableExport.js`, `notify.js`, `utilsRoutes.js`.
-- Sustituir `getNomenclator` por servicios tipados en los diálogos restantes; retirar `checkField`/helpers `utilsAxios` sin uso.
-- Importaciones por defecto en `notify.js` y `imports.js`; revisar imports con alias si se unifica la convención.
-- Verificación: `npx vue-tsc --noEmit` y `npm run lint` en 0; búsqueda de `useApi` limitada a casos justificados.
-- Commits atómicos y actualización de `AGENT_CONTEXT.md`.
 
 ### Fase 9 — Calidad, seguridad y limpieza ⏳
 Objetivo: cerrar la migración con pruebas y reglas más estrictas.
