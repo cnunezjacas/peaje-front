@@ -33,40 +33,38 @@
   </div>
 </template>
 
-<script setup>
-import { defineProps, defineEmits, ref } from 'vue';
+<script setup lang="ts">
+import { ref, computed } from 'vue';
 
 // Para evitar conflictos con componente hijo, usar mayúscula en la importación
 import TreeItem from 'layouts/TreeItems.vue';
+import type { MenuItem } from 'src/types/menu';
 
-const props = defineProps({
-  item: Object,
-});
+const props = defineProps<{
+  item: MenuItem;
+}>();
 
-const gestGlobalRef = ref(null);
+const emit = defineEmits<{ navigate: [id: string] }>();
 
-const emit = defineEmits(['navigate']);
-
-const hasChildren = props.item.children && props.item.children.length > 0;
+const hasChildren = computed(() => !!props.item.children && props.item.children.length > 0);
 const expanded = ref(false);
 
 // Función para manejar la expansión y navegación
 function handleClick() {
-  if (hasChildren) {
+  if (hasChildren.value) {
     expanded.value = !expanded.value;
   } else {
-    gestGlobalRef.value.CheckItemChildren(props.item);
     navigateTo(props.item.id);
   }
 }
 
 // Función para realizar la navegación
-function navigateTo(id) {
+function navigateTo(id: string) {
   emit('navigate', id);
 }
 
 // Cuando se recibe la señal de navegación, navegamos en el componente padre
-function handleNavigate(id) {
+function handleNavigate(id: string) {
   emit('navigate', id);
 }
 </script>

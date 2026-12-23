@@ -429,7 +429,8 @@ function handleNavigation(id: string): void {
  * Maneja los clicks del menú de configuración (Configuración, Ayuda, Cerrar Sesión)
  * @param {Object} item - Item clickeado
  */
-const handleConfigClick = (item: { id: string }): void => {
+const handleConfigClick = (item: { id?: string }): void => {
+  if (!item.id) return;
   switch (item.id) {
     case 'logout':
       void logout();

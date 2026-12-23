@@ -45,34 +45,32 @@
   <!-- <gestGlobal ref="gestGlobalRef" style="display: none" /> -->
 </template>
 
-<script setup>
-import { defineEmits, defineProps, ref, computed } from 'vue';
+<script setup lang="ts">
+import { ref, computed } from 'vue';
 import { useRoute } from 'vue-router';
 // import gestGlobal from 'viewsManage/gest_global.vue'
 import MenuItems from './MenuItems.vue'; // referencia recursiva
+import type { MenuItem } from 'src/types/menu';
 
-//const router = useRouter()
 const route = useRoute();
-// const gestGlobalRef = ref(null)
 
 // Props
-const props = defineProps({
-  item: {
-    type: Object,
-    required: true,
+const props = withDefaults(
+  defineProps<{
+    item: MenuItem;
+    navLinkOn?: boolean;
+  }>(),
+  {
+    navLinkOn: false,
   },
-  navLinkOn: { type: Boolean, default: false }, // ✅ Booleano
-});
+);
 
 // 🔥 Computed para clases condicionales - VERSIÓN ROBUSTA
 const activeClassList = computed(() => {
-  const classes = [];
-
-  // 🔍 Debug del valor real
-  const navLinkValue = props.navLinkOn;
+  const classes: string[] = [];
 
   // Normalizar: convertir string "true"/"false" a booleano
-  const isNavLinkOn = navLinkValue === true || navLinkValue === 'true';
+  const isNavLinkOn = props.navLinkOn === true || String(props.navLinkOn) === 'true';
 
   // Clase base según estado activo
   if (isActiveItem(props.item)) {
@@ -86,9 +84,9 @@ const activeClassList = computed(() => {
 });
 
 // Emite evento cuando un item es clickeado
-const emit = defineEmits(['item-clicked']);
+const emit = defineEmits<{ 'item-clicked': [item: MenuItem] }>();
 
-const hasChildren = computed(() => props.item.children && props.item.children.length > 0);
+const hasChildren = computed(() => !!props.item.children && props.item.children.length > 0);
 const isExpanded = ref(false);
 
 // Gestionar estado de expansión
@@ -97,7 +95,7 @@ const toggleExpand = () => {
 };
 
 // Función para determinar si un item está activo
-const isActiveItem = (item) => route.path === '/' + item.id;
+const isActiveItem = (item: MenuItem) => route.path === '/' + item.id;
 
 // Cuando se hace clic en un elemento
 const handleItemClick = () => {
@@ -108,7 +106,7 @@ const handleItemClick = () => {
 };
 
 // Para propagar el evento a componentes padres
-const forwardItemClick = (childItem) => {
+const forwardItemClick = (childItem: MenuItem) => {
   emit('item-clicked', childItem);
 };
 
@@ -116,7 +114,7 @@ const getIndentStyle = computed(() => {
   // Calculamos el padding-left en función del nivel
   const indentationPx = 15; // cantidad de px por nivel
   return {
-    paddingLeft: `${(props.item.level || 1 - 1) * indentationPx}px`,
+    paddingLeft: `${(props.item.level || 0) * indentationPx}px`,
   };
 });
 </script>
