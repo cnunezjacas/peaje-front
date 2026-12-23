@@ -49,30 +49,37 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, watch, onMounted } from 'vue';
 import validaciones_generales from 'src/utils/validacionesGenerales';
 
-const props = defineProps({
-  initialPhones: {
-    type: Array,
-    default: () => [],
-  },
-});
+interface PhoneItem {
+  id: number;
+  number: string;
+}
 
-const phones = ref([{ id: Date.now(), number: '' }]);
-const phoneInputs = ref([]);
+const props = withDefaults(
+  defineProps<{
+    initialPhones?: string[];
+  }>(),
+  {
+    initialPhones: () => [],
+  },
+);
+
+const phones = ref<PhoneItem[]>([{ id: Date.now(), number: '' }]);
+const phoneInputs = ref<any[]>([]);
 const btnAddShow = ref(false);
 const disabledInput = ref(false);
 
-const emit = defineEmits(['UpdatePhone']);
+const emit = defineEmits<{ UpdatePhone: [phones: string[]] }>();
 
 /**
  * Carga teléfonos iniciales desde un array (útil para modo edición)
  * Filtra valores vacíos y mapea a objetos {id, number}
- * @param {string[]} phonesArray - Array de números telefónicos
+ * @param phonesArray - Array de números telefónicos
  */
-const loadPhones = (phonesArray) => {
+const loadPhones = (phonesArray: string[]) => {
   if (!phonesArray || !Array.isArray(phonesArray) || phonesArray.length === 0) {
     return;
   }
@@ -103,9 +110,9 @@ watch(
 
 /**
  * Método expuesto para cargar teléfonos manualmente (útil para edición)
- * @param {string[]} phonesArray - Array de números telefónicos
+ * @param phonesArray - Array de números telefónicos
  */
-const loadPhonesManual = (phonesArray) => {
+const loadPhonesManual = (phonesArray: string[]) => {
   loadPhones(phonesArray);
 };
 
@@ -147,9 +154,9 @@ function SavePhone() {
 
 /**
  * Elimina el último teléfono del array
- * @param {number} index - Índice del teléfono a eliminar
+ * @param index - Índice del teléfono a eliminar
  */
-function removePhone(index) {
+function removePhone(index: number) {
   if (phones.value.length > 1) {
     phones.value.splice(index, 1);
     phoneInputs.value.splice(index, 1);
@@ -184,7 +191,7 @@ function ResetPhones() {
 
 /**
  * Verifica si el último teléfono está vacío (para habilitar/deshabilitar botón añadir)
- * @returns {boolean} true si el último teléfono está vacío
+ * @returns true si el último teléfono está vacío
  */
 function checkStatusInputs() {
   const lastPhone = phones.value[phones.value.length - 1]?.number?.trim();

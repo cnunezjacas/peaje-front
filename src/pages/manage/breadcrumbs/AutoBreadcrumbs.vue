@@ -11,7 +11,7 @@
   </q-breadcrumbs>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /**
  * @module AutoBreadcrumbs
  * @description Componente de navegación breadcrumbs que se genera automáticamente
@@ -23,23 +23,31 @@ import { ref, watch, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import imports from 'src/utils/imports';
 
+interface Breadcrumb {
+  label: string;
+  to?: string;
+  icon?: string;
+}
+
 /**
  * Props del componente
- * @property {string} icon - Icono personalizado para todos los segmentos (opcional)
- *                           Si no se proporciona, usa el icono de meta.icon o 'folder'
+ * @property icon - Icono personalizado para todos los segmentos (opcional)
+ *                  Si no se proporciona, usa el icono de meta.icon o 'folder'
  */
-const props = defineProps({
-  icon: {
-    type: String,
-    default: null,
+const props = withDefaults(
+  defineProps<{
+    icon?: string | null;
+  }>(),
+  {
+    icon: null,
   },
-});
+);
 
 /**
  * Estado reactivo que contiene el array de breadcrumbs
  * Cada breadcrumb tiene: label, icon, to
  */
-const breadcrumbs = ref([]);
+const breadcrumbs = ref<Breadcrumb[]>([]);
 
 /**
  * Acceso a la ruta actual de Vue Router
@@ -58,11 +66,17 @@ const route = useRoute();
 function generateBreadcrumbs() {
   breadcrumbs.value = [
     { label: 'Inicio', to: '/', icon: 'home' },
-    ...route.matched.slice(1).map((segment) => ({
-      label: imports.capitalizeWords(segment.meta.breadcrumb, true) || segment.name,
-      to: segment.path,
-      icon: props.icon || segment.meta.icon || 'folder',
-    })),
+    ...route.matched.slice(1).map((segment) => {
+      const breadcrumb = segment.meta.breadcrumb ?? '';
+      const label = breadcrumb
+        ? imports.capitalizeWords(breadcrumb, true)
+        : String(segment.name ?? '');
+      return {
+        label,
+        to: segment.path,
+        icon: props.icon || segment.meta.icon || 'folder',
+      };
+    }),
   ];
 }
 

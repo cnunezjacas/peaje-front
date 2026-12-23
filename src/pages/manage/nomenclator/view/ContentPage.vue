@@ -16,7 +16,7 @@
   </q-page>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, onBeforeUpdate, onMounted, nextTick } from 'vue';
 
 import TabsManager from 'src/pages/manage/tabs/TabsManager.vue';
@@ -24,18 +24,17 @@ import { NOMENCLATOR_TABS } from 'src/config/nomenclatorTabs';
 
 //Const REF
 const showSpinner = ref(true);
-//const toogleShow = ref(false)
 const maxWaitTime = 5000; // 5 segundos máximo de espera
 const startTime = Date.now();
-const tabs_nomenclator_ref = ref(null);
+const tabs_nomenclator_ref = ref<any>(null);
 const domLoad = ref(false);
 
 // ========================================
 // FUNCIÓN PRINCIPAL: Verificar y ocultar spinner
 // ========================================
-const checkAndHideSpinner = async () => {
+const checkAndHideSpinner = async (): Promise<boolean> => {
   // Si ya se ocultó, no hacer nada
-  if (!showSpinner.value) return;
+  if (!showSpinner.value) return true;
 
   setTimeout(async () => {
     // Verificar si el componente hijo está disponible
@@ -43,7 +42,7 @@ const checkAndHideSpinner = async () => {
       // Componente listo: ocultar spinner con transición suave
       await nextTick(); // Esperar un ciclo de renderizado para fluidez
       showSpinner.value = false;
-      return true;
+      return;
     }
 
     // Componente no listo: verificar timeout
@@ -52,7 +51,6 @@ const checkAndHideSpinner = async () => {
       console.warn('⚠️ Timeout: El componente no se cargó en el tiempo esperado');
       showSpinner.value = false; // Forzar ocultar para no bloquear al usuario
       domLoad.value = true;
-      return false;
     }
   }, 1500);
 
@@ -78,7 +76,6 @@ const callEmptySelected = () => {
 
 onBeforeUpdate(() => {
   callEmptySelected();
-  //SendItemChildren(objetLoad.value)
 });
 
 onMounted(() => {
@@ -102,15 +99,14 @@ const LoadDOM = async () => {
     }
   };
 
-  /* LoadDOM() */
   poll();
 };
 
-const objetLoad = ref({});
+const objetLoad = ref<Record<string, any>>({});
 
 // Función que deseas llamar desde fuera
-const CheckItemChildren = async (item = null) => {
-  if (item.idPadre !== '') {
+const CheckItemChildren = async (item: Record<string, any> | null = null) => {
+  if (item && item.idPadre !== '') {
     objetLoad.value = item;
   }
 };
