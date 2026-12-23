@@ -91,7 +91,7 @@
     <!-- Tabla de Cuenta -->
     <TableCuenta
       ref="tableCuenta"
-      @seleccionado="RowSelection"
+      @onSelected="RowSelection"
       @onBlockTabs="BlockTabs"
       :style="focusCuenta"
       :TextSearch="TextSearch"
@@ -113,7 +113,7 @@
     <!-- Tabla de Estaciones -->
     <TableEstacion
       ref="tableEstacion"
-      @seleccionado="RowSelection"
+      @onSelected="RowSelection"
       @onBlockTabs="BlockTabs"
       :style="focusEstacion"
       :TextSearch="TextSearch"
@@ -189,7 +189,7 @@
   <DialogDetails ref="detailsDialog" v-model="detailsDialogOpen" @close="onDetailsClose" />
 </template>
 
-<script setup>
+<script setup lang="ts">
 /**
  * @module TabsEntity
  * @description Componente principal de gestión de entidades del sistema
@@ -239,7 +239,7 @@ const TextSearch = ref('');
  * Mapa de configuración de visibilidad de tablas según la ruta actual
  * Permite mostrar/ocultar tablas específicas según el módulo activo
  */
-const routeStylesMap = {
+const routeStylesMap: Record<string, Record<string, boolean>> = {
   [STRINGS.estacionesLowercase]: {
     estacion: true,
     adt: false,
@@ -325,8 +325,8 @@ const routeStylesMap = {
 /* ============================================================ */
 /*  ==== REFS DE FOCO DE TABLAS ==== */
 /* ============================================================ */
-const tableCuenta = ref(null);
-const tableEstacion = ref(null);
+const tableCuenta = ref<any>(null);
+const tableEstacion = ref<any>(null);
 
 //FOCUS TABLES
 const focusCuenta = ref('display: none');
@@ -345,7 +345,7 @@ const focusTramitador = ref('display: none');
  * Objeto global que almacena la fila seleccionada en cualquier tabla
  * Se comparte entre los handlers de tabs (Edit, Delete, Details)
  */
-const objectSelected = ref({});
+const objectSelected = ref<any>({});
 
 /**
  * Cambia la visibilidad de las tablas según la ruta actual
@@ -379,9 +379,9 @@ const changeRoute = () => {
 };
 
 //Referencia del Dialogo de detalles dinámico
-const detailsDialog = ref(null);
+const detailsDialog = ref<any>(null);
 const detailsDialogOpen = ref(false);
-const config = ref({});
+const config = ref<any>({});
 
 /**
  * Clases CSS para habilitar/deshabilitar tabs de acción
@@ -397,34 +397,34 @@ const disabledUpdate = ref('text-xs text-bold');
 /* ============================================================ */
 
 //Const Estacion
-const dialogoAddEstacion = ref(null);
-const updateEstacion = ref(null);
+const dialogoAddEstacion = ref<any>(null);
+const updateEstacion = ref<any>(null);
 //const dialogoDetailsEstacion = ref(null)
 
 //Const ref Areas de Trabajo
-const dialogoAddAreaTrabajo = ref(null);
+const dialogoAddAreaTrabajo = ref<any>(null);
 
 //Const ref Cuenta
-const addCuenta = ref(null);
-const updateCuenta = ref(null);
+const addCuenta = ref<any>(null);
+const updateCuenta = ref<any>(null);
 
 //Const ref Terminal
-const dialogoAddTerminal = ref(null);
+const dialogoAddTerminal = ref<any>(null);
 
 //Const ref Punto de Venta
-const dialogoAddPuntoDeVenta = ref(null);
+const dialogoAddPuntoDeVenta = ref<any>(null);
 
 //Const ref Operador
-const dialogoAddOperador = ref(null);
+const dialogoAddOperador = ref<any>(null);
 
 //Const ref Cliente
-const dialogoAddCliente = ref(null);
+const dialogoAddCliente = ref<any>(null);
 
 //Const ref Tramitador
-const dialogoAddTramitador = ref(null);
+const dialogoAddTramitador = ref<any>(null);
 
 //Const ref Dialogo generico delete
-const dialogoDelete = ref(null);
+const dialogoDelete = ref<any>(null);
 
 /**
  * Actualiza la tabla correspondiente al módulo actual
@@ -432,7 +432,7 @@ const dialogoDelete = ref(null);
  * @param {boolean} isConfirm - true si la operación fue confirmada
  * @returns {Promise<boolean>} Resultado de la actualización
  */
-const tableUpdater = (isConfirm) => {
+const tableUpdater = (isConfirm: boolean) => {
   const current_rout = getPath(route);
   if (current_rout.includes(STRINGS.cuentaLowercase) && isConfirm) {
     const result = tableCuenta.value.init();
@@ -457,7 +457,7 @@ const ErrorUpdateTable = () => {
  * según si hay una fila seleccionada en la tabla activa
  * @param {boolean} value - true para bloquear, false para desbloquear
  */
-const BlockTabs = (value) => {
+const BlockTabs = (value: boolean) => {
   const style = 'text-xs text-bold';
   const disabled = 'disabled';
 
@@ -471,7 +471,7 @@ const BlockTabs = (value) => {
  * Simplificado: ahora almacena el objeto row completo en lugar de campos individuales
  * @param {Object|null} row - Fila seleccionada o null si se deseleccionó
  */
-const RowSelection = (row) => {
+const RowSelection = (row?: any) => {
   if (!row) {
     objectSelected.value = {};
     BlockTabs(true);
@@ -493,7 +493,7 @@ const RowSelection = (row) => {
  * al diálogo correspondiente según el módulo activo en la ruta
  * @param {string} value - Acción a ejecutar (STRINGS.add, STRINGS.edit, etc.)
  */
-const onItemClick = (value) => {
+const onItemClick = (value: string) => {
   const current_rout = getPath(route);
   switch (value) {
     /* =================================== */
@@ -585,6 +585,13 @@ const onItemClick = (value) => {
  */
 const resetSearch = () => {
   TextSearch.value = '';
+};
+
+/**
+ * Cierra el diálogo de detalles
+ */
+const onDetailsClose = () => {
+  detailsDialogOpen.value = false;
 };
 
 /**
