@@ -119,7 +119,7 @@ import { STRINGS } from 'utils/string.js';
 import { expRegulares } from 'src/utils/expresionesRegulares';
 import validaciones_generales from 'src/utils/validacionesGenerales';
 import getNomenclator from 'src/utils/utilsAxios/nomencladores/getNomenclator';
-import { useNotify } from 'src/utils/notify/notify.js';
+import { useNotify } from 'src/utils/notify/notify';
 import { ComprobanteService } from 'src/services/manage/comprobante.service';
 
 /* =================================================== */

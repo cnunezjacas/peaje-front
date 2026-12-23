@@ -25,7 +25,7 @@
 import { ref } from 'vue';
 import type { QTableColumn } from 'quasar';
 import { STRINGS } from 'utils/string.js';
-import imports from 'src/utils/imports.js';
+import imports from 'src/utils/imports';
 import BaseTable from 'src/components/shared/table/TableGeneric.vue';
 import { FormaDePagoService } from 'src/services/manage/formaDePago.service';
 import type { FormaDePago } from 'src/types/formaDePago';

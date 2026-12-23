@@ -138,7 +138,7 @@ import { STRINGS } from 'utils/string.js';
 //import CheckBankAccount from 'utils/utilsAxios/entity/CheckBankAccount.js'
 import { expRegulares } from 'src/utils/expresionesRegulares';
 import validacionesGenerales from 'utils/validacionesGenerales';
-import { useNotify } from 'src/utils/notify/notify.js';
+import { useNotify } from 'src/utils/notify/notify';
 
 /* =================================================== */
 /*  ===== DECLARACIONES REF ===== */

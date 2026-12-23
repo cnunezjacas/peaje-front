@@ -27,11 +27,11 @@
 import { ref, computed, onBeforeMount, onBeforeUnmount, watch } from 'vue';
 import type { QTableColumn } from 'quasar';
 import { STRINGS } from 'utils/string.js';
-import imports from 'src/utils/imports.js';
+import imports from 'src/utils/imports';
 import BaseTable from 'src/components/shared/table/TableGeneric.vue';
 import { ProvinciaService } from 'src/services/manage/provincia.service';
 import type { Provincia } from 'src/types/provincia';
-import { useNotify } from 'src/utils/notify/notify.js';
+import { useNotify } from 'src/utils/notify/notify';
 
 /* =================================================== */
 /*  ===== DECLARACIONES REF ===== */

@@ -46,7 +46,7 @@ import { ref, onBeforeMount } from 'vue';
 import type { QTableColumn } from 'quasar';
 import { STRINGS } from 'utils/string.js';
 //import api from 'src/axios.js'
-import imports from 'src/utils/imports.js';
+import imports from 'src/utils/imports';
 
 // Datos
 const numberForPage = imports.getNumberForPage();

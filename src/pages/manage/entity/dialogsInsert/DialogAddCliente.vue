@@ -261,7 +261,7 @@ import validacionesGenerales from 'utils/validacionesGenerales';
 import { CatalogoService } from 'src/services/nomenclador/catalogo.service';
 import imports from 'src/utils/imports';
 import Phone from 'src/pages/utils/PhoneNumberInput.vue';
-import { useNotify } from 'src/utils/notify/notify.js';
+import { useNotify } from 'src/utils/notify/notify';
 
 /* =================================================== */
 /*  ===== DECLARACIONES REF ===== */

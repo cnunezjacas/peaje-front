@@ -78,7 +78,7 @@
 import { ref } from 'vue';
 import { STRINGS } from 'utils/string.js';
 import { expRegulares } from 'src/utils/expresionesRegulares';
-import { useNotify } from 'src/utils/notify/notify.js';
+import { useNotify } from 'src/utils/notify/notify';
 import validaciones_generales from 'src/utils/validacionesGenerales';
 import { TipoCuentaService } from 'src/services/manage/tipoCuenta.service';
 

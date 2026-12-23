@@ -73,7 +73,7 @@ import { ref } from 'vue';
 import { STRINGS } from 'utils/string.js';
 import validaciones_generales from 'src/utils/validacionesGenerales';
 import imports from 'src/utils/imports';
-import { useNotify } from 'src/utils/notify/notify.js';
+import { useNotify } from 'src/utils/notify/notify';
 import { expRegulares } from 'src/utils/expresionesRegulares';
 import { ProveedorService } from 'src/services/manage/proveedor.service';
 import type { Proveedor, ProveedorPayload } from 'src/types/proveedor';

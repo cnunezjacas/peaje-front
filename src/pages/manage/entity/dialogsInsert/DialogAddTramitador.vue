@@ -140,7 +140,7 @@ import { STRINGS } from 'utils/string.js';
 import { expRegulares } from 'src/utils/expresionesRegulares';
 import validacionesGenerales from 'utils/validacionesGenerales';
 import { CatalogoService } from 'src/services/nomenclador/catalogo.service';
-import { useNotify } from 'src/utils/notify/notify.js';
+import { useNotify } from 'src/utils/notify/notify';
 
 /* =================================================== */
 /*  ===== DECLARACIONES REF ===== */

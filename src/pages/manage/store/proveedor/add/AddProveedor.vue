@@ -74,7 +74,7 @@ import { STRINGS } from 'utils/string.js';
 import validaciones_generales from 'src/utils/validacionesGenerales';
 import imports from 'src/utils/imports';
 import { UtilsIcons } from 'src/utils/utilsIcons';
-import { useNotify } from 'src/utils/notify/notify.js';
+import { useNotify } from 'src/utils/notify/notify';
 import { ProveedorService } from 'src/services/manage/proveedor.service';
 import type { ProveedorPayload } from 'src/types/proveedor';
 

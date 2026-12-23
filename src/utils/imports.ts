@@ -2,7 +2,7 @@
 
 import { STRINGS } from 'utils/string';
 
-function capitalizeWords(str, capitalizeFirstWord = false) {
+function capitalizeWords(str: string, capitalizeFirstWord = false): string {
   // Dividimos la cadena en palabras
   const words = str.split(' ');
 
@@ -24,10 +24,9 @@ function capitalizeWords(str, capitalizeFirstWord = false) {
   // Unimos las palabras y devolvemos la cadena
   return words.join(' ');
 }
-//Permite saber la URL donde te encuentras
 
-// ✅ DESPUÉS:
-const searchWebPath = (path) => {
+//Permite saber la URL donde te encuentras
+const searchWebPath = (path: string): string[] => {
   // 1. Eliminar barra inicial si existe
   // 2. Eliminar prefijo 'gest_' si existe
   // 3. Split por '_' para obtener partes
@@ -35,12 +34,12 @@ const searchWebPath = (path) => {
   return cleanPath.split('_').filter(Boolean); // filter(Boolean) elimina strings vacíos
 };
 
-const getNumberForPage = () => {
-  let aux = [10, 15, 20, 50, 0];
+const getNumberForPage = (): number[] => {
+  const aux = [10, 15, 20, 50, 0];
   return aux;
 };
 
-const getGestFemale = () => {
+const getGestFemale = (): string[] => {
   const gestFemale = [
     STRINGS.provinciaLowercase.toUpperCase(),
     STRINGS.monedasLowercase.toUpperCase(),
@@ -53,13 +52,13 @@ const getGestFemale = () => {
   return gestFemale;
 };
 
-const isCamelCase = (str) => {
-  const isCamelCase = /[a-z][A-Z]/.test(str);
-  return isCamelCase;
+const isCamelCase = (str: string): boolean => {
+  const result = /[a-z][A-Z]/.test(str);
+  return result;
 };
 
 // Si quieres separar las palabras
-const JoinCamelCase = (str) => {
+const JoinCamelCase = (str: string): string => {
   // Verifica si la cadena está en camelCase usando una expresión regular
   const WordisCamelCase = isCamelCase(str);
 
@@ -71,12 +70,11 @@ const JoinCamelCase = (str) => {
   // Reemplaza las mayúsculas precedidas por minúsculas por un espacio y la letra en mayúscula
   const result = str.replace(/([a-z])([A-Z])/g, '$1 $2');
 
-  // Opcional: convertir la primera letra a minúscula y las demás en mayúscula si quieres un formato específico
   // Aquí, simplemente convertir la primera letra de toda la frase a minúscula
   return result.charAt(0).toUpperCase() + result.slice(1).toLowerCase();
 };
 
-const cardOfBankToNumber = (card) => {
+const cardOfBankToNumber = (card: string): number => {
   let numero;
   if (card.includes('-')) {
     // Elimina los guiones

@@ -25,7 +25,7 @@
 import { ref } from 'vue';
 import type { QTableColumn } from 'quasar';
 import { STRINGS } from 'utils/string.js';
-import imports from 'src/utils/imports.js';
+import imports from 'src/utils/imports';
 import BaseTable from 'src/components/shared/table/TableGeneric.vue';
 import { TipoCuentaService } from 'src/services/manage/tipoCuenta.service';
 import type { TipoCuenta } from 'src/types/tipoCuenta';

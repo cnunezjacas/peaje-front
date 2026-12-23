@@ -84,7 +84,7 @@ import { STRINGS } from 'utils/string.js';
 import { expRegulares } from 'src/utils/expresionesRegulares';
 import getNomenclator from 'utils/utilsAxios/nomencladores/getNomenclator.js';
 import validaciones_generales from 'src/utils/validacionesGenerales';
-import { useNotify } from 'src/utils/notify/notify.js';
+import { useNotify } from 'src/utils/notify/notify';
 import { MunicipioService } from 'src/services/manage/municipio.service';
 
 /* =================================================== */

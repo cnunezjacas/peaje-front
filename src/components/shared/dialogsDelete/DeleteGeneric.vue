@@ -64,10 +64,10 @@
 //importaciones
 import { ref } from 'vue';
 import { STRINGS } from 'utils/string.js';
-import imports from 'src/utils/imports.js';
+import imports from 'src/utils/imports';
 import getNomenclator from 'src/utils/utilsAxios/nomencladores/getNomenclator';
 import { useApi } from 'composables/useApi';
-import { useNotify } from 'src/utils/notify/notify.js';
+import { useNotify } from 'src/utils/notify/notify';
 import { UtilsDelete } from 'src/utils/utilsDelete';
 
 /* =================================================== */

@@ -1,7 +1,7 @@
 import { ref, computed, onBeforeMount, onBeforeUnmount, watch, type Ref } from 'vue';
-import imports from 'src/utils/imports.js';
+import imports from 'src/utils/imports';
 import { STRINGS } from 'utils/string.js';
-import { useNotify } from 'src/utils/notify/notify.js';
+import { useNotify } from 'src/utils/notify/notify';
 import type { PageQuery, PageResult } from 'src/types/table';
 
 /**

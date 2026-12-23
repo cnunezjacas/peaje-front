@@ -220,7 +220,7 @@ import searchIdAccount, {
 import { EstacionService } from 'src/services/manage/estacion.service';
 import { CatalogoService } from 'src/services/nomenclador/catalogo.service';
 import Phone from 'src/pages/utils/PhoneNumberInput.vue';
-import { useNotify } from 'src/utils/notify/notify.js';
+import { useNotify } from 'src/utils/notify/notify';
 
 /* =================================================== */
 /*  ===== DECLARACIONES Y COMPOSABLES ===== */

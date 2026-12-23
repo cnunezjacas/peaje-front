@@ -7,7 +7,7 @@
 
 import { useApi } from 'src/composables/useApi';
 import { STRINGS } from 'src/utils/string';
-import { useNotify } from 'src/utils/notify/notify.js';
+import { useNotify } from 'src/utils/notify/notify';
 
 /* =================================================== */
 /*  ===== DECLARACIONES REF ===== */

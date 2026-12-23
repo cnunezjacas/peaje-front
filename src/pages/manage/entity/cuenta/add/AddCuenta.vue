@@ -109,7 +109,7 @@ import { STRINGS } from 'utils/string.js';
 import FormatCardNumberBank from 'src/utils/utilsAxios/entity/formatCardNumberBank';
 import { expRegulares } from 'src/utils/expresionesRegulares';
 import validaciones_generales from 'src/utils/validacionesGenerales';
-import { useNotify } from 'src/utils/notify/notify.js';
+import { useNotify } from 'src/utils/notify/notify';
 import { CuentaService } from 'src/services/manage/cuenta.service';
 import { CatalogoService } from 'src/services/nomenclador/catalogo.service';
 

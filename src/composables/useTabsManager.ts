@@ -1,10 +1,10 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { STRINGS } from 'src/utils/string.js';
-import { useNotify } from 'src/utils/notify/notify.js';
+import { useNotify } from 'src/utils/notify/notify';
 import { getDetailsConfig } from 'src/config/detailsConfig';
 import { getPath } from 'src/utils/utilsRoutes/utilsRoutes';
-import { useTableExport } from 'src/composables/useTableExport.js';
+import { useTableExport } from 'src/composables/useTableExport';
 import type { TabsGroupConfig, TabsItemConfig } from 'src/types/tabs';
 
 type ComponentKind = 'add' | 'update' | 'table';

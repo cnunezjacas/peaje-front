@@ -149,7 +149,7 @@ import { STRINGS } from 'utils/string.js';
 import { expRegulares } from 'src/utils/expresionesRegulares';
 import validaciones_generales from 'src/utils/validacionesGenerales';
 import imports from 'src/utils/imports';
-import { useNotify } from 'src/utils/notify/notify.js';
+import { useNotify } from 'src/utils/notify/notify';
 import { CatalogoService } from 'src/services/nomenclador/catalogo.service';
 import { TarjetaBlancaService } from 'src/services/manage/tarjetaBlanca.service';
 import type {

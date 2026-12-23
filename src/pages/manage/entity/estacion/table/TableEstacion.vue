@@ -31,7 +31,7 @@
 import { ref } from 'vue';
 import type { QTableColumn } from 'quasar';
 import { STRINGS } from 'utils/string.js';
-import imports from 'src/utils/imports.js';
+import imports from 'src/utils/imports';
 import BaseTable from 'src/components/shared/table/TableGeneric.vue';
 import { EstacionService } from 'src/services/manage/estacion.service';
 import type { Estacion } from 'src/types/estacion';

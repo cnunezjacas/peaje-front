@@ -76,7 +76,7 @@ import { ref, watch } from 'vue';
 import { STRINGS } from 'utils/string.js';
 import { expRegulares } from 'src/utils/expresionesRegulares';
 import validaciones_generales from 'src/utils/validacionesGenerales';
-import { useNotify } from 'src/utils/notify/notify.js';
+import { useNotify } from 'src/utils/notify/notify';
 import { BancoService } from 'src/services/manage/banco.service';
 
 /* =================================================== */

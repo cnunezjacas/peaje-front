@@ -124,7 +124,7 @@ import { STRINGS } from 'utils/string.js';
 //import verificarCodigoExistente from '../../../../utils/utilsAxios/nomencladores/verificarCodigoExistenteProvincia.js'
 import { expRegulares } from 'src/utils/expresionesRegulares';
 
-import { useNotify } from 'src/utils/notify/notify.js';
+import { useNotify } from 'src/utils/notify/notify';
 
 /* =================================================== */
 /*  ===== DECLARACIONES REF ===== */

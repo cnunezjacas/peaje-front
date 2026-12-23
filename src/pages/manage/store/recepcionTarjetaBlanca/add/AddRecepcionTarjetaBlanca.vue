@@ -226,7 +226,7 @@ import { STRINGS } from 'utils/string.js';
 import validaciones_generales from 'src/utils/validacionesGenerales';
 import { expRegulares } from 'src/utils/expresionesRegulares';
 import imports from 'src/utils/imports';
-import { useNotify } from 'src/utils/notify/notify.js';
+import { useNotify } from 'src/utils/notify/notify';
 import { UtilsIcons } from 'src/utils/utilsIcons';
 import { CatalogoService } from 'src/services/nomenclador/catalogo.service';
 import { TarjetaBlancaService } from 'src/services/manage/tarjetaBlanca.service';
