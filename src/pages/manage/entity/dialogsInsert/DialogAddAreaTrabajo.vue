@@ -45,7 +45,7 @@
 
           <!-- Detalles -->
           <div class="text-start q-mt-md">
-            <p>{{ STRINGS.detalles_ADT.toUpperCase() }}</p>
+            <p>{{ STRINGS.detalles_ADT }}</p>
           </div>
           <div class="row flex justify-between border-box-bank" disabled>
             <div class="col-3">
