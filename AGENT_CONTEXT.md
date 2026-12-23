@@ -1,6 +1,6 @@
 # AGENT_CONTEXT.md — Bitácora y Handoff para Agentes
 
-> Última actualización: 2026-12-22 (Fase 5: fábrica CRUD tipada y nomencladores con paginación en servidor).
+> Última actualización: 2026-12-23 (plan de fases en `FASES_MIGRACION.md`; próxima Fase 6: módulo Entidades).
 > Lee este archivo completo antes de tocar código. Después actualiza la sección **Registro de Cambios**.
 
 ---
@@ -46,6 +46,14 @@
 
 Formato: `## [AAAA-MM-DD] — <título>`
 Incluye: agente/persona, archivos tocados, motivo, cómo se probó y riesgos.
+
+### [2026-12-23] — Documentación: plan de fases en `FASES_MIGRACION.md`
+- **Agente:** Buffy (refactor TS, fork `peaje-front`).
+- **Archivos:** `FASES_MIGRACION.md` (nuevo), `AGENT_CONTEXT.md`.
+- **Motivo:** llevar un orden lógico de las fases hechas y pendientes.
+- **Cambios:** resume Fases 0–5 (hechas) y define Fases 6–9 (entidades, almacén, componentes compartidos/utilidades y calidad).
+- **Pruebas:** revisión estática; sin cambios de código.
+- **Riesgos:** ninguno en runtime.
 
 ### [2026-12-22] — Fase 5: fábrica CRUD tipada y nomencladores con paginación en servidor
 - **Agente:** Buffy (refactor TS, fork `peaje-front`).
