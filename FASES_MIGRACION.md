@@ -1,6 +1,6 @@
 # FASES_MIGRACION.md — Plan de migración a TypeScript de `vialidad-peaje`
 
-> Última actualización: 2026-12-23.
+> Última actualización: 2026-12-23 (Fase 6 completada).
 > Documento de seguimiento del orden de migración del front (fork `peaje-front`).
 > El detalle de cada fase ejecutada está en `AGENT_CONTEXT.md` (sección **Registro de cambios**).
 
@@ -14,12 +14,14 @@
 | Fase 3 | ✅ Hecha | Auth, tokens, store y router tipados |
 | Fase 4 | ✅ Hecha | Provincia, utilidades TS y paginación en servidor |
 | Fase 5 | ✅ Hecha | Fábrica CRUD y 10 nomencladores paginados en servidor |
-| Fase 6 | ⏳ Pendiente | Módulo Entidades (cuenta, estación y diálogos) |
+| Fase 6 | ✅ Hecha | Módulo Entidades (cuenta, estación y diálogos) |
 | Fase 7 | ⏳ Pendiente | Módulo Almacén (tarjetas, proveedor, recepción) |
 | Fase 8 | ⏳ Pendiente | Componentes compartidos, layouts y utilidades restantes |
 | Fase 9 | ⏳ Pendiente | Calidad: tests, CI, roles, TS estricto y limpieza |
 
-Regla acordada: en tablas, `align` usa solo literales `'left' | 'right' | 'center'`, nunca `STRINGS.TableAlign`.
+Reglas acordadas:
+- En tablas, `align` usa solo literales `'left' | 'right' | 'center'`, nunca `STRINGS.TableAlign`.
+- La opción "All" de las tablas debe traer todos los registros de la tabla consultada (sin límites máximos en los DTO de consulta del backend).
 
 ---
 
@@ -60,23 +62,17 @@ Regla acordada: en tablas, `align` usa solo literales `'left' | 'right' | 'cente
 - Las 20 altas/ediciones de nomenclador pasan a `lang="ts"` y usan su servicio (sin `useApi` ni `CheckField`).
 - Corrección backend (fuera de este repo): búsqueda de provincia con `CAST(a.codigo AS TEXT) LIKE :search`.
 
+### Fase 6 — Módulo Entidades (cuenta, estación y diálogos) ✅
+- Tipos `src/types/cuenta.ts` y `src/types/estacion.ts`; servicios `CuentaService` (con `existsByNumeroBanco`) y `EstacionService` con `createCrudService`.
+- `CatalogoService` devuelve monedas, bancos, tipos de cuenta, provincias, organismos y municipios tipados y completos.
+- `TableCuenta` y `TableEstacion` en TS con `useServerTable`, búsqueda y paginación en servidor, `align` literal y `getAllRows`.
+- Altas y ediciones de cuenta y estación en TS con servicios; `FormatCardNumberBank.ts`, `searchIdAccount.ts`; se eliminó `CheckBankAccount.js`.
+- Seis diálogos de alta, `table_ADT` y `entity/view/content_page` a TS; `TabsEntity` a TS y escucha `@onSelected`.
+- Backend (fuera de este repo): se quitó `@Max(100)` del `limit` en `query-estaciones.dto.ts` para que "All" traiga todos los registros.
+
 ---
 
 ## Fases por realizar
-
-### Fase 6 — Módulo Entidades (cuenta, estación y diálogos) ⏳
-Objetivo: sacar el módulo Entidades de `useApi()` y de la paginación en cliente.
-
-- Tipos nuevos: `src/types/cuenta.ts` y `src/types/estacion.ts` (incluye relaciones `banco`, `tipo`, `provincia`, `municipio`, `cuentaCuc`, `cuentaCup`).
-- Servicios con `createCrudService`: `CuentaService` y `EstacionService` (los endpoints backend ya aceptan `search`, `page` y `limit`).
-- `TableCuenta.vue` y `TableEstacion.vue` en TS con `useServerTable`, `serverSide`, búsqueda en servidor, `align` literal y `getAllRows`.
-- `AddCuenta`, `UpdateCuenta`, `AddEstacion` y `UpdateEstacion` en TS usando servicios; reemplazo de `CheckField` y `CheckBankAccount` por `exists`/servicio. Cargar bancos, tipos de cuenta y provincias con servicios tipados.
-- `dialog_add_terminal.vue`, `dialog_add_cliente.vue`, `dialog_add_tramitador.vue`, `dialog_add_operador.vue`, `dialog_add_area_trabajo.vue` y `dialog_add_puntos_de_venta.vue` a TS; conservar su comportamiento actual (los que son avisos "falta implementar" no cambian de lógica).
-- `table_ADT.vue` a TS (datos de ejemplo, solo `align` literal y tipos).
-- `TabsEntity.vue` y `entity/view/content_page.vue` a TS.
-- Revisar límite del backend en estaciones (`limit` máximo 100) frente a la opción "All" de las tablas.
-- Verificación: `npx vue-tsc --noEmit` y `npm run lint` en 0; sin `useApi` en `entity/` (salvo que quede algún diálogo sin API).
-- Commits atómicos y actualización de `AGENT_CONTEXT.md`.
 
 ### Fase 7 — Módulo Almacén ⏳
 Objetivo: mismo patrón de servicios y paginación en servidor para tarjetas y proveedor.

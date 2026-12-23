@@ -1,6 +1,6 @@
 # AGENT_CONTEXT.md — Bitácora y Handoff para Agentes
 
-> Última actualización: 2026-12-23 (plan de fases en `FASES_MIGRACION.md`; próxima Fase 6: módulo Entidades).
+> Última actualización: 2026-12-23 (Fase 6: módulo Entidades con servicios tipados y paginación en servidor).
 > Lee este archivo completo antes de tocar código. Después actualiza la sección **Registro de Cambios**.
 
 ---
@@ -16,7 +16,7 @@
 - Layout principal con header, drawer, menú jerárquico (nomencladores, entidades, almacén) y footer. Menú de usuario con configuración, ayuda y cerrar sesión.
 - Páginas: Login, Inicio, Ayuda, Configuración, 404.
 - Módulo **Nomencladores** (10 entidades): provincia, municipio, organismo, banco, tipo de cuenta, moneda, vehículo, exento, comprobante, forma de pago. Cada una con tabla, búsqueda, alta, edición y baja.
-- Módulo **Entidades**: cuenta, estación (CRUD); diálogos de alta de área de trabajo, terminal, punto de venta, operador, cliente y tramitador; tabla ADT.
+- Módulo **Entidades** (Fase 6): cuenta y estación con tabla paginada en servidor, búsqueda, alta, edición y baja; diálogos de alta de área de trabajo, terminal, punto de venta, operador, cliente y tramitador; tabla ADT. Tablas, altas, ediciones, diálogos, `TabsEntity` y vista en `lang="ts"`.
 - Módulo **Almacén**: tarjeta blanca, tarjeta producida, proveedor, recepción de tarjeta blanca (falta parte del CRUD; ver pendientes).
 - Componentes compartidos: `TableGeneric` (con modo servidor opcional: `serverSide`, `total`, evento `request`), `DialogDetails` (campos por entidad desde `detailsConfig.ts`), `DeleteGeneric` (borrado genérico con aviso de dependencias para provincia).
 - Utilidades: notificaciones, validaciones y regex (migradas a `.ts` en Fase 4), exportación a Excel/CSV/PDF (`useTableExport`), carga de catálogos (`getNomenclator`, `CheckField`).
@@ -25,8 +25,8 @@
 
 ### Parcial / en progreso
 
-- **Migración a TypeScript:** los 10 nomencladores (tablas, alta y edición) usan `lang="ts"`; el resto de módulos sigue en JS. `strict: false` y varias reglas TS desactivadas.
-- **Capa de servicios:** `createCrudService` (Fase 5) genera `list` paginado (`search`, `page`, `limit`), `create`, `update` (PATCH), `remove` y `exists`. Lo usan `ProvinciaService` y los 9 servicios de nomencladores (`src/services/manage/*.service.ts`). `useServerTable` centraliza la lógica de las 10 tablas paginadas en servidor. El diálogo de alta de terminal usa `CatalogoService`. `utils/imports.js` ya no hace llamadas HTTP. Los componentes de entidades y almacén aún llaman a la API con `useApi()`.
+- **Migración a TypeScript:** los 10 nomencladores (tablas, alta y edición) y el módulo Entidades (tablas, alta, edición, diálogos, `TabsEntity`, vista, tabla ADT) usan `lang="ts"`; almacén, layouts, componentes compartidos y utilidades restantes siguen en JS. `strict: false` y varias reglas TS desactivadas.
+- **Capa de servicios:** `createCrudService` (Fase 5) genera `list` paginado (`search`, `page`, `limit`), `create`, `update` (PATCH), `remove` y `exists`. Lo usan `ProvinciaService`, los 9 servicios de nomencladores y los servicios de entidad `CuentaService` (con `existsByNumeroBanco`) y `EstacionService` (`src/services/manage/*.service.ts`). `useServerTable` centraliza la lógica de las 12 tablas paginadas en servidor. `CatalogoService` (Fase 6) devuelve monedas, bancos, tipos de cuenta, provincias, organismos y municipios tipados desde los servicios. `utils/imports.js` ya no hace llamadas HTTP. Los componentes de almacén aún llaman a la API con `useApi()`.
 - **Almacén:** `recepcion-tarjeta-producida` y `salida-tarjeta-producida` tienen ruta pero no carpeta de componentes; `recepcion-tarjeta-blanca` no tiene `update/`; `visualizar_movimientos_internos` está en el menú sin ruta ni página.
 - **Módulos de menú sin implementar:** orden de trabajo, tarjeta, transacción, facturación, contabilización, colecta, reportes.
 - **Configuración de usuario:** cambio de contraseña solo existe en el servicio; no hay diálogo.
@@ -46,6 +46,15 @@
 
 Formato: `## [AAAA-MM-DD] — <título>`
 Incluye: agente/persona, archivos tocados, motivo, cómo se probó y riesgos.
+
+### [2026-12-23] — Fase 6: módulo Entidades con servicios tipados y paginación en servidor
+- **Agente:** Buffy (refactor TS, fork `peaje-front`).
+- **Archivos:** `src/types/cuenta.ts`, `src/types/estacion.ts`, `src/services/manage/cuenta.service.ts`, `src/services/manage/estacion.service.ts` (nuevos); `src/services/nomenclador/catalogo.service.ts`; `src/utils/utils_axios/entity/FormatCardNumberBank.ts` y `searchIdAccount.ts` (desde `.js`); `CheckBankAccount.js` (eliminado); `src/pages/manage/entity/cuenta/**`, `src/pages/manage/entity/estacion/**`, `src/pages/manage/entity/dialogs_insert/**`, `src/pages/manage/entity/tables/table_ADT.vue`, `src/pages/manage/entity/view/content_page.vue`, `src/pages/manage/tabs/TabsEntity.vue`; `AGENT_CONTEXT.md`, `FASES_MIGRACION.md`.
+- **Motivo:** el módulo Entidades seguía con `useApi()`, helpers `CheckField`/`CheckBankAccount` y paginación en cliente.
+- **Cambios:** `CuentaService` y `EstacionService` usan `createCrudService`; `CuentaService.existsByNumeroBanco` valida duplicados por número y banco. `TableCuenta` y `TableEstacion` usan `useServerTable`, búsqueda y paginación en servidor, `align` literal y `getAllRows`. `AddCuenta`/`UpdateCuenta` y `AddEstacion`/`UpdateEstacion` pasan a `lang="ts"` y usan servicios; estación envía `provincia_id`, `municipio_id` y `cuenta_cup_id` (el DTO del backend exige esos nombres y no acepta `cuentaCuc`). Los seis diálogos de alta, la tabla ADT y la vista pasan a TS; cliente y tramitador cargan catálogos con `CatalogoService`. `TabsEntity` pasa a TS y escucha `@onSelected` (antes `@seleccionado`, por lo que la selección no llegaba). `CatalogoService` corrige la lectura de respuestas paginadas y carga listas completas (`limit: 100000`).
+- **Backend (fuera de este repo):** en `api/src/manage/modules-entity/estaciones/dtos/query-estaciones.dto.ts` se quitó `@Max(100)` de `limit` para que la opción "All" traiga todos los registros; `npx tsc --noEmit` del backend pasa con código 0.
+- **Pruebas:** `npx vue-tsc --noEmit` (código 0) y `npm run lint` (código 0). Sin prueba en navegador.
+- **Riesgos:** el backend no acepta ni devuelve `cuentaCuc` (está comentado en DTO/entidad); el formulario mantiene la validación local de CUC y la columna puede quedar vacía. `searchIdAccount` busca por número con `limit: 100000`. `dialog_add_area_trabajo.vue` usaba una regla inexistente en la plantilla y se cambió a `rulesAddNombre_ADT`.
 
 ### [2026-12-23] — Documentación: plan de fases en `FASES_MIGRACION.md`
 - **Agente:** Buffy (refactor TS, fork `peaje-front`).
@@ -166,8 +175,8 @@ Prioridad: **Alta** = riesgo de fallo/seguridad; **Media** = mantenibilidad; **B
 | Alta | Componentes gigantes con lógica de 10 entidades | `TabsNomenclator.vue` (954 líneas), `TabsEntity.vue` (630), `tabs_store.vue` (487) | Dividir por entidad/feature; composables de acciones |
 | Alta | Duplicación de lógica CRUD en ~60 componentes add/update/table | `pages/manage/**/{add,table,update}` | Extraer `useCrudTable`, `useCrudForm` o fábrica de columnas/servicios |
 | Alta | `.env` versionado y modificado en git | `.env`, `git status` | Añadir `.env` a `.gitignore` y sacarlo del índice; rotar secretos si los hubo |
-| Media | Resto de componentes sigue llamando a la API con `useApi()` | Nomencladores, catálogos y auth ya usan servicios; entidades y almacén no | Migrar entidades y almacén a servicios tipados en una fase posterior |
-| Media | Tablas de entidades y almacén cargan todos los registros | Los 10 nomencladores usan `serverSide` vía `useServerTable`; el resto filtra y pagina en cliente | Extender la paginación en servidor con el patrón de `useServerTable` (requiere DTO de consulta en cada entidad) |
+| Media | Componentes de almacén siguen llamando a la API con `useApi()` | Nomencladores, catálogos, auth y entidades ya usan servicios; almacén no | Migrar almacén a servicios tipados (Fase 7) |
+| Media | Tablas de almacén cargan todos los registros | Los 10 nomencladores y cuenta/estación usan `serverSide` vía `useServerTable`; almacén filtra y pagina en cliente | Extender `useServerTable` y `createCrudService` al almacén (Fase 7) |
 | Resuelta | Catálogos por `api.get` directo fuera de servicios | `utils/imports.js` y `dialog_add_terminal.vue` | Resuelto en Fase 2: `CatalogoService` tipado; `imports.js` sin HTTP; funciones sin uso eliminadas |
 | Baja | Consumidores JS de `useApi` sin genéricos: `data` queda como `unknown` | ~50 componentes `.vue` en JS | Tipar en las fases de migración por módulo; usar `useApi<MiTipo>()` en código nuevo |
 | Media | `STRINGS` mezcla etiquetas, URLs de API, estilos y configuración | `src/utils/string.js` (405 líneas) | Separar `constants/strings`, `config/api`, `config/ui` |
