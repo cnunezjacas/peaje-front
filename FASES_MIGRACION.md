@@ -1,6 +1,6 @@
 # FASES_MIGRACION.md — Plan de migración a TypeScript de `vialidad-peaje`
 
-> Última actualización: 2026-12-23 (Fase 6 completada).
+> Última actualización: 2026-12-23 (Fase 7 completada).
 > Documento de seguimiento del orden de migración del front (fork `peaje-front`).
 > El detalle de cada fase ejecutada está en `AGENT_CONTEXT.md` (sección **Registro de cambios**).
 
@@ -17,7 +17,7 @@
 | Fase 6 | ✅ Hecha | Módulo Entidades (cuenta, estación y diálogos) |
 | Nombres | ✅ Hecho | Normalización de archivos y carpetas a CamelCase/PascalCase |
 | Pestañas | ✅ Hecho | `TabsManager` genérico y configuración por módulo (pre-Fase 7) |
-| Fase 7 | ⏳ Pendiente | Módulo Almacén (tarjetas, proveedor, recepción) |
+| Fase 7 | ✅ Hecha | Módulo Almacén (tarjetas, proveedor, recepción) |
 | Fase 8 | ⏳ Pendiente | Componentes compartidos, layouts y utilidades restantes |
 | Fase 9 | ⏳ Pendiente | Calidad: tests, CI, roles, TS estricto y limpieza |
 
@@ -72,6 +72,14 @@ Reglas acordadas:
 - Seis diálogos de alta, `TableADT` y `entity/view/ContentPage` a TS; `TabsEntity` a TS y escucha `@onSelected`.
 - Backend (fuera de este repo): se quitó `@Max(100)` del `limit` en `query-estaciones.dto.ts` para que "All" traiga todos los registros.
 
+### Fase 7 — Módulo Almacén ✅
+- Tipos `src/types/{tarjetaBlanca,tarjetaProducida,proveedor,recepcionTarjetaBlanca}.ts` y servicios `src/services/manage/{tarjetaBlanca,tarjetaProducida,proveedor,recepcionTarjetaBlanca}.service.ts` con `createCrudService`; validación de código/número duplicado desde el servicio.
+- Las 4 tablas (`TableTarjetaBlanca`, `TableTarjetaProducida`, `TableProveedor` y `TableRecepcionTarjetaBlanca`) usan `useServerTable`, búsqueda y paginación en servidor, `align` literal y `getAllRows`.
+- Altas y ediciones en TS usando servicios y `CatalogoService` (sin `useApi` ni `CheckField`); se agregó `UpdateRecepcionTarjetaBlanca` y se registró en `storeTabs.ts`; `DeleteGeneric` y `UtilsDelete` incluyen la recepción de tarjeta blanca.
+- `store/view/ContentPage.vue` pasa a TS.
+- Retirados del menú, las rutas y `storeTabs.ts` los módulos incompletos `recepcionDeTarjetaProducida`, `salidaTarjetaProducida` y `visualizarMovimientosInternos` (sin backend); eliminado `DialogAddSalidaTarjetaProducida.vue`. Las claves de `STRINGS` se conservan para implementarlos más adelante.
+- Verificación: `npx vue-tsc --noEmit`, `npm run lint` y `npm run build` en 0; sin `useApi` en `store/`. Sin prueba en navegador.
+
 ### Normalización de nombres (pre-Fase 7) ✅
 - Componentes y vistas `.vue` en PascalCase (`ContentPage.vue`, `TableADT.vue`, `TabsStore.vue`, `TreeItems.vue`, `AutoBreadcrumbs.vue`, `DialogAddAreaTrabajo.vue`, `DialogAddCliente.vue`, `DialogAddOperador.vue`, `DialogAddPuntosDeVenta.vue`, `DialogAddTerminal.vue`, `DialogAddTramitador.vue`, `DialogAddSalidaTarjetaProducida.vue`).
 - Carpetas en camelCase (`dialogsDelete`, `dialogsInsert`, `tipoCuenta`, `tarjetaBlanca`, `tarjetaProducida`, `recepcionTarjetaBlanca`, `utilsAxios`, `utilsRoutes`).
@@ -90,17 +98,6 @@ Reglas acordadas:
 ---
 
 ## Fases por realizar
-
-### Fase 7 — Módulo Almacén ⏳
-Objetivo: mismo patrón de servicios y paginación en servidor para tarjetas y proveedor.
-
-- Tipos y servicios: tarjeta blanca, tarjeta producida, proveedor y recepción de tarjeta blanca (el backend ya tiene DTO de consulta con `search`, `page`, `limit`).
-- Tablas: `TableTarjetaBlanca`, `TableTarjetaProducida`, `TableProveedor` y `TableRecepcionTarjetaBlanca` con `useServerTable` y `align` literal.
-- Altas y ediciones en TS usando servicios (`AddTarjetaBlanca`, `AddTarjetaProducida`, `AddProveedor`, `AddRecepcionTarjetaBlanca`, sus `Update`).
-- `store/view/ContentPage.vue` y `DialogAddSalidaTarjetaProducida.vue` a TS; las pestañas de almacén ya usan `TabsManager` y `storeTabs.ts`.
-- Revisar módulos incompletos: `recepcion-tarjeta-producida`, `salida-tarjeta-producida`, `recepcionTarjetaBlanca/update` y `visualizar_movimientos_internos` (implementar o retirar del menú/rutas).
-- Verificación: `npx vue-tsc --noEmit` y `npm run lint` en 0; sin `useApi` en `store/`.
-- Commits atómicos y actualización de `AGENT_CONTEXT.md`.
 
 ### Fase 8 — Componentes compartidos, layouts y utilidades restantes ⏳
 Objetivo: completar la migración a TS y quitar los últimos helpers HTTP antiguos.

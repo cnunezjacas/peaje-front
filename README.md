@@ -1,6 +1,6 @@
 # CUBAPEAJE — Sistema de Gestión de Peajes (`vialidad-peaje`)
 
-Aplicación web de gestión administrativa para el control de peajes. Permite administrar **nomencladores** (provincia, municipio, organismo, banco, tipo de cuenta, moneda, vehículo, exento, comprobante, forma de pago), **entidades** (cuenta, estación, área de trabajo, punto de venta, terminal, operador, cliente, tramitador) y **almacén** (tarjetas blanca y producida, proveedor, recepciones y salidas). Incluye autenticación con JWT (access + refresh token), tablas con búsqueda, exportación a Excel/CSV/PDF, diálogos de alta/edición/eliminación/detalle y menú jerárquico dinámico.
+Aplicación web de gestión administrativa para el control de peajes. Permite administrar **nomencladores** (provincia, municipio, organismo, banco, tipo de cuenta, moneda, vehículo, exento, comprobante, forma de pago), **entidades** (cuenta, estación, área de trabajo, punto de venta, terminal, operador, cliente, tramitador) y **almacén** (tarjetas blanca y producida, proveedor y recepción de tarjeta blanca). Incluye autenticación con JWT (access + refresh token), tablas con búsqueda, exportación a Excel/CSV/PDF, diálogos de alta/edición/eliminación/detalle y menú jerárquico dinámico.
 
 > Estado actual: **migración parcial a TypeScript**. La app funciona en JavaScript (Vue 3 `<script setup>` sin `lang="ts"`) con TypeScript ya habilitado en la infraestructura (Quasar CLI, ESLint, Pinia y router).
 

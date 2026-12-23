@@ -1,6 +1,6 @@
 # AGENT_CONTEXT.md — Bitácora y Handoff para Agentes
 
-> Última actualización: 2026-12-23 (Fase 6: módulo Entidades con servicios tipados y paginación en servidor).
+> Última actualización: 2026-12-23 (Fase 7: módulo Almacén con servicios tipados, paginación en servidor y módulos incompletos retirados).
 > Lee este archivo completo antes de tocar código. Después actualiza la sección **Registro de Cambios**.
 
 ---
@@ -17,7 +17,7 @@
 - Páginas: Login, Inicio, Ayuda, Configuración, 404.
 - Módulo **Nomencladores** (10 entidades): provincia, municipio, organismo, banco, tipo de cuenta, moneda, vehículo, exento, comprobante, forma de pago. Cada una con tabla, búsqueda, alta, edición y baja.
 - Módulo **Entidades** (Fase 6): cuenta y estación con tabla paginada en servidor, búsqueda, alta, edición y baja; diálogos de alta de área de trabajo, terminal, punto de venta, operador, cliente y tramitador; tabla ADT. Tablas, altas, ediciones, diálogos y vista en `lang="ts"`; pestañas con `TabsManager`.
-- Módulo **Almacén**: tarjeta blanca, tarjeta producida, proveedor, recepción de tarjeta blanca (falta parte del CRUD; ver pendientes).
+- Módulo **Almacén** (Fase 7): tarjeta blanca, tarjeta producida, proveedor y recepción de tarjeta blanca con tablas paginadas en servidor, búsqueda, alta, edición y baja; `DeleteGeneric` incluye la recepción de tarjeta blanca. Se retiraron del menú y las rutas los módulos incompletos sin backend (`recepcionDeTarjetaProducida`, `salidaTarjetaProducida`, `visualizarMovimientosInternos`).
 - **Pestañas de gestión:** `TabsManager.vue` genérico dirigido por configuración (`nomenclatorTabs.ts`, `entityTabs.ts`, `storeTabs.ts`) con el composable `useTabsManager`; sustituye a `TabsNomenclator`, `TabsEntity` y `TabsStore`. Se eliminaron los agregadores `importFilesNomenclador.js`, `importFilesStore.js` y `filesEntity.js`.
 - Componentes compartidos: `TableGeneric` (con modo servidor opcional: `serverSide`, `total`, evento `request`), `DialogDetails` (campos por entidad desde `detailsConfig.ts`), `DeleteGeneric` (borrado genérico con aviso de dependencias para provincia).
 - Utilidades: notificaciones, validaciones y regex (migradas a `.ts` en Fase 4), exportación a Excel/CSV/PDF (`useTableExport`), carga de catálogos (`getNomenclator`, `CheckField`).
@@ -26,9 +26,9 @@
 
 ### Parcial / en progreso
 
-- **Migración a TypeScript:** los 10 nomencladores (tablas, alta y edición) y el módulo Entidades (tablas, alta, edición, diálogos, vista, tabla ADT) usan `lang="ts"`; almacén, layouts, componentes compartidos y utilidades restantes siguen en JS. `TabsManager`, sus configuraciones y `useTabsManager` están en TS. `strict: false` y varias reglas TS desactivadas.
-- **Capa de servicios:** `createCrudService` (Fase 5) genera `list` paginado (`search`, `page`, `limit`), `create`, `update` (PATCH), `remove` y `exists`. Lo usan `ProvinciaService`, los 9 servicios de nomencladores y los servicios de entidad `CuentaService` (con `existsByNumeroBanco`) y `EstacionService` (`src/services/manage/*.service.ts`). `useServerTable` centraliza la lógica de las 12 tablas paginadas en servidor. `CatalogoService` (Fase 6) devuelve monedas, bancos, tipos de cuenta, provincias, organismos y municipios tipados desde los servicios. `utils/imports.js` ya no hace llamadas HTTP. Los componentes de almacén aún llaman a la API con `useApi()`.
-- **Almacén:** `recepcion-tarjeta-producida` y `salida-tarjeta-producida` tienen ruta pero no carpeta de componentes; `recepcion-tarjeta-blanca` no tiene `update/`; `visualizar_movimientos_internos` está en el menú sin ruta ni página.
+- **Migración a TypeScript:** los 10 nomencladores (tablas, alta y edición), el módulo Entidades (tablas, alta, edición, diálogos, vista, tabla ADT) y el módulo Almacén (tablas, altas, ediciones y vista) usan `lang="ts"`; layouts, componentes compartidos y utilidades restantes siguen en JS. `TabsManager`, sus configuraciones y `useTabsManager` están en TS. `strict: false` y varias reglas TS desactivadas.
+- **Capa de servicios:** `createCrudService` (Fase 5) genera `list` paginado (`search`, `page`, `limit`), `create`, `update` (PATCH), `remove` y `exists`. Lo usan `ProvinciaService`, los 9 servicios de nomencladores y los servicios de entidad `CuentaService` (con `existsByNumeroBanco`) y `EstacionService` (`src/services/manage/*.service.ts`). `useServerTable` centraliza la lógica de las 12 tablas paginadas en servidor. `CatalogoService` (Fase 6) devuelve monedas, bancos, tipos de cuenta, provincias, organismos y municipios tipados desde los servicios. `utils/imports.js` ya no hace llamadas HTTP. Los componentes de almacén ya no usan `useApi()` ni `CheckField`: usan `TarjetaBlancaService`, `TarjetaProducidaService`, `ProveedorService` y `RecepcionTarjetaBlancaService`, que validan códigos y números duplicados.
+- **Almacén retirado:** `recepcion-tarjeta-producida`, `salida-tarjeta-producida` y `visualizar_movimientos_internos` se quitaron del menú, las rutas y la configuración de pestañas; el backend aún no tiene controladores ni servicios para ellos. Las claves de `STRINGS` se conservan para cuando se implementen.
 - **Módulos de menú sin implementar:** orden de trabajo, tarjeta, transacción, facturación, contabilización, colecta, reportes.
 - **Configuración de usuario:** cambio de contraseña solo existe en el servicio; no hay diálogo.
 - **Bus de eliminación:** solo provincia advierte de nodos hijos; el resto tiene `TODO`.
@@ -47,6 +47,14 @@
 
 Formato: `## [AAAA-MM-DD] — <título>`
 Incluye: agente/persona, archivos tocados, motivo, cómo se probó y riesgos.
+
+### [2026-12-23] — Fase 7: módulo Almacén con servicios tipados y paginación en servidor
+- **Agente:** Buffy (refactor TS, fork `peaje-front`).
+- **Archivos:** `src/types/tarjetaBlanca.ts`, `src/types/tarjetaProducida.ts`, `src/types/proveedor.ts`, `src/types/recepcionTarjetaBlanca.ts`, `src/services/manage/tarjetaBlanca.service.ts`, `tarjetaProducida.service.ts`, `proveedor.service.ts`, `recepcionTarjetaBlanca.service.ts` (nuevos); `src/pages/manage/store/**` (4 tablas, altas, ediciones, nueva `UpdateRecepcionTarjetaBlanca.vue`, `view/ContentPage.vue`); eliminado `src/pages/manage/store/dialogsInsert/DialogAddSalidaTarjetaProducida.vue`; `src/config/storeTabs.ts`, `src/components/shared/dialogsDelete/DeleteGeneric.vue`, `src/utils/utilsDelete.ts`, `src/layouts/MainLayout.vue`, `src/router/routes.ts`, `AGENT_CONTEXT.md`, `FASES_MIGRACION.md`.
+- **Motivo:** el módulo Almacén seguía con `useApi()`, `CheckField` y paginación en cliente; además había módulos incompletos en el menú y las rutas sin backend.
+- **Cambios:** servicios CRUD tipados con `createCrudService` y validación de código/número duplicado (`existsByCodigo`, `existsByNumero`). Las 4 tablas usan `useServerTable`, búsqueda y paginación en servidor, `align` literal y `getAllRows`; se corrigió el título de recepción (`name_recepcion_de_tarjeta_blanca`). Altas y ediciones pasan a `lang="ts"` y usan servicios y `CatalogoService` para monedas; se agregó `UpdateRecepcionTarjetaBlanca` y se registró en `storeTabs.ts`, con alta/edición/baja en `DeleteGeneric` y `UtilsDelete`. Se quitaron del menú, rutas y `storeTabs.ts` `recepcionDeTarjetaProducida`, `salidaTarjetaProducida` y `visualizarMovimientosInternos`; se borró el diálogo provisional de salida. Las claves de `STRINGS` se conservan.
+- **Pruebas:** `npx vue-tsc --noEmit` (código 0), `npm run lint` (código 0) y `npm run build` (SPA compilada con éxito). Sin prueba en navegador.
+- **Riesgos:** la búsqueda de recepciones en el backend no incluye producto ni proveedor (antes filtraba en cliente); probar alta/edición/baja y la búsqueda en navegador. `existsByCodigo`/`existsByNumero` consultan hasta 100000 registros con `search`. El estado de fecha de recepción se envía como `YYYY-MM-DD`.
 
 ### [2026-12-23] — Pestañas dinámicas con `TabsManager` (pre-Fase 7)
 - **Agente:** Buffy (refactor TS, fork `peaje-front`).
@@ -193,15 +201,15 @@ Prioridad: **Alta** = riesgo de fallo/seguridad; **Media** = mantenibilidad; **B
 | Resuelta | Componentes gigantes con lógica de 10 entidades | `TabsNomenclator.vue` (954 líneas), `TabsEntity.vue` (630), `TabsStore.vue` (487) | Resuelto en refactor pre-Fase 7: `TabsManager.vue`, `useTabsManager.ts`, `src/types/tabs.ts` y configuración en `src/config/*Tabs.ts` |
 | Alta | Duplicación de lógica CRUD en ~60 componentes add/update/table | `pages/manage/**/{add,table,update}` | Extraer `useCrudTable`, `useCrudForm` o fábrica de columnas/servicios |
 | Alta | `.env` versionado y modificado en git | `.env`, `git status` | Añadir `.env` a `.gitignore` y sacarlo del índice; rotar secretos si los hubo |
-| Media | Componentes de almacén siguen llamando a la API con `useApi()` | Nomencladores, catálogos, auth y entidades ya usan servicios; almacén no | Migrar almacén a servicios tipados (Fase 7) |
-| Media | Tablas de almacén cargan todos los registros | Los 10 nomencladores y cuenta/estación usan `serverSide` vía `useServerTable`; almacén filtra y pagina en cliente | Extender `useServerTable` y `createCrudService` al almacén (Fase 7) |
+| Resuelta | Componentes de almacén seguían llamando a la API con `useApi()` | Componentes de `pages/manage/store` | Resuelto en Fase 7: servicios tipados de almacén; sin `useApi` ni `CheckField` en `store/` |
+| Resuelta | Tablas de almacén cargaban todos los registros | Las 4 tablas de almacén | Resuelto en Fase 7: `useServerTable` con búsqueda y paginación en servidor |
 | Resuelta | Catálogos por `api.get` directo fuera de servicios | `utils/imports.js` y `dialog_add_terminal.vue` | Resuelto en Fase 2: `CatalogoService` tipado; `imports.js` sin HTTP; funciones sin uso eliminadas |
 | Baja | Consumidores JS de `useApi` sin genéricos: `data` queda como `unknown` | ~50 componentes `.vue` en JS | Tipar en las fases de migración por módulo; usar `useApi<MiTipo>()` en código nuevo |
 | Media | `STRINGS` mezcla etiquetas, URLs de API, estilos y configuración | `src/utils/string.js` (405 líneas) | Separar `constants/strings`, `config/api`, `config/ui` |
 | Media | Lógica de rutas repetida: 26 rutas apuntan al mismo `ContentPage.vue` | `router/routes.ts` | Ruta dinámica por dominio con `meta` o tabla de configuración |
 | Media | Menú jerárquico definido a mano en `MainLayout.vue` (~330 líneas) con ids que deben coincidir con rutas | `MainLayout.vue` | Mover a `config/navigation.ts` derivado de las rutas |
 | Media | Eliminación acoplada por `switch`/mapas en 3 sitios | `DeleteGeneric.vue`, `UtilsDelete.ts`, `detailsConfig.ts`, `import_files_*.js` | Registro único de entidades (key, url, labelField, icon, details) |
-| Media | `recepcion-tarjeta-producida`, `salida-tarjeta-producida`, `recepcion-tarjeta-blanca/update` y `visualizar_movimientos_internos` incompletos | `routes.ts`, `pages/manage/store` | Implementar o retirar del menú/rutas |
+| Resuelta | `recepcion-tarjeta-producida`, `salida-tarjeta-producida` y `visualizar_movimientos_internos` incompletos; `recepcion-tarjeta-blanca` sin edición | `routes.ts`, `MainLayout.vue`, `pages/manage/store` | Resuelto en Fase 7: los 3 módulos se retiraron del menú, rutas y `storeTabs.ts`; se agregó `UpdateRecepcionTarjetaBlanca`; queda pendiente implementar los módulos retirados cuando exista el backend |
 | Media | Spinner con polling frágil (`setTimeout` 1500 ms + `requestAnimationFrame` + timeout 5 s) | `pages/manage/*/view/content_page.vue` | Usar estado de carga real del hijo o `defineAsyncComponent` |
 | Media | Sin tests ni CI | — | Vitest + Vue Test Utils; pipeline lint + type-check + build |
 | Media | Documentación previa incorrecta (`format` no existe, referencias a `quasar.conf.js`) | `package.json`, README anterior | Corregido en esta auditoría; mantener sincronizado |
