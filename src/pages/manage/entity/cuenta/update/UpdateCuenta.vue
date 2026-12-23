@@ -104,30 +104,47 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, onBeforeMount, watch } from 'vue';
 import { STRINGS } from 'utils/string.js';
-import CheckBankAccount from 'utils/utils_axios/entity/CheckBankAccount';
 import FormatCardNumberBank from 'src/utils/utils_axios/entity/FormatCardNumberBank';
 import { expRegulares } from 'src/utils/expresiones_regulares';
 import { useNotify } from 'src/utils/notify/notify.js';
-import getNomenclator from 'src/utils/utils_axios/nomencladores/getNomenclator';
 import validaciones_generales from 'src/utils/validaciones_generales';
-import { useApi } from 'src/composables/useApi';
+import { CuentaService } from 'src/services/manage/cuenta.service';
+import { CatalogoService } from 'src/services/nomenclador/catalogo.service';
+import type { Cuenta } from 'src/types/cuenta';
 
-const { patchData, fetchData } = useApi();
 const { notify_success, notify_error } = useNotify();
-const optionsBanco = ref([]);
-const optionsAccount = ref([]);
+const optionsBanco = ref<{ label: string; value: string }[]>([]);
+const optionsAccount = ref<{ label: string; value: string }[]>([]);
 
 /* Petición para devolver todos los bancos del sistema */
 const LoadBank = async () => {
-  optionsBanco.value = await getNomenclator.LoadBank();
+  try {
+    const bancos = await CatalogoService.getBancos();
+    optionsBanco.value = bancos.map((element) => ({
+      label: element.codigo,
+      value: element.id ?? element._id ?? '',
+    }));
+  } catch (error) {
+    console.error('Error al cargar bancos:', error);
+    optionsBanco.value = [];
+  }
 };
 
 /* Petición para devolver todos los tipos de cuentas del sistema */
 const LoadTypeAccount = async () => {
-  optionsAccount.value = await getNomenclator.LoadTypeAccount();
+  try {
+    const tipos = await CatalogoService.getTiposCuenta();
+    optionsAccount.value = tipos.map((element) => ({
+      label: element.codigo ?? element.nombre,
+      value: element.id ?? element._id ?? '',
+    }));
+  } catch (error) {
+    console.error('Error al cargar los tipos de cuenta:', error);
+    optionsAccount.value = [];
+  }
 };
 
 onBeforeMount(() => {
@@ -139,13 +156,8 @@ const emit = defineEmits(['ActualizarTabla']);
 
 /* función para verificar si un valor existe en la API */
 const CheckAccount = async () => {
-  // Verificar si la cuenta existe, pertenece a un banco exacto
-  const Account = await CheckBankAccount(
-    TextBanco.value?.value, // Id de Banco
-    await FormatCardNumberBank(TextCuenta.value), // Numero de cuenta bancaria
-    fetchData, // USE-API
-  );
-  return Account;
+  const numero = await FormatCardNumberBank(TextCuenta.value);
+  return await CuentaService.existsByNumeroBanco(numero, String(TextBanco.value?.value ?? ''));
 };
 
 /* Comprueba que existan cambios y que el código key no sea repetido */
@@ -158,7 +170,7 @@ const CheckData = async () => {
       if (await CheckAccount()) {
         // Mostrar mensaje de error o alertar al usuario
         notify_error(STRINGS.cardBankrepeat);
-        return textCuenta.value.focus();
+        return textCuenta.value?.focus();
       } else {
         SendData();
       }
@@ -180,48 +192,42 @@ const SendData = async () => {
   };
 
   try {
-    const { data, error } = await patchData(STRINGS.urlApiCuenta + '/' + Textid.value, Item);
+    await CuentaService.update(Textid.value, Item);
 
     // Mostrar alerta positiva de éxito
-    if (data && !error) {
-      notify_success(`${Title.value} ${STRINGS.successEdit}`);
-      emit('ActualizarTabla', true);
-      dialog.value = false;
-      Reset();
-      return;
-    } else {
-      notify_error(`${STRINGS.errorEdit} ${Title.value}`);
-      console.error(`${STRINGS.errorEdit} ${Title.value} : ${error}`);
-      return;
-    }
+    notify_success(`${Title.value} ${STRINGS.successEdit}`);
+    emit('ActualizarTabla', true);
+    Reset();
   } catch (error) {
-    console.error(`${STRINGS.errorEdit} ${Title.value} : ${error}`);
     notify_error(`${STRINGS.errorEdit} ${Title.value}`);
-    return;
+    console.error(`${STRINGS.errorEdit} ${Title.value} : ${error}`);
   }
 };
 
 /* Función que levanta el diálogo */
-const getUpDialogEdit = async (row) => {
+const getUpDialogEdit = async (row: Cuenta) => {
   /* Se levanta el diálogo */
   backdropFilter.value = list;
   dialog.value = true;
 
+  const bancoId = row.banco?.id ?? row.banco?._id ?? row.banco_id ?? '';
+  const tipoId = row.tipo?.id ?? row.tipo?._id ?? row.tipo_id ?? '';
+
   // Asignar valores originales
   TextTitularCuenta.value = row.titular;
   TextCuenta.value = row.numero;
-  Textid.value = row._id;
+  Textid.value = row.id ?? row._id ?? '';
 
   // Asignar banco como objeto { label, value }
   TextBanco.value = {
-    label: row.banco.codigo,
-    value: row.banco._id,
+    label: row.banco?.codigo,
+    value: bancoId,
   };
 
   // Asignar tipo de cuenta como objeto { label, value }
   TextTipoCuenta.value = {
-    label: row.tipo.codigo,
-    value: row.tipo._id,
+    label: row.tipo?.codigo,
+    value: tipoId,
   };
 
   // Guardar copias de seguridad (mismos objetos)
@@ -229,13 +235,13 @@ const getUpDialogEdit = async (row) => {
   TextCuenta_copy.value = row.numero;
 
   TextBanco_copy.value = {
-    label: row.banco.codigo,
-    value: row.banco._id,
+    label: row.banco?.codigo,
+    value: bancoId,
   };
 
   TextTipoCuenta_copy.value = {
-    label: row.tipo.codigo,
-    value: row.tipo._id,
+    label: row.tipo?.codigo,
+    value: tipoId,
   };
 };
 
@@ -305,28 +311,28 @@ const checkStatusInputs = () => {
 
 /* Variables del diálogo */
 const dialog = ref(false);
-const backdropFilter = ref(null);
+const backdropFilter = ref<any>(null);
 const list = STRINGS.OpacityDialog;
 const Title = ref('Cuenta');
 
 // Campos Originales
-const TextBanco = ref({});
+const TextBanco = ref<any>({});
 const TextIdBanco = ref('');
 const TextTitularCuenta = ref('');
 const TextCuenta = ref('');
 const TextIdTipoCuenta = ref('');
-const TextTipoCuenta = ref({});
+const TextTipoCuenta = ref<any>({});
 const Textid = ref('');
 
 // Campos Copias (para detectar cambios)
-const TextBanco_copy = ref({});
+const TextBanco_copy = ref<any>({});
 const TextTitularCuenta_copy = ref('');
 const TextCuenta_copy = ref('');
-const TextTipoCuenta_copy = ref({});
+const TextTipoCuenta_copy = ref<any>({});
 
 /* Referencia del campo key */
-const textCuenta = ref(null);
-const textTipoCuenta = ref(null);
+const textCuenta = ref<any>(null);
+const textTipoCuenta = ref<any>(null);
 
 /* Referencia del botón de enviar datos */
 const disabledBtnSave = ref(STRINGS.desabilitar);

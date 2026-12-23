@@ -103,35 +103,56 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, onBeforeMount, watch } from 'vue';
 import { STRINGS } from 'utils/string.js';
-import CheckBankAccount from 'utils/utils_axios/entity/CheckBankAccount';
-import FormatCardNumberBank from 'utils/utils_axios/entity/FormatCardNumberBank';
+import FormatCardNumberBank from 'src/utils/utils_axios/entity/FormatCardNumberBank';
 import { expRegulares } from 'src/utils/expresiones_regulares';
-import getNomenclator from 'src/utils/utils_axios/nomencladores/getNomenclator';
 import validaciones_generales from 'src/utils/validaciones_generales';
-import { useApi } from 'src/composables/useApi';
 import { useNotify } from 'src/utils/notify/notify.js';
+import { CuentaService } from 'src/services/manage/cuenta.service';
+import { CatalogoService } from 'src/services/nomenclador/catalogo.service';
 
 /* =================================================== */
 /*  ===== DECLARACIONES REF ===== */
 /* =================================================== */
 const { notify_success, notify_error } = useNotify();
-const { postData, fetchData } = useApi();
+
+interface SelectOption {
+  label: string;
+  value: string;
+}
 
 /**
  * Carga todos los bancos disponibles para el select
  */
 const LoadBank = async () => {
-  optionsBanco.value = await getNomenclator.LoadBank();
+  try {
+    const bancos = await CatalogoService.getBancos();
+    optionsBanco.value = bancos.map((element) => ({
+      label: element.codigo,
+      value: element.id ?? element._id ?? '',
+    }));
+  } catch (error) {
+    console.error('Error al cargar bancos:', error);
+    optionsBanco.value = [];
+  }
 };
 
 /**
  * Carga todos los tipos de cuenta disponibles para el select
  */
 const LoadTypeAccount = async () => {
-  optionsAccount.value = await getNomenclator.LoadTypeAccount();
+  try {
+    const tipos = await CatalogoService.getTiposCuenta();
+    optionsAccount.value = tipos.map((element) => ({
+      label: element.codigo ?? element.nombre,
+      value: element.id ?? element._id ?? '',
+    }));
+  } catch (error) {
+    console.error('Error al cargar los tipos de cuenta:', error);
+    optionsAccount.value = [];
+  }
 };
 
 onBeforeMount(() => {
@@ -146,13 +167,8 @@ const emit = defineEmits(['ActualizarTabla']);
  * @returns {Promise<boolean>} true si existe duplicado, false si está disponible
  */
 const CheckAccount = async () => {
-  // Verificar si la cuenta existe, pertence a un banco exacto y es el mismo tipo de cuenta
-  const Account = await CheckBankAccount(
-    TextBanco.value['value'], //Id de Banco
-    await FormatCardNumberBank(TextCuenta.value), //Numero de cuenta bancaria
-    fetchData, //USE-API
-  );
-  return Account;
+  const numero = await FormatCardNumberBank(TextCuenta.value);
+  return await CuentaService.existsByNumeroBanco(numero, String(TextBanco.value?.value ?? ''));
 };
 
 /**
@@ -165,33 +181,29 @@ const SendData = async () => {
       const newItem = {
         titular: TextTitularCuenta.value,
         numero: await FormatCardNumberBank(TextCuenta.value),
-        banco_id: String(TextBanco.value['value']),
-        tipo_id: String(TextTipoCuenta.value['value']),
+        banco_id: String(TextBanco.value?.value ?? ''),
+        tipo_id: String(TextTipoCuenta.value?.value ?? ''),
       };
 
-      //Petición al API
-      const { data, error } = await postData(STRINGS.urlApiCuenta, newItem); // POST /items
+      try {
+        await CuentaService.create(newItem);
 
-      //Se evalua si hay un error o no se devuelve nada del API
-      if (data && !error) {
         // Mostrar alerta positiva de éxito
         notify_success(`${Title.value} ${STRINGS.successAdd}`);
         emit('ActualizarTabla', true);
-        dialog.value = false; //Se cierra el dialogo-formulario
-        Reset(); //Limpia todos los campos del formulario
-        return;
-      } else {
+        Reset();
+      } catch (error) {
         // Mostrar alerta de error
         console.error(STRINGS.errorAdd, error);
         notify_error(`${STRINGS.errorAdd} ${Title.value} `);
         dialog.value = true;
-        return;
       }
+      return;
     }
 
     /* Mostrar alerta de error, por entrar un numero de cuenta ya existente para un banco específico*/
     notify_error(STRINGS.cardBankrepeat);
-    textCuenta.value.focus();
+    textCuenta.value?.focus();
     return;
   }
 };
@@ -255,22 +267,22 @@ const checkStatusInputs = () => {
 //ref dialog
 const dialog = ref(false);
 const list = STRINGS.OpacityDialog;
-const backdropFilter = ref(null);
+const backdropFilter = ref<any>(null);
 const Title = ref('Cuenta');
 
 //Variables
-const TextBanco = ref('');
+const TextBanco = ref<any>('');
 const TextTitularCuenta = ref('');
 const TextCuenta = ref('');
-const TextTipoCuenta = ref('');
-const optionsBanco = ref([]);
-const optionsAccount = ref([]);
+const TextTipoCuenta = ref<any>('');
+const optionsBanco = ref<SelectOption[]>([]);
+const optionsAccount = ref<SelectOption[]>([]);
 
 //ref
-const textBanco = ref(null);
-const textTitularCuenta = ref(null);
-const textCuenta = ref(null);
-const textTipoCuenta = ref(null);
+const textBanco = ref<any>(null);
+const textTitularCuenta = ref<any>(null);
+const textCuenta = ref<any>(null);
+const textTipoCuenta = ref<any>(null);
 
 //ref Btn save
 const disabledBtnSave = ref(STRINGS.desabilitar);
