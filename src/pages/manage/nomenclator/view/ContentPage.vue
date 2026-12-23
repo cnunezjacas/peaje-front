@@ -1,7 +1,7 @@
 <template>
   <q-page>
     <div>
-      <TabsNomenclator class="content-page" ref="tabs_nomenclator_ref" />
+      <TabsManager class="content-page" ref="tabs_nomenclator_ref" :config="NOMENCLATOR_TABS" />
     </div>
 
     <!-- Usar transition para animación controlada -->
@@ -19,7 +19,8 @@
 <script setup>
 import { ref, onBeforeUpdate, onMounted, nextTick } from 'vue';
 
-import TabsNomenclator from 'src/pages/manage/tabs/TabsNomenclator.vue';
+import TabsManager from 'src/pages/manage/tabs/TabsManager.vue';
+import { NOMENCLATOR_TABS } from 'src/config/nomenclatorTabs';
 
 //Const REF
 const showSpinner = ref(true);

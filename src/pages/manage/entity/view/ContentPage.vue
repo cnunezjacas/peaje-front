@@ -2,7 +2,7 @@
   <q-page>
     <!-- Contenido principal (siempre renderizado, pero oculto visualmente si se prefiere) -->
     <div>
-      <TabsEntity ref="tabs_entity_ref" />
+      <TabsManager ref="tabs_entity_ref" :config="ENTITY_TABS" />
     </div>
 
     <!-- 🔥 SPINNER DE CARGA CENTRALIZADO -->
@@ -22,7 +22,8 @@
 <script setup lang="ts">
 import { ref, onBeforeUpdate, onMounted, nextTick } from 'vue'
 
-import TabsEntity from 'src/pages/manage/tabs/TabsEntity.vue'
+import TabsManager from 'src/pages/manage/tabs/TabsManager.vue'
+import { ENTITY_TABS } from 'src/config/entityTabs'
 
 //Const REF
 const showSpinner = ref(true)

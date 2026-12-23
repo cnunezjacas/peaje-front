@@ -2,7 +2,7 @@
   <q-page>
     <!-- Contenido principal (siempre renderizado, pero oculto visualmente si se prefiere) -->
     <div>
-      <TabsStore ref="tabs_store_ref" />
+      <TabsManager ref="tabs_store_ref" :config="STORE_TABS" />
     </div>
 
 
@@ -21,7 +21,8 @@
 <script setup>
 import { ref, onBeforeUpdate, onMounted, nextTick } from 'vue'
 
-import TabsStore from 'src/pages/manage/tabs/TabsStore.vue'
+import TabsManager from 'src/pages/manage/tabs/TabsManager.vue'
+import { STORE_TABS } from 'src/config/storeTabs'
 
 //Const REF
 const showSpinner = ref(true)
