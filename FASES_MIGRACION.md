@@ -1,6 +1,6 @@
 # FASES_MIGRACION.md — Plan de migración a TypeScript de `vialidad-peaje`
 
-> Última actualización: 2026-12-23 (Fase 8 completada).
+> Última actualización: 2026-12-23 (Pre-Fases de navegación dinámica completadas).
 > Documento de seguimiento del orden de migración del front (fork `peaje-front`).
 > El detalle de cada fase ejecutada está en `AGENT_CONTEXT.md` (sección **Registro de cambios**).
 
@@ -19,6 +19,8 @@
 | Pestañas | ✅ Hecho | `TabsManager` genérico y configuración por módulo (pre-Fase 7) |
 | Fase 7 | ✅ Hecha | Módulo Almacén (tarjetas, proveedor, recepción) |
 | Fase 8 | ✅ Hecha | Componentes compartidos, layouts, páginas y utilidades restantes |
+| Navegación A | ✅ Hecha | Configuración `navigation.ts` y rutas dinámicas |
+| Navegación B | ✅ Hecha | Menú dinámico desde configuración y limpieza |
 | Fase 9 | ⏳ Pendiente | Calidad: tests, CI, roles, TS estricto y limpieza |
 
 Reglas acordadas:
@@ -104,6 +106,18 @@ Reglas acordadas:
 - Layouts y navegación en TS: `MenuItems.vue`, `TreeItems.vue` y `PrincipalNavLeft.vue`, con el tipo `MenuItem` (`src/types/menu.ts`).
 - Páginas en TS: `AutoBreadcrumbs.vue`, `PhoneNumberInput.vue` y `nomenclator/view/ContentPage.vue`.
 - Resultado: todo `.vue` con script usa `lang="ts"`; el único `.js` de `src/` es `utils/string.js`. Sin usos de `useApi` en componentes.
+- Verificación: `npx vue-tsc --noEmit`, `npm run lint` y `npm run build` en 0. Sin prueba en navegador.
+
+### Pre-Fase Navegación A — Configuración y rutas dinámicas ✅
+- Nuevos `src/types/navigation.ts` y `src/config/navigation.ts` con `NAVIGATION` como fuente única (grupos, subgrupos, separadores y módulos con `id`, `label`, `icon`, `view` y `breadcrumb` opcional) usando las claves existentes de `STRINGS`.
+- `getModuleRoutes()` genera las rutas hijas de `MainLayout` con `meta` (breadcrumb, icono `post_add`, `requiresAuth`) y carga diferida del `ContentPage.vue` del dominio (`nomenclator`, `entity`, `store`).
+- `src/router/routes.ts` conserva login, inicio, ayuda, configuración y 404; las 22 rutas de módulos salen de la configuración.
+- Verificación: `npx vue-tsc --noEmit`, `npm run lint` y `npm run build` en 0.
+
+### Pre-Fase Navegación B — Menú dinámico y limpieza ✅
+- `src/layouts/MainLayout.vue` usa `getMenuItems()` en el drawer y en el dropdown; se eliminó el arreglo manual `linksNavLeft` y el uso de `UtilsIcons` en el layout.
+- `src/components/PrincipalNavLeft.vue` y `src/layouts/TreeItems.vue` no navegan cuando el item no tiene `id`.
+- Resultado: añadir un módulo requiere un nodo en `src/config/navigation.ts` y su entrada en el `*Tabs.ts` del dominio; no se tocan `routes.ts` ni `MainLayout.vue`.
 - Verificación: `npx vue-tsc --noEmit`, `npm run lint` y `npm run build` en 0. Sin prueba en navegador.
 
 ---
