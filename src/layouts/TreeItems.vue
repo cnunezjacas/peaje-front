@@ -59,7 +59,8 @@ function handleClick() {
 }
 
 // Función para realizar la navegación
-function navigateTo(id: string) {
+function navigateTo(id?: string) {
+  if (!id) return;
   emit('navigate', id);
 }
 

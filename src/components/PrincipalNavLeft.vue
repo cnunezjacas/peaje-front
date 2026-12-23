@@ -80,7 +80,7 @@ const handleItemClick = async (item: MenuItem) => {
   emit('nav-clicked', item);
   if (item.children && item.children.length) {
     // Item padre: solo expande/contrae, no navega
-  } else {
+  } else if (item.id) {
     ItemTab.value = item;
     void router.push('/' + item.id);
   }
