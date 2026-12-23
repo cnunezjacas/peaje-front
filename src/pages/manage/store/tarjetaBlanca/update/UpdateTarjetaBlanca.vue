@@ -7,7 +7,7 @@
             <q-icon name="note_add" />
           </span>
           <span class="icon-text">{{
-            imports.JoinCamelCase(STRINGS.tarjeta_blancaLowercase, true).toUpperCase()
+            imports.JoinCamelCase(STRINGS.tarjeta_blancaLowercase).toUpperCase()
           }}</span>
         </q-card-section>
 
@@ -143,24 +143,34 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, watch } from 'vue';
 import { STRINGS } from 'utils/string.js';
 import { expRegulares } from 'src/utils/expresionesRegulares';
 import validaciones_generales from 'src/utils/validacionesGenerales';
 import imports from 'src/utils/imports';
-import CheckField from 'src/utils/utilsAxios/nomencladores/checkField.js';
 import { useNotify } from 'src/utils/notify/notify.js';
-import getNomenclator from 'src/utils/utilsAxios/nomencladores/getNomenclator';
-import { useApi } from 'src/composables/useApi';
+import { CatalogoService } from 'src/services/nomenclador/catalogo.service';
+import { TarjetaBlancaService } from 'src/services/manage/tarjetaBlanca.service';
+import type {
+  CostoTarjetaBlanca,
+  CostoTarjetaBlancaPayload,
+  TarjetaBlanca,
+  TarjetaBlancaPayload,
+} from 'src/types/tarjetaBlanca';
 
 /* =================================================== */
 /*  ===== DECLARACIONES ===== */
 /* =================================================== */
 const { notify_success, notify_error } = useNotify();
-const { patchData, fetchData } = useApi();
 
 const emit = defineEmits(['ActualizarTabla']);
+
+interface CoinOption {
+  label: string;
+  value: string;
+  tasa: number;
+}
 
 /* =================================================== */
 /*  ===== FUNCIONES DE MONEDAS ===== */
@@ -170,12 +180,21 @@ const emit = defineEmits(['ActualizarTabla']);
  * Carga las monedas disponibles desde el API
  */
 const LoadCoins = async () => {
-  const monedas = await getNomenclator.loadCoins();
-  optionsCoins.value = monedas;
+  try {
+    const monedas = await CatalogoService.getMonedas();
+    optionsCoins.value = monedas.map((moneda) => ({
+      label: moneda.siglas,
+      value: moneda.id ?? moneda._id ?? '',
+      tasa: moneda.tasa,
+    }));
+  } catch (error) {
+    console.error('Error al cargar monedas:', error);
+    optionsCoins.value = [];
+  }
 
   // Inicializar el objeto de costos con 0 para cada moneda
-  monedas.forEach((coin) => {
-    if (coin.label === 'CUP') costosPorMoneda.value[coin.value] = valor_CUP.value;
+  optionsCoins.value.forEach((coin) => {
+    if (coin.label === 'CUP') costosPorMoneda.value[coin.value] = Number(valor_CUP.value);
     else costosPorMoneda.value[coin.value] = 0;
   });
 };
@@ -193,14 +212,14 @@ const calcularOtrasMonedas = () => {
   if (!cupMoneda) return;
 
   // Obtener el valor ingresado en CUP
-  valor_CUP.value = parseFloat(costosPorMoneda.value[cupMoneda.value]) || 0;
+  valor_CUP.value = parseFloat(String(costosPorMoneda.value[cupMoneda.value])) || 0;
 
   // Calcular los valores de las otras monedas
   optionsCoins.value.forEach((coin) => {
     if (coin.label !== 'CUP') {
-      const tasa = parseFloat(coin.tasa) || 1;
+      const tasa = parseFloat(String(coin.tasa)) || 1;
       // Si CUP = 300 y USD tasa = 300, entonces USD = 300/300 = 1
-      const valorCalculado = valor_CUP.value / tasa;
+      const valorCalculado = Number(valor_CUP.value) / tasa;
       costosPorMoneda.value[coin.value] = parseFloat(valorCalculado.toFixed(4));
     }
   });
@@ -210,12 +229,12 @@ const calcularOtrasMonedas = () => {
  * Construye el array de costos para enviar al backend
  * Transforma el objeto {moneda_id: valor} en [{moneda_id, costo}]
  */
-const construirCostosArray = () => {
+const construirCostosArray = (): CostoTarjetaBlancaPayload[] => {
   return Object.entries(costosPorMoneda.value)
-    .filter(([, valor]) => valor !== null && valor !== undefined && valor > 0)
+    .filter(([, valor]) => valor !== null && valor !== undefined && Number(valor) > 0)
     .map(([moneda_id, costo]) => ({
       moneda_id: moneda_id,
-      costo: parseFloat(costo),
+      costo: parseFloat(String(costo)),
     }));
 };
 
@@ -225,9 +244,7 @@ const construirCostosArray = () => {
 
 /* función para verificar si un valor existe en la API */
 const CheckCode = async () => {
-  const url = STRINGS.urlApiTarjetaBlanca;
-  const result = await CheckField(url, STRINGS.codigoBD, TextCodigoProducto_TB.value, fetchData);
-  return result;
+  return await TarjetaBlancaService.existsByCodigo(TextCodigoProducto_TB.value);
 };
 
 /* Comprueba que existan cambios y que el código key no sea repetido */
@@ -238,7 +255,7 @@ const CheckData = async () => {
       if (await CheckCode()) {
         // Mostrar mensaje de error o alertar al usuario
         notify_error(STRINGS.codigoRepetido);
-        return textCodigoProducto_TB.value.focus();
+        return textCodigoProducto_TB.value?.focus();
       } else {
         SendData();
       }
@@ -252,7 +269,7 @@ const CheckData = async () => {
  * Función de procesado de Datos - Envía al backend
  */
 const SendData = async () => {
-  const updateItem = {
+  const updateItem: TarjetaBlancaPayload = {
     codigo: TextCodigoProducto_TB.value, // Mapeado a codigo
     descripcion: TextDescripcion_TB.value,
     balance: parseFloat(TextBalance.value) || 0,
@@ -261,15 +278,7 @@ const SendData = async () => {
   };
 
   try {
-    const { data, error } = await patchData(
-      `${STRINGS.urlApiTarjetaBlanca}/${_id.value}`,
-      updateItem,
-    );
-
-    if (error || !data) {
-      notify_error(`${STRINGS.errorEdit} ${STRINGS.name_tarjeta_blanca}`);
-      return;
-    }
+    await TarjetaBlancaService.update(_id.value, updateItem);
 
     notify_success(`${STRINGS.name_tarjeta_blanca} ${STRINGS.successEdit}`);
     emit('ActualizarTabla', true);
@@ -284,14 +293,14 @@ const SendData = async () => {
 /**
  * Función que levanta el dialogo
  */
-const getUpDialogEdit = async (row) => {
+const getUpDialogEdit = async (row: TarjetaBlanca) => {
   backdropFilter.value = list;
   dialog.value = true;
 
   TextCodigoProducto_TB.value = row.codigo;
-  TextBalance.value = row.balance;
-  TextDescripcion_TB.value = row.descripcion;
-  TextSam_TB.value = row.sam;
+  TextBalance.value = row.balance != null ? String(row.balance) : '';
+  TextDescripcion_TB.value = row.descripcion || '';
+  TextSam_TB.value = row.sam ?? false;
   _id.value = row.id;
 
   /* Asignación de copias */
@@ -323,11 +332,11 @@ const Reset = () => {
   });
 };
 
-const CapturarValorCUP = async (costos) => {
-  let result;
+const CapturarValorCUP = async (costos?: CostoTarjetaBlanca[]): Promise<number | ''> => {
+  let result: number | '' = '';
 
-  costos.forEach((element) => {
-    if (element.moneda.siglas == 'CUP') result = element.costo;
+  costos?.forEach((element) => {
+    if (element.moneda?.siglas == 'CUP') result = Number(element.costo);
   });
 
   return result;
@@ -388,30 +397,30 @@ const checkStatusInputs = () => {
 // Ref dialogo
 const dialog = ref(false);
 const list = STRINGS.OpacityDialog;
-const refDialogoAdd = ref(null);
-const backdropFilter = ref(null);
+const refDialogoAdd = ref<any>(null);
+const backdropFilter = ref<string | null>(null);
 
 // Ref Variables
 const TextCodigoProducto_TB = ref('');
 const TextBalance = ref('');
-const TextSam_TB = ref();
+const TextSam_TB = ref(false);
 const TextDescripcion_TB = ref('');
 const _id = ref('');
-const valor_CUP = ref('');
+const valor_CUP = ref<number | string>('');
 
 /* REFERENCIAS COPIAS */
 const TextCodigoProducto_TB_copy = ref('');
 const TextBalance_copy = ref('');
-const TextSam_TB_copy = ref();
+const TextSam_TB_copy = ref(false);
 const TextDescripcion_TB_copy = ref('');
-const valor_CUP_copy = ref('');
+const valor_CUP_copy = ref<number | string>('');
 
 /* REFERENCIAS de campo */
-const textCodigoProducto_TB = ref(null);
+const textCodigoProducto_TB = ref<any>(null);
 
 //  Refs para manejo de monedas
-const optionsCoins = ref([]);
-const costosPorMoneda = ref({}); // { [moneda_id]: valor }
+const optionsCoins = ref<CoinOption[]>([]);
+const costosPorMoneda = ref<Record<string, number>>({}); // { [moneda_id]: valor }
 
 // Ref BtnSave
 const disabledBtnSave = ref(STRINGS.desabilitar);

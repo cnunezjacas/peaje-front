@@ -52,6 +52,9 @@ const UtilsDelete = (category: string, row: Record<string, any>): string => {
     case STRINGS.proveedorLowercase:
       return row.nombre;
 
+    case STRINGS.recepcion_de_tarjeta_blancaLowercase:
+      return row.numero;
+
     default:
       return '';
   }

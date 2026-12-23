@@ -7,7 +7,7 @@
             <q-icon name="note_add" />
           </span>
           <span class="icon-text">{{
-            imports.JoinCamelCase(STRINGS.tarjeta_blancaLowercase, true).toUpperCase()
+            imports.JoinCamelCase(STRINGS.tarjeta_blancaLowercase).toUpperCase()
           }}</span>
         </q-card-section>
 
@@ -143,30 +143,38 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, watch, onBeforeMount } from 'vue';
 import { STRINGS } from 'utils/string.js';
 import { expRegulares } from 'src/utils/expresionesRegulares';
 import validaciones_generales from 'src/utils/validacionesGenerales';
 import imports from 'src/utils/imports';
-import CheckField from 'src/utils/utilsAxios/nomencladores/checkField.js';
 import { useNotify } from 'src/utils/notify/notify.js';
-import getNomenclator from 'src/utils/utilsAxios/nomencladores/getNomenclator';
-import { useApi } from 'src/composables/useApi';
+import { CatalogoService } from 'src/services/nomenclador/catalogo.service';
+import { TarjetaBlancaService } from 'src/services/manage/tarjetaBlanca.service';
+import type {
+  CostoTarjetaBlancaPayload,
+  TarjetaBlancaPayload,
+} from 'src/types/tarjetaBlanca';
 
 /* =================================================== */
 /*  ===== DECLARACIONES ===== */
 /* =================================================== */
 const { notify_success, notify_error } = useNotify();
-const { postData, fetchData } = useApi();
 
 const emit = defineEmits(['ActualizarTabla']);
+
+interface CoinOption {
+  label: string;
+  value: string;
+  tasa: number;
+}
 
 // Ref dialogo
 const dialog = ref(false);
 const list = STRINGS.OpacityDialog;
-const refDialogoAdd = ref(null);
-const backdropFilter = ref(null);
+const refDialogoAdd = ref<any>(null);
+const backdropFilter = ref<string | null>(null);
 
 // Ref Variables
 const TextCodigoProducto_TB = ref('');
@@ -174,11 +182,11 @@ const TextBalance = ref('');
 const TextSam_TB = ref(false);
 const TextDescripcion_TB = ref('');
 
-const textCodigoProducto_TB = ref(null);
+const textCodigoProducto_TB = ref<any>(null);
 
-//  Refs para manejo de monedas
-const optionsCoins = ref([]);
-const costosPorMoneda = ref({}); // { [moneda_id]: valor }
+// Refs para manejo de monedas
+const optionsCoins = ref<CoinOption[]>([]);
+const costosPorMoneda = ref<Record<string, number>>({}); // { [moneda_id]: valor }
 
 // Ref BtnSave
 const disabledBtnSave = ref(STRINGS.desabilitar);
@@ -191,11 +199,20 @@ const disabledBtnSave = ref(STRINGS.desabilitar);
  * Carga las monedas disponibles desde el API
  */
 const LoadCoins = async () => {
-  const monedas = await getNomenclator.loadCoins();
-  optionsCoins.value = monedas;
+  try {
+    const monedas = await CatalogoService.getMonedas();
+    optionsCoins.value = monedas.map((moneda) => ({
+      label: moneda.siglas,
+      value: moneda.id ?? moneda._id ?? '',
+      tasa: moneda.tasa,
+    }));
+  } catch (error) {
+    console.error('Error al cargar monedas:', error);
+    optionsCoins.value = [];
+  }
 
   // Inicializar el objeto de costos con 0 para cada moneda
-  monedas.forEach((coin) => {
+  optionsCoins.value.forEach((coin) => {
     costosPorMoneda.value[coin.value] = 0;
   });
 };
@@ -213,12 +230,12 @@ const calcularOtrasMonedas = () => {
   if (!cupMoneda) return;
 
   // Obtener el valor ingresado en CUP
-  const valorCUP = parseFloat(costosPorMoneda.value[cupMoneda.value]) || 0;
+  const valorCUP = parseFloat(String(costosPorMoneda.value[cupMoneda.value])) || 0;
 
   // Calcular los valores de las otras monedas
   optionsCoins.value.forEach((coin) => {
     if (coin.label !== 'CUP') {
-      const tasa = parseFloat(coin.tasa) || 1;
+      const tasa = parseFloat(String(coin.tasa)) || 1;
       // Si CUP = 300 y USD tasa = 300, entonces USD = 300/300 = 1
       const valorCalculado = valorCUP / tasa;
       costosPorMoneda.value[coin.value] = parseFloat(valorCalculado.toFixed(4));
@@ -230,12 +247,12 @@ const calcularOtrasMonedas = () => {
  * Construye el array de costos para enviar al backend
  * Transforma el objeto {moneda_id: valor} en [{moneda_id, costo}]
  */
-const construirCostosArray = () => {
+const construirCostosArray = (): CostoTarjetaBlancaPayload[] => {
   return Object.entries(costosPorMoneda.value)
-    .filter(([, valor]) => valor !== null && valor !== undefined && valor > 0)
+    .filter(([, valor]) => valor !== null && valor !== undefined && Number(valor) > 0)
     .map(([moneda_id, costo]) => ({
       moneda_id: moneda_id,
-      costo: parseFloat(costo),
+      costo: parseFloat(String(costo)),
     }));
 };
 
@@ -245,9 +262,7 @@ const construirCostosArray = () => {
 
 /* función para verificar si un valor existe en la API */
 const CheckCode = async () => {
-  const url = STRINGS.urlApiTarjetaBlanca;
-  const result = await CheckField(url, STRINGS.codigoBD, TextCodigoProducto_TB, fetchData);
-  return result;
+  return await TarjetaBlancaService.existsByCodigo(TextCodigoProducto_TB.value);
 };
 
 /**
@@ -258,10 +273,10 @@ const SendData = async () => {
     if (await CheckCode()) {
       // Mostrar mensaje de error o alertar al usuario
       notify_error(STRINGS.codigoRepetido);
-      textCodigoProducto_TB.value.focus();
+      textCodigoProducto_TB.value?.focus();
       return;
     } else {
-      const newItem = {
+      const newItem: TarjetaBlancaPayload = {
         codigo: TextCodigoProducto_TB.value, // Mapeado a codigo
         descripcion: TextDescripcion_TB.value,
         balance: parseFloat(TextBalance.value) || 0,
@@ -270,12 +285,7 @@ const SendData = async () => {
       };
 
       try {
-        const { data, error } = await postData(STRINGS.urlApiTarjetaBlanca, newItem);
-
-        if (error || !data) {
-          notify_error(`${STRINGS.errorAdd} ${STRINGS.name_tarjeta_blanca}`);
-          return;
-        }
+        await TarjetaBlancaService.create(newItem);
 
         notify_success(`${STRINGS.name_tarjeta_blanca} ${STRINGS.successAdd}`);
         emit('ActualizarTabla', true);
@@ -346,9 +356,6 @@ const InputRegularExpressions = () => {
  * Función para comprobar los campos y habilitar botón GUARDAR
  */
 const checkStatusInputs = () => {
-  /*   console.log('InputEmpty() :', InputEmpty());
-  console.log('InputRegularExpressions() :', InputRegularExpressions()); */
-
   const isValid = InputEmpty() && InputRegularExpressions();
   disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
   return disabledBtnSave.value;

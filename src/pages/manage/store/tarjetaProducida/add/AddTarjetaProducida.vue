@@ -7,7 +7,7 @@
             <q-icon name="note_add" />
           </span>
           <span class="icon-text">{{
-            imports.JoinCamelCase(STRINGS.tarjeta_producidaLowercase, true).toUpperCase()
+            imports.JoinCamelCase(STRINGS.tarjeta_producidaLowercase).toUpperCase()
           }}</span>
         </q-card-section>
 
@@ -22,7 +22,7 @@
                 :rules="validaciones_generales.rulesUppercaseAndNumber"
                 type="text"
                 :label="STRINGS.code"
-                @update:model-value="TextCodigo_TP = TextCodigo_TP.toUpperCase()"
+                @update:model-value="onCodigoInput"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -219,70 +219,78 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, watch, onBeforeMount } from 'vue';
 import { STRINGS } from 'utils/string.js';
 import { expRegulares } from 'src/utils/expresionesRegulares';
 import validaciones_generales from 'src/utils/validacionesGenerales';
 import imports from 'src/utils/imports';
-import CheckField from 'src/utils/utilsAxios/nomencladores/checkField.js';
 import { useNotify } from 'src/utils/notify/notify.js';
-import getNomenclator from 'src/utils/utilsAxios/nomencladores/getNomenclator';
-import { useApi } from 'src/composables/useApi';
+import { CatalogoService } from 'src/services/nomenclador/catalogo.service';
+import { TarjetaProducidaService } from 'src/services/manage/tarjetaProducida.service';
+import type {
+  CategoriaTarjeta,
+  ModeloTarjeta,
+  TarjetaProducidaPayload,
+} from 'src/types/tarjetaProducida';
 
 /* =================================================== */
 /*  ===== DECLARACIONES ===== */
 /* =================================================== */
 const { notify_success, notify_error } = useNotify();
-const { postData, fetchData } = useApi();
 
 const emit = defineEmits(['ActualizarTabla']);
+
+interface SelectOption {
+  label: string;
+  value: string;
+}
 
 // Ref dialogo
 const dialog = ref(false);
 const list = STRINGS.OpacityDialog;
-const refDialogoAdd = ref(null);
-const backdropFilter = ref(null);
+const refDialogoAdd = ref<any>(null);
+const backdropFilter = ref<string | null>(null);
 
 // Ref Variables
 const TextCodigo_TP = ref('');
 const TextDescripcion_TP = ref('');
-const SelectModelo_TP = ref(null);
-const SelectCategoria_TP = ref(null);
+const SelectModelo_TP = ref<ModeloTarjeta | null>(null);
+const SelectCategoria_TP = ref<CategoriaTarjeta | null>(null);
 const TextBalance_TP = ref('');
 const TextPrecioVenta_TP = ref('');
-const SelectMoneda_TP = ref(null);
+const SelectMoneda_TP = ref<string | null>(null);
 const TextAnverso_TP = ref('');
 const TextFicheroChip_TP = ref('');
-const TextBIN_TP = ref('');
+const TextBIN_TP = ref<string | null>(null);
 const CheckExpira_TP = ref(false);
 const CheckMostrarMoneda_TP = ref(false);
 const CheckImporte_TP = ref(false);
 const CheckSam_TP = ref(false);
 
-const textCodigo_TP = ref(null);
+const textCodigo_TP = ref<any>(null);
 
 // Refs para manejo de monedas
-const optionsCoins = ref([]);
+const optionsCoins = ref<SelectOption[]>([]);
 
 // Opciones de los enums
-const opcionesModelo = ref([
+const opcionesModelo: { label: string; value: ModeloTarjeta }[] = [
   { label: 'Cliente', value: 'CLIENTE' },
   { label: 'Llave', value: 'LLAVE' },
   { label: 'Operador', value: 'OPERADOR' },
-]);
+];
 
-const opcionesCategoria = ref([
+const opcionesCategoria: { label: string; value: CategoriaTarjeta }[] = [
   { label: 'Tarjeta de Cliente Abonado', value: 'ABONADO' },
   { label: 'Tarjeta de Cliente Abonado Local', value: 'ABONADO_LOCAL' },
   { label: 'Tarjeta Cliente Exento', value: 'EXENTO' },
-]);
+];
 
-const opcionesBin = ref([
+const opcionesBin: SelectOption[] = [
   { label: 'Opción 1', value: 'Op1' },
   { label: 'Opción 2', value: 'Op2' },
   { label: 'Opción 3', value: 'Op3' },
-]);
+];
 
 // Ref BtnSave
 const disabledBtnSave = ref(STRINGS.desabilitar);
@@ -295,18 +303,29 @@ const disabledBtnSave = ref(STRINGS.desabilitar);
  * Carga las monedas disponibles desde el API
  */
 const LoadCoins = async () => {
-  optionsCoins.value = await getNomenclator.loadCoins();
+  try {
+    const monedas = await CatalogoService.getMonedas();
+    optionsCoins.value = monedas.map((moneda) => ({
+      label: moneda.siglas,
+      value: moneda.id ?? moneda._id ?? '',
+    }));
+  } catch (error) {
+    console.error('Error al cargar monedas:', error);
+    optionsCoins.value = [];
+  }
 };
 
 /* =================================================== */
 /*  ===== FUNCIONES DEL FORMULARIO ===== */
 /* =================================================== */
 
+const onCodigoInput = (value: string | number | null) => {
+  TextCodigo_TP.value = String(value ?? '').toUpperCase();
+};
+
 /* función para verificar si un valor existe en la API */
 const CheckCode = async () => {
-  const url = STRINGS.urlApiTarjetaProducida;
-  const result = await CheckField(url, STRINGS.codigoBD, TextCodigo_TP, fetchData);
-  return result;
+  return await TarjetaProducidaService.existsByCodigo(TextCodigo_TP.value);
 };
 
 /**
@@ -316,10 +335,12 @@ const SendData = async () => {
   if (checkStatusInputs() != STRINGS.desabilitar) {
     if (await CheckCode()) {
       notify_error(STRINGS.codigoRepetido);
-      textCodigo_TP.value.focus();
+      textCodigo_TP.value?.focus();
       return;
     } else {
-      const newItem = {
+      if (!SelectModelo_TP.value || !SelectCategoria_TP.value || !SelectMoneda_TP.value) return;
+
+      const newItem: TarjetaProducidaPayload = {
         codigo: TextCodigo_TP.value,
         descripcion: TextDescripcion_TP.value,
         modelo: SelectModelo_TP.value,
@@ -337,12 +358,7 @@ const SendData = async () => {
       };
 
       try {
-        const { data, error } = await postData(STRINGS.urlApiTarjetaProducida, newItem);
-
-        if (error || !data) {
-          notify_error(`${STRINGS.errorAdd} ${STRINGS.name_tarjeta_producida}`);
-          return;
-        }
+        await TarjetaProducidaService.create(newItem);
 
         notify_success(`${STRINGS.name_tarjeta_producida} ${STRINGS.successAdd}`);
         emit('ActualizarTabla', true);

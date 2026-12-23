@@ -7,7 +7,7 @@
             <q-icon name="edit" />
           </span>
           <span class="icon-text">
-            {{ imports.JoinCamelCase(STRINGS.proveedorLowercase, true).toUpperCase() }}
+            {{ imports.JoinCamelCase(STRINGS.proveedorLowercase).toUpperCase() }}
           </span>
         </q-card-section>
 
@@ -68,51 +68,45 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue';
 import { STRINGS } from 'utils/string.js';
 import validaciones_generales from 'src/utils/validacionesGenerales';
 import imports from 'src/utils/imports';
 import { useNotify } from 'src/utils/notify/notify.js';
-import { useApi } from 'src/composables/useApi';
 import { expRegulares } from 'src/utils/expresionesRegulares';
+import { ProveedorService } from 'src/services/manage/proveedor.service';
+import type { Proveedor, ProveedorPayload } from 'src/types/proveedor';
 
 const { notify_success, notify_error } = useNotify();
-const { patchData } = useApi();
 
 const emit = defineEmits(['ActualizarTabla']);
 
 const dialog = ref(false);
 const list = STRINGS.OpacityDialog;
-const refDialogoUpdate = ref(null);
-const backdropFilter = ref(null);
+const refDialogoUpdate = ref<any>(null);
+const backdropFilter = ref<string | null>(null);
 
-const TextCodigo = ref(null);
-const TextNombre = ref(null);
-const TextId = ref(null);
-const textCodigo = ref(null);
+const TextCodigo = ref<number | string | null>(null);
+const TextNombre = ref('');
+const TextId = ref('');
+const textCodigo = ref<any>(null);
 
 /* Copias */
-const TextCodigo_copy = ref(null);
-const TextNombre_copy = ref(null);
+const TextCodigo_copy = ref<number | string | null>(null);
+const TextNombre_copy = ref('');
 
 const disabledBtnSave = ref(STRINGS.desabilitar);
 
 const SendData = async () => {
   if (checkStatusInputs() != STRINGS.desabilitar) {
-    const updateItem = {
+    const updateItem: ProveedorPayload = {
       codigo: String(TextCodigo.value),
       nombre: TextNombre.value.trim(),
     };
 
     try {
-      const url = `${STRINGS.urlApiProveedor}/${TextId.value}`;
-      const { data, error } = await patchData(url, updateItem);
-
-      if (error || !data) {
-        notify_error(`${STRINGS.errorEdit} ${STRINGS.supplier}`);
-        return;
-      }
+      await ProveedorService.update(TextId.value, updateItem);
 
       notify_success(`${STRINGS.supplier} ${STRINGS.successEdit}`);
       emit('ActualizarTabla', true);
@@ -124,7 +118,7 @@ const SendData = async () => {
   }
 };
 
-const getUpDialogEdit = (row) => {
+const getUpDialogEdit = (row: Proveedor) => {
   backdropFilter.value = list;
   dialog.value = true;
   TextId.value = row.id;
@@ -150,7 +144,7 @@ const InputEmpty = () => {
 
 const InputRegularExpressions = () => {
   if (
-    expRegulares.onlyNumber.test(TextCodigo.value) &&
+    expRegulares.onlyNumber.test(String(TextCodigo.value)) &&
     expRegulares.onlyText.test(TextNombre.value.trim())
   )
     return true;
@@ -160,7 +154,8 @@ const InputRegularExpressions = () => {
 /* Función para evaluar que los campos hayan sido modificados */
 const InputDifferent = () => {
   return !(
-    TextCodigo.value === TextCodigo_copy.value && TextNombre.value === TextNombre_copy.value
+    String(TextCodigo.value) === String(TextCodigo_copy.value) &&
+    TextNombre.value === TextNombre_copy.value
   );
 };
 

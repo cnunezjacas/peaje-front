@@ -102,6 +102,7 @@ const API_URL_MAP = {
   [STRINGS.tarjeta_blancaLowercase]: STRINGS.urlApiTarjetaBlanca,
   [STRINGS.tarjeta_producidaLowercase]: STRINGS.urlApiTarjetaProducida,
   [STRINGS.proveedorLowercase]: STRINGS.urlApiProveedor,
+  [STRINGS.recepcion_de_tarjeta_blancaLowercase]: STRINGS.urlApiRecepcionTarjetaBlanca,
 };
 
 /**

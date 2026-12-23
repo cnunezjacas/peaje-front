@@ -7,7 +7,7 @@
             <q-icon :name="UtilsIcons(STRINGS.add)" />
           </span>
           <span class="icon-text">{{
-            imports.JoinCamelCase(STRINGS.recepcion_de_tarjeta_blancaLowercase, true).toUpperCase()
+            imports.JoinCamelCase(STRINGS.recepcion_de_tarjeta_blancaLowercase).toUpperCase()
           }}</span>
         </q-card-section>
 
@@ -220,53 +220,60 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, onBeforeMount } from 'vue';
 import { STRINGS } from 'utils/string.js';
 import validaciones_generales from 'src/utils/validacionesGenerales';
+import { expRegulares } from 'src/utils/expresionesRegulares';
 import imports from 'src/utils/imports';
-import CheckField from 'src/utils/utilsAxios/nomencladores/checkField.js';
 import { useNotify } from 'src/utils/notify/notify.js';
-import getNomenclator from 'src/utils/utilsAxios/nomencladores/getNomenclator';
 import { UtilsIcons } from 'src/utils/utilsIcons';
-import { useApi } from 'src/composables/useApi';
+import { CatalogoService } from 'src/services/nomenclador/catalogo.service';
+import { TarjetaBlancaService } from 'src/services/manage/tarjetaBlanca.service';
+import { ProveedorService } from 'src/services/manage/proveedor.service';
+import { RecepcionTarjetaBlancaService } from 'src/services/manage/recepcionTarjetaBlanca.service';
+import type { RecepcionTarjetaBlancaPayload } from 'src/types/recepcionTarjetaBlanca';
 
 /* =================================================== */
 /*  ===== DECLARACIONES ===== */
 /* =================================================== */
 const { notify_success, notify_error } = useNotify();
-const { postData, fetchData } = useApi();
 
 const emit = defineEmits(['ActualizarTabla']);
+
+interface SelectOption {
+  label: string;
+  value: string;
+}
 
 // Ref dialogo
 const dialog = ref(false);
 const list = STRINGS.OpacityDialog;
-const refDialogoAdd = ref(null);
-const backdropFilter = ref(null);
+const refDialogoAdd = ref<any>(null);
+const backdropFilter = ref<string | null>(null);
 
 // Ref Variables
 const TextNumero = ref('');
 const TextFecha = ref('');
-const SelectProducto = ref(null);
-const SelectProveedor = ref(null);
+const SelectProducto = ref<string | null>(null);
+const SelectProveedor = ref<string | null>(null);
 const TextCantidad = ref('');
 const TextExistencias = ref('');
 const TextNoFactura = ref('');
-const SelectMonedaCheque = ref(null);
+const SelectMonedaCheque = ref<string | null>(null);
 const TextCheque = ref('');
-const SelectMonedaCosto = ref(null);
+const SelectMonedaCosto = ref<string | null>(null);
 const TextCostos = ref('');
 const TextRegistrado = ref('');
 
-const textNumero = ref(null);
+const textNumero = ref<any>(null);
 
 // Refs para selects dinámicos
-const optionsCoins = ref([]);
-const optionsProductos = ref([]);
-const optionsProveedores = ref([]);
-const allProductos = ref([]);
-const allProveedores = ref([]);
+const optionsCoins = ref<SelectOption[]>([]);
+const optionsProductos = ref<SelectOption[]>([]);
+const optionsProveedores = ref<SelectOption[]>([]);
+const allProductos = ref<SelectOption[]>([]);
+const allProveedores = ref<SelectOption[]>([]);
 
 // Ref BtnSave
 const disabledBtnSave = ref(STRINGS.desabilitar);
@@ -276,15 +283,23 @@ const disabledBtnSave = ref(STRINGS.desabilitar);
 /* =================================================== */
 
 const LoadCoins = async () => {
-  optionsCoins.value = await getNomenclator.loadCoins();
+  try {
+    const monedas = await CatalogoService.getMonedas();
+    optionsCoins.value = monedas.map((moneda) => ({
+      label: moneda.siglas,
+      value: moneda.id ?? moneda._id ?? '',
+    }));
+  } catch (e) {
+    console.error('Error cargando monedas:', e);
+    optionsCoins.value = [];
+  }
 };
 
 const LoadProductos = async () => {
   try {
-    const { data } = await fetchData(STRINGS.urlApiTarjetaBlanca);
-    const items = data?.data || data || [];
+    const { items } = await TarjetaBlancaService.list({ page: 1, limit: 100000 });
     allProductos.value = items.map((p) => ({
-      label: `${p.codigo} - ${p.descripcion}`,
+      label: `${p.codigo} - ${p.descripcion ?? ''}`,
       value: p.id,
     }));
     optionsProductos.value = [...allProductos.value];
@@ -295,8 +310,7 @@ const LoadProductos = async () => {
 
 const LoadProveedores = async () => {
   try {
-    const { data } = await fetchData(STRINGS.urlApiProveedor);
-    const items = data?.data || data || [];
+    const { items } = await ProveedorService.list({ page: 1, limit: 100000 });
     allProveedores.value = items.map((p) => ({
       label: `${p.codigo} - ${p.nombre}`,
       value: p.id,
@@ -307,7 +321,7 @@ const LoadProveedores = async () => {
   }
 };
 
-const filterProductos = (val, update) => {
+const filterProductos = (val: string, update: (callback: () => void) => void) => {
   update(() => {
     const needle = val.toLowerCase();
     optionsProductos.value = allProductos.value.filter(
@@ -316,7 +330,7 @@ const filterProductos = (val, update) => {
   });
 };
 
-const filterProveedores = (val, update) => {
+const filterProveedores = (val: string, update: (callback: () => void) => void) => {
   update(() => {
     const needle = val.toLowerCase();
     optionsProveedores.value = allProveedores.value.filter(
@@ -330,20 +344,20 @@ const filterProveedores = (val, update) => {
 /* =================================================== */
 
 const CheckNumero = async () => {
-  const url = STRINGS.urlApiRecepcionTarjetaBlanca;
-  const result = await CheckField(url, 'numero', TextNumero, fetchData);
-  return result;
+  return await RecepcionTarjetaBlancaService.existsByNumero(TextNumero.value.trim());
 };
 
 const SendData = async () => {
   if (checkStatusInputs() != STRINGS.desabilitar) {
     if (await CheckNumero()) {
       notify_error(STRINGS.codigoRepetido);
-      textNumero.value.focus();
+      textNumero.value?.focus();
       return;
     }
 
-    const newItem = {
+    if (!SelectProducto.value || !SelectProveedor.value) return;
+
+    const newItem: RecepcionTarjetaBlancaPayload = {
       numero: TextNumero.value.trim(),
       fecha: TextFecha.value,
       producto_id: SelectProducto.value,
@@ -359,19 +373,14 @@ const SendData = async () => {
     };
 
     try {
-      const { data, error } = await postData(STRINGS.urlApiRecepcionTarjetaBlanca, newItem);
+      await RecepcionTarjetaBlancaService.create(newItem);
 
-      if (error || !data) {
-        notify_error(`${STRINGS.errorAdd} ${STRINGS.name_recepcion_tarjeta_blanca}`);
-        return;
-      }
-
-      notify_success(`${STRINGS.name_recepcion_tarjeta_blanca} ${STRINGS.successAdd}`);
+      notify_success(`${STRINGS.name_recepcion_de_tarjeta_blanca} ${STRINGS.successAdd}`);
       emit('ActualizarTabla', true);
       Reset();
     } catch (error) {
-      console.error(`Error al crear ${STRINGS.name_recepcion_tarjeta_blanca}:`, error);
-      notify_error(`${STRINGS.errorAdd} ${STRINGS.name_recepcion_tarjeta_blanca}`);
+      console.error(`Error al crear ${STRINGS.name_recepcion_de_tarjeta_blanca}:`, error);
+      notify_error(`${STRINGS.errorAdd} ${STRINGS.name_recepcion_de_tarjeta_blanca}`);
     }
   }
 };
@@ -409,11 +418,7 @@ const InputEmpty = () => {
 };
 
 const InputRegularExpressions = () => {
-  const numeroValid = validaciones_generales.rulesFullTextAndNumber.every((rule) => {
-    const result = rule(TextNumero.value);
-    return result === true;
-  });
-  return numeroValid;
+  return expRegulares.TextAndNumber.test(TextNumero.value);
 };
 
 const checkStatusInputs = () => {

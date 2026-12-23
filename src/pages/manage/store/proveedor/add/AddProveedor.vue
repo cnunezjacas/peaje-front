@@ -7,7 +7,7 @@
             <q-icon :name="UtilsIcons(STRINGS.add)" />
           </span>
           <span class="icon-text">
-            {{ imports.JoinCamelCase(STRINGS.proveedorLowercase, true).toUpperCase() }}
+            {{ imports.JoinCamelCase(STRINGS.proveedorLowercase).toUpperCase() }}
           </span>
         </q-card-section>
 
@@ -68,58 +68,50 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue';
 import { STRINGS } from 'utils/string.js';
 import validaciones_generales from 'src/utils/validacionesGenerales';
 import imports from 'src/utils/imports';
 import { UtilsIcons } from 'src/utils/utilsIcons';
-import CheckField from 'src/utils/utilsAxios/nomencladores/checkField.js';
 import { useNotify } from 'src/utils/notify/notify.js';
-import { useApi } from 'src/composables/useApi';
+import { ProveedorService } from 'src/services/manage/proveedor.service';
+import type { ProveedorPayload } from 'src/types/proveedor';
 
 const { notify_success, notify_error } = useNotify();
-const { postData, fetchData } = useApi();
 
 const emit = defineEmits(['ActualizarTabla']);
 
 const dialog = ref(false);
 const list = STRINGS.OpacityDialog;
-const refDialogoAdd = ref(null);
-const backdropFilter = ref(null);
+const refDialogoAdd = ref<any>(null);
+const backdropFilter = ref<string | null>(null);
 
-const TextCodigo = ref(null);
+const TextCodigo = ref<number | string | null>(null);
 const TextNombre = ref('');
-const textCodigo = ref(null);
+const textCodigo = ref<any>(null);
 
 const disabledBtnSave = ref(STRINGS.desabilitar);
 
 const CheckCode = async () => {
-  const url = STRINGS.urlApiProveedor;
-  const result = await CheckField(url, STRINGS.codigoBD, TextCodigo, fetchData);
-  return result;
+  return await ProveedorService.existsByCodigo(String(TextCodigo.value ?? ''));
 };
 
 const SendData = async () => {
   if (checkStatusInputs() != STRINGS.desabilitar) {
     if (await CheckCode()) {
       notify_error(STRINGS.codigoRepetido);
-      textCodigo.value.focus();
+      textCodigo.value?.focus();
       return;
     }
 
-    const newItem = {
+    const newItem: ProveedorPayload = {
       codigo: String(TextCodigo.value),
       nombre: TextNombre.value.trim(),
     };
 
     try {
-      const { data, error } = await postData(STRINGS.urlApiProveedor, newItem);
-
-      if (error || !data) {
-        notify_error(`${STRINGS.errorAdd} ${STRINGS.supplier}`);
-        return;
-      }
+      await ProveedorService.create(newItem);
 
       notify_success(`${STRINGS.supplier} ${STRINGS.successAdd}`);
       emit('ActualizarTabla', true);
