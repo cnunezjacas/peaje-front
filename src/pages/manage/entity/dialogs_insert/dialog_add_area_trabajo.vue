@@ -55,7 +55,7 @@
                 color="blue-8"
                 type="text"
                 disabled
-                :rules="rulesAddNombre_estacion"
+                :rules="rulesAddNombre_ADT"
                 :label="STRINGS.codigo_ADT"
                 @keyup="checkStatusInputs"
               />
@@ -67,7 +67,7 @@
                 color="blue-8"
                 type="text"
                 disabled
-                :rules="rulesAddNombre_estacion"
+                :rules="rulesAddNombre_ADT"
                 :label="STRINGS.tarjetas_producidas_ADT"
                 @keyup="checkStatusInputs"
               />
@@ -80,7 +80,7 @@
                 color="blue-8"
                 type="text"
                 disabled
-                :rules="rulesAddNombre_estacion"
+                :rules="rulesAddNombre_ADT"
                 :label="STRINGS.balance_ADT"
                 @keyup="checkStatusInputs"
               />
@@ -117,7 +117,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, onBeforeMount } from 'vue';
 import { STRINGS } from 'utils/string.js';
 //import api from 'src/axios.js'
@@ -134,7 +134,7 @@ const { notify_success /*, notify_warning, notify_error */ } = useNotify();
 import imports from 'src/utils/imports';
 const list = STRINGS.OpacityDialog;
 
-const refDialogoAdd = ref(null);
+const refDialogoAdd = ref<any>(null);
 const Titulo = ref('');
 
 const CambiarTitulo = () => {
@@ -211,14 +211,14 @@ const TextOtherCodigo_ADT = ref('');
 const TextTarjetas_producidas_ADT = ref('');
 const TextBalance_ADT = ref('');
 
-const textNombre_ADT = ref(null);
-const textCodigo_ADT = ref(null);
-const textOtherCodigo_ADT = ref(null);
-const textTarjetas_producidas_ADT = ref(null);
-const textBalance_ADT = ref(null);
+const textNombre_ADT = ref<any>(null);
+const textCodigo_ADT = ref<any>(null);
+const textOtherCodigo_ADT = ref<any>(null);
+const textTarjetas_producidas_ADT = ref<any>(null);
+const textBalance_ADT = ref<any>(null);
 
 const disabledBtnSave = ref(STRINGS.desabilitar);
-const backdropFilter = ref(null);
+const backdropFilter = ref<any>(null);
 
 defineExpose({
   getUpDialogAdd,

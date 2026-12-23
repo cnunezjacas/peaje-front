@@ -132,14 +132,14 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, onBeforeMount, watch } from 'vue';
 import { STRINGS } from 'utils/string.js';
 //import api from 'src/axios.js'
 //import CheckBankAccount from 'utils/utils_axios/entity/CheckBankAccount.js'
 import { expRegulares } from 'src/utils/expresiones_regulares';
 import validacionesGenerales from 'utils/validaciones_generales';
-import getNomenclator from 'src/utils/utils_axios/nomencladores/getNomenclator.js';
+import { CatalogoService } from 'src/services/nomenclador/catalogo.service';
 import { useNotify } from 'src/utils/notify/notify.js';
 
 /* =================================================== */
@@ -152,11 +152,29 @@ const optionsOrganismo = ref([]);
 const optionsProvincia = ref([]);
 
 const loadOrganismo = async () => {
-  optionsOrganismo.value = await getNomenclator.loadOrganismo();
+  try {
+    const organismos = await CatalogoService.getOrganismos();
+    optionsOrganismo.value = organismos.map((organismo) => ({
+      label: organismo.siglas,
+      value: organismo.id ?? organismo._id ?? '',
+    }));
+  } catch (error) {
+    console.error('Error al cargar organismos:', error);
+    optionsOrganismo.value = [];
+  }
 };
 
 const loadProvincias = async () => {
-  optionsProvincia.value = await getNomenclator.loadProvincias();
+  try {
+    const provincias = await CatalogoService.getProvincias();
+    optionsProvincia.value = provincias.map((provincia) => ({
+      label: provincia.nombre,
+      value: provincia.id ?? provincia._id ?? '',
+    }));
+  } catch (error) {
+    console.error('Error al cargar provincias:', error);
+    optionsProvincia.value = [];
+  }
 };
 
 onBeforeMount(() => {
@@ -229,16 +247,16 @@ const TextID_tramitador = ref('');
 const TextNombre_tramitador = ref('');
 const TextCorreo_tramitador = ref('');
 const TextEstado_tramitador = ref('');
-const TextCliente_tramitador = ref('');
+const TextCliente_tramitador = ref<any>('');
 
 //REF Btn Send
 const disabledBtnSave = ref(STRINGS.desabilitar);
 
 //Ref Dialog
 const dialog = ref(false);
-const refDialogoAdd = ref(null);
+const refDialogoAdd = ref<any>(null);
 const list = STRINGS.OpacityDialog;
-const backdropFilter = ref(null);
+const backdropFilter = ref<any>(null);
 
 //Casos Especiales
 watch(TextEstado_tramitador, () => {

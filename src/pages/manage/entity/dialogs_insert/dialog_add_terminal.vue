@@ -171,7 +171,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, onBeforeMount, watch } from 'vue';
 import { STRINGS } from 'utils/string.js';
 import { CatalogoService } from 'src/services/nomenclador/catalogo.service';
@@ -186,7 +186,7 @@ const { notify_success, notify_error } = useNotify();
 
 const list = STRINGS.OpacityDialog;
 
-const refDialogoAdd = ref(null);
+const refDialogoAdd = ref<any>(null);
 
 const optionsBanco = ref([]);
 const optionsCuenta = ref([]);
@@ -304,7 +304,7 @@ const dialog = ref(false);
 const TextNumero_terminal = ref('');
 const TextNumeroInventario_terminal = ref('');
 const TextEstado_terminal = ref('');
-const TextPuntoDeVenta_terminal = ref('');
+const TextPuntoDeVenta_terminal = ref<any>('');
 const TextUltimaColecta_terminal = ref('');
 const TextUltimaDiasSinColectar_terminal = ref('');
 const TextCodigoAcceso_terminal = ref('');
@@ -312,10 +312,10 @@ const TextDetalles_terminal = ref('');
 
 //REF Banco
 
-const textNumero_terminal = ref(null);
+const textNumero_terminal = ref<any>(null);
 
 const disabledBtnSave = ref(STRINGS.desabilitar);
-const backdropFilter = ref(null);
+const backdropFilter = ref<any>(null);
 
 //Casos Especiales
 watch(TextEstado_terminal, () => {

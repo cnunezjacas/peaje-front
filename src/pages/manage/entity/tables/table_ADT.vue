@@ -41,8 +41,9 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, onBeforeMount } from 'vue';
+import type { QTableColumn } from 'quasar';
 import { STRINGS } from 'utils/string.js';
 //import api from 'src/axios.js'
 import imports from 'src/utils/imports.js';
@@ -53,19 +54,19 @@ const numberForPage = imports.getNumberForPage();
 const isLoading = ref(true);
 const Titulo = ref('');
 
-const columns = [
+const columns: QTableColumn[] = [
   {
     name: 'nombre',
     required: true,
     label: STRINGS.nombre_ADT,
-    align: STRINGS.TableAlign,
+    align: 'left',
     field: (row) => row.nombre,
     format: (val) => `${val}`,
     sortable: true,
   },
   {
     name: 'codigo',
-    align: STRINGS.TableAlign,
+    align: 'left',
     label: STRINGS.codigo_ADT,
     field: 'codigo',
     sortable: true,
@@ -87,7 +88,7 @@ onBeforeMount(() => {
 });
 
 //const rows = ref([])
-const separator = ref('vertical');
+const separator = ref<'vertical' | 'horizontal' | 'cell' | 'none'>('vertical');
 const selectedRows = ref([]);
 
 // Props
@@ -115,7 +116,7 @@ const emit = defineEmits(['seleccionado', 'onBlockTabs']);
 const EnableItemsTabs = ref(true);
 
 // Manejador de selección
-const onSelectedRowsChange = (newSelected) => {
+const onSelectedRowsChange = (newSelected: any[]) => {
   if (newSelected.length > 0) {
     emit('seleccionado', newSelected.length > 0 ? newSelected[0] : null);
     emit('onBlockTabs', (EnableItemsTabs.value = false));

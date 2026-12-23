@@ -251,14 +251,14 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, watch, onBeforeMount } from 'vue';
 import { STRINGS } from 'utils/string.js';
 //import api from 'src/axios.js'
 //import CheckBankAccount from 'utils/utils_axios/entity/CheckBankAccount.js'
 import { expRegulares } from 'src/utils/expresiones_regulares';
 import validacionesGenerales from 'utils/validaciones_generales';
-import getNomenclator from 'src/utils/utils_axios/nomencladores/getNomenclator.js';
+import { CatalogoService } from 'src/services/nomenclador/catalogo.service';
 import imports from 'src/utils/imports';
 import Phone from 'src/pages/utils/PhoneNumberInput.vue';
 import { useNotify } from 'src/utils/notify/notify.js';
@@ -274,11 +274,29 @@ const optionsProvincia = ref([]);
 const optionsMunicipio = ref([]);
 
 const loadOrganismo = async () => {
-  optionsOrganismo.value = await getNomenclator.loadOrganismo();
+  try {
+    const organismos = await CatalogoService.getOrganismos();
+    optionsOrganismo.value = organismos.map((organismo) => ({
+      label: organismo.siglas,
+      value: organismo.id ?? organismo._id ?? '',
+    }));
+  } catch (error) {
+    console.error('Error al cargar organismos:', error);
+    optionsOrganismo.value = [];
+  }
 };
 
 const loadProvincias = async () => {
-  optionsProvincia.value = await getNomenclator.loadProvincias();
+  try {
+    const provincias = await CatalogoService.getProvincias();
+    optionsProvincia.value = provincias.map((provincia) => ({
+      label: provincia.nombre,
+      value: provincia.id ?? provincia._id ?? '',
+    }));
+  } catch (error) {
+    console.error('Error al cargar provincias:', error);
+    optionsProvincia.value = [];
+  }
 };
 
 onBeforeMount(() => {
@@ -373,18 +391,18 @@ const TextNombre_cliente = ref('');
 const TextCategoria_cliente = ref('');
 const TextSiglas_cliente = ref('');
 const TextEstacion_cliente = ref('');
-const TextOrganismo_cliente = ref('');
+const TextOrganismo_cliente = ref<any>('');
 const TextCuenta_CUC = ref('');
 const TextCuenta_CUP = ref('');
-const TextSelectNombre_prov = ref('');
-const TextSelectNombre_mun = ref('');
+const TextSelectNombre_prov = ref<any>('');
+const TextSelectNombre_mun = ref<any>('');
 const TextDireccion_cliente = ref('');
 const TextIdTributaria_cliente = ref('');
 const TextRegistroComercial_cliente = ref('');
 const TextRegistroMercantil_cliente = ref('');
 const TextNumerosTelefonicos_cliente = ref('');
 
-const refPhone = ref(null);
+const refPhone = ref<any>(null);
 
 const disabledSelectMun = ref(true);
 
@@ -394,14 +412,24 @@ const disabledBtnSave = ref(STRINGS.desabilitar);
 
 //Ref Dialog
 const dialog = ref(false);
-const refDialogoAdd = ref(null);
+const refDialogoAdd = ref<any>(null);
 const list = STRINGS.OpacityDialog;
-const backdropFilter = ref(null);
+const backdropFilter = ref<any>(null);
 
 //Casos Especiales
-watch(TextSelectNombre_prov, async (newVal) => {
-  if (newVal) {
-    optionsMunicipio.value = await getNomenclator.loadMunicipiosByProvincia(newVal);
+watch(TextSelectNombre_prov, async (newVal: any) => {
+  const provinciaId = newVal?.value ?? newVal;
+  if (provinciaId) {
+    try {
+      const municipios = await CatalogoService.getMunicipios(String(provinciaId));
+      optionsMunicipio.value = municipios.map((municipio) => ({
+        label: municipio.nombre,
+        value: municipio.id ?? municipio._id ?? '',
+      }));
+    } catch (error) {
+      console.error('Error al cargar municipios:', error);
+      optionsMunicipio.value = [];
+    }
   }
   disabledSelectMun.value = false;
   TextSelectNombre_mun.value = '';
@@ -425,7 +453,7 @@ watch(TextNumerosTelefonicos_cliente, (newVal) => {
   checkStatusInputs();
 });
 
-const UpdatePhone = (value) => {
+const UpdatePhone = (value: any) => {
   if (value !== null) TextNumerosTelefonicos_cliente.value = refPhone.value.getPhone();
 };
 

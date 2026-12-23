@@ -19,7 +19,7 @@
   </q-page>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, onBeforeUpdate, onMounted, nextTick } from 'vue'
 
 import tabs_entity from 'src/pages/manage/tabs/TabsEntity.vue'
@@ -29,7 +29,7 @@ const showSpinner = ref(true)
 //const toogleShow = ref(false)
 const maxWaitTime = 5000 // 5 segundos máximo de espera
 const startTime = Date.now()
-const tabs_entity_ref = ref(null)
+const tabs_entity_ref = ref<any>(null)
 const domLoad = ref(false)
 
 // ========================================
@@ -108,10 +108,10 @@ const LoadDOM = async () => {
   poll()
 }
 
-const objetLoad = ref({})
+const objetLoad = ref<any>({})
 
 // Función que deseas llamar desde fuera
-const CheckItemChildren = async (item = null) => {
+const CheckItemChildren = async (item: any = null) => {
   if (item.idPadre !== '') {
     objetLoad.value = item
   }

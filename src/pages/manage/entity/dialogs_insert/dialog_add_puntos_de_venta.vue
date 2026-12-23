@@ -146,7 +146,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, watch } from 'vue';
 import { STRINGS } from 'utils/string.js';
 //import api from 'src/axios.js'
@@ -221,21 +221,21 @@ const checkStatusInputs = () => {
 
 //Ref Dialog
 const dialog = ref(false);
-const backdropFilter = ref(null);
+const backdropFilter = ref<any>(null);
 const list = STRINGS.OpacityDialog;
-const refDialogoAdd = ref(null);
+const refDialogoAdd = ref<any>(null);
 
 //Variables Banco
 const TextCodigo_PDV = ref('');
 const TextDescripcion_PDV = ref('');
-const TextCabina_PDV = ref('');
+const TextCabina_PDV = ref<any>('');
 const TextIPGaveta_PDV = ref('');
 const TextIPBarrera_PDV = ref('');
 const TextMaxDiasSinColectar_PDV = ref('');
 const TextDuracionMaximaDelTurno_PDV = ref('');
 
 //REF Codigo
-const textCodigo_PDV = ref(null);
+const textCodigo_PDV = ref<any>(null);
 
 //REF Botón Send
 const disabledBtnSave = ref(STRINGS.desabilitar);

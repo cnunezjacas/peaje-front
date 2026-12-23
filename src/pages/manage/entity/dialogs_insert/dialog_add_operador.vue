@@ -131,7 +131,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, watch } from 'vue';
 import { STRINGS } from 'utils/string.js';
 //import api from 'src/axios.js'
@@ -146,7 +146,7 @@ import { useNotify } from 'src/utils/notify/notify.js';
 const { notify_success /*, notify_warning, notify_error*/ } = useNotify();
 const list = STRINGS.OpacityDialog;
 
-const refDialogoAdd = ref(null);
+const refDialogoAdd = ref<any>(null);
 
 //const emit = defineEmits(['ActualizarTabla'])
 
@@ -213,10 +213,10 @@ const TextDetalles_operador = ref('');
 
 //REF Banco
 
-const textCodigo_operador = ref(null);
+const textCodigo_operador = ref<any>(null);
 
 const disabledBtnSave = ref(STRINGS.desabilitar);
-const backdropFilter = ref(null);
+const backdropFilter = ref<any>(null);
 
 //Casos Especiales
 watch(TextEstado_operador, () => {
