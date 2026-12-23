@@ -15,6 +15,7 @@
 | Fase 4 | ✅ Hecha | Provincia, utilidades TS y paginación en servidor |
 | Fase 5 | ✅ Hecha | Fábrica CRUD y 10 nomencladores paginados en servidor |
 | Fase 6 | ✅ Hecha | Módulo Entidades (cuenta, estación y diálogos) |
+| Nombres | ✅ Hecho | Normalización de archivos y carpetas a CamelCase/PascalCase |
 | Fase 7 | ⏳ Pendiente | Módulo Almacén (tarjetas, proveedor, recepción) |
 | Fase 8 | ⏳ Pendiente | Componentes compartidos, layouts y utilidades restantes |
 | Fase 9 | ⏳ Pendiente | Calidad: tests, CI, roles, TS estricto y limpieza |
@@ -66,9 +67,15 @@ Reglas acordadas:
 - Tipos `src/types/cuenta.ts` y `src/types/estacion.ts`; servicios `CuentaService` (con `existsByNumeroBanco`) y `EstacionService` con `createCrudService`.
 - `CatalogoService` devuelve monedas, bancos, tipos de cuenta, provincias, organismos y municipios tipados y completos.
 - `TableCuenta` y `TableEstacion` en TS con `useServerTable`, búsqueda y paginación en servidor, `align` literal y `getAllRows`.
-- Altas y ediciones de cuenta y estación en TS con servicios; `FormatCardNumberBank.ts`, `searchIdAccount.ts`; se eliminó `CheckBankAccount.js`.
-- Seis diálogos de alta, `table_ADT` y `entity/view/content_page` a TS; `TabsEntity` a TS y escucha `@onSelected`.
+- Altas y ediciones de cuenta y estación en TS con servicios; `formatCardNumberBank.ts`, `searchIdAccount.ts`; se eliminó `CheckBankAccount.js`.
+- Seis diálogos de alta, `TableADT` y `entity/view/ContentPage` a TS; `TabsEntity` a TS y escucha `@onSelected`.
 - Backend (fuera de este repo): se quitó `@Max(100)` del `limit` en `query-estaciones.dto.ts` para que "All" traiga todos los registros.
+
+### Normalización de nombres (pre-Fase 7) ✅
+- Componentes y vistas `.vue` en PascalCase (`ContentPage.vue`, `TableADT.vue`, `TabsStore.vue`, `TreeItems.vue`, `AutoBreadcrumbs.vue`, `DialogAddAreaTrabajo.vue`, `DialogAddCliente.vue`, `DialogAddOperador.vue`, `DialogAddPuntosDeVenta.vue`, `DialogAddTerminal.vue`, `DialogAddTramitador.vue`, `DialogAddSalidaTarjetaProducida.vue`).
+- Carpetas en camelCase (`dialogsDelete`, `dialogsInsert`, `tipoCuenta`, `tarjetaBlanca`, `tarjetaProducida`, `recepcionTarjetaBlanca`, `utilsAxios`, `utilsRoutes`).
+- Utilidades `.ts`/`.js` en camelCase (`expresionesRegulares`, `validacionesGenerales`, `importFilesNomenclador`, `importFilesStore`, `filesEntity`, `utilsDelete`, `utilsIcons`, `formatCardNumberBank`, `checkField`, `utilsRoutes`, `exampleStore`).
+- Imports, rutas y etiquetas actualizados; `vue-tsc --noEmit` y `npm run lint` en 0.
 
 ---
 
@@ -80,8 +87,8 @@ Objetivo: mismo patrón de servicios y paginación en servidor para tarjetas y p
 - Tipos y servicios: tarjeta blanca, tarjeta producida, proveedor y recepción de tarjeta blanca (el backend ya tiene DTO de consulta con `search`, `page`, `limit`).
 - Tablas: `TableTarjetaBlanca`, `TableTarjetaProducida`, `TableProveedor` y `TableRecepcionTarjetaBlanca` con `useServerTable` y `align` literal.
 - Altas y ediciones en TS usando servicios (`AddTarjetaBlanca`, `AddTarjetaProducida`, `AddProveedor`, `AddRecepcionTarjetaBlanca`, sus `Update`).
-- `tabs_store.vue`, `store/view/content_page.vue` y `dialogAddSalidaTarjetaProducida.vue` a TS.
-- Revisar módulos incompletos: `recepcion-tarjeta-producida`, `salida-tarjeta-producida`, `recepcion-tarjeta-blanca/update` y `visualizar_movimientos_internos` (implementar o retirar del menú/rutas).
+- `TabsStore.vue`, `store/view/ContentPage.vue` y `DialogAddSalidaTarjetaProducida.vue` a TS.
+- Revisar módulos incompletos: `recepcion-tarjeta-producida`, `salida-tarjeta-producida`, `recepcionTarjetaBlanca/update` y `visualizar_movimientos_internos` (implementar o retirar del menú/rutas).
 - Verificación: `npx vue-tsc --noEmit` y `npm run lint` en 0; sin `useApi` en `store/`.
 - Commits atómicos y actualización de `AGENT_CONTEXT.md`.
 
@@ -89,10 +96,10 @@ Objetivo: mismo patrón de servicios y paginación en servidor para tarjetas y p
 Objetivo: completar la migración a TS y quitar los últimos helpers HTTP antiguos.
 
 - Componentes compartidos: `TableGeneric.vue`, `DialogDetails.vue`, `DeleteGeneric.vue`.
-- Layout y navegación: `MainLayout.vue`, `MenuItems.vue`, `treeItems.vue`, `PrincipalNavLeft.vue`.
-- Páginas: `IndexPage`, `PageAyuda`, `PageConfiguracion`, `PhoneNumberInput`, `autoBreadcrumbs`, vistas `content_page.vue`.
-- Utilidades a TS: `imports.js`, `useTableExport.js`, `notify.js`, `utils_routs.js`, `FilesEntity.js`, `import_files_nomenclador.js`, `import_files_store.js`.
-- Sustituir `getNomenclator` por servicios tipados en los diálogos restantes; retirar `CheckField`/helpers `utils_axios` sin uso.
+- Layout y navegación: `MainLayout.vue`, `MenuItems.vue`, `TreeItems.vue`, `PrincipalNavLeft.vue`.
+- Páginas: `IndexPage`, `PageAyuda`, `PageConfiguracion`, `PhoneNumberInput`, `AutoBreadcrumbs`, vistas `ContentPage.vue`.
+- Utilidades a TS: `imports.js`, `useTableExport.js`, `notify.js`, `utilsRoutes.js`, `filesEntity.js`, `importFilesNomenclador.js`, `importFilesStore.js`.
+- Sustituir `getNomenclator` por servicios tipados en los diálogos restantes; retirar `checkField`/helpers `utilsAxios` sin uso.
 - Importaciones por defecto en `notify.js` y `imports.js`; revisar imports con alias si se unifica la convención.
 - Verificación: `npx vue-tsc --noEmit` y `npm run lint` en 0; búsqueda de `useApi` limitada a casos justificados.
 - Commits atómicos y actualización de `AGENT_CONTEXT.md`.
@@ -105,6 +112,6 @@ Objetivo: cerrar la migración con pruebas y reglas más estrictas.
 - Roles y permisos: `meta.roles`, guard y menú según rol.
 - Endurecer TypeScript de forma progresiva: reglas ESLint TS, `strict` y `noUnusedLocals`.
 - Sacar `.env` del índice y añadirlo a `.gitignore`; rotar secretos si aplica.
-- Eliminar restos de plantilla (`ExampleComponent`, `EssentialLink`, `example-store`, `.eslintrc.js`).
+- Eliminar restos de plantilla (`ExampleComponent`, `EssentialLink`, `exampleStore`, `.eslintrc.js`).
 - Separar `STRINGS` en etiquetas, URLs de API y configuración/estilos si se aprueba.
 - Actualizar documentación final (`README.md`, `AGENT_CONTEXT.md`).

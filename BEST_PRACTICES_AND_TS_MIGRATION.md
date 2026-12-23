@@ -48,7 +48,7 @@ Regla práctica para decidir dónde va un archivo:
 
 Ventajas para este proyecto:
 
-- `detailsConfig.js`, `UtilsDelete.js`, `UtilsIcons.js`, `import_files_*.js` y el mapa `API_URL_MAP` de `DeleteGeneric.vue` son **una sola entidad descriptiva**. Se sustituyen por `src/features/<dominio>/<entidad>/config.ts`:
+- `detailsConfig.ts`, `utilsDelete.ts`, `utilsIcons.ts`, `importFiles*.js` y el mapa `API_URL_MAP` de `DeleteGeneric.vue` son **una sola entidad descriptiva**. Se sustituyen por `src/features/<dominio>/<entidad>/config.ts`:
 
 ```ts
 // src/features/nomenclators/provincia/config.ts
@@ -520,7 +520,7 @@ declare module 'vue-router' {
 ```
 
 4. Unificar las 26 rutas repetidas en un generador o ruta dinámica por dominio (opcional pero recomendado).
-5. Migrar `stores/example-store.ts`, `boot/notify.js`, `utils/notify/notify.js` y `utils/utils_routs/utils_routs.js` a `.ts`.
+5. Migrar `stores/exampleStore.ts`, `boot/notify.js`, `utils/notify/notify.js` y `utils/utilsRoutes/utilsRoutes.js` a `.ts`.
 
 Checkpoint: login, logout, refresh de token y guards funcionando.
 
@@ -528,11 +528,11 @@ Checkpoint: login, logout, refresh de token y guards funcionando.
 
 1. Crear `types` por entidad (`Provincia`, `Municipio`, …) y servicios con `list/create/update/remove`. Empezar por `provincia` como piloto y validar el patrón.
 2. Migrar `config/detailsConfig.js` → `config/detailsConfig.ts` con interfaz `DetailField<T>` y `EntityDetailsConfig<T>`.
-3. Migrar `UtilsDelete.js`, `UtilsIcons.js`, `validaciones_generales.js`, `expresiones_regulares.js` → `.ts`. Para reglas de Quasar usar `type ValidationRule` de `quasar`:
+3. Migrar `utilsDelete.ts`, `utilsIcons.ts`, `validacionesGenerales.ts`, `expresionesRegulares.ts` → `.ts`. Para reglas de Quasar usar `type ValidationRule` de `quasar`:
 
 ```ts
 import type { ValidationRule } from 'quasar';
-import { expRegulares } from './expresiones_regulares';
+import { expRegulares } from './expresionesRegulares';
 import { STRINGS } from './string';
 
 export const rulesOnlyNumbers: ValidationRule[] = [
@@ -549,10 +549,10 @@ Checkpoint: una entidad completa (provincia) usando servicio tipado, sin `useApi
 
 Orden recomendado:
 
-1. Componentes compartidos: `TableGeneric.vue`, `DialogDetails.vue`, `DeleteGeneric.vue`, `autoBreadcrumbs.vue`.
+1. Componentes compartidos: `TableGeneric.vue`, `DialogDetails.vue`, `DeleteGeneric.vue`, `AutoBreadcrumbs.vue`.
 2. Un módulo piloto completo (nomenclator/provincia: table, add, update, tab del módulo).
 3. Resto de nomencladores → entidades → almacén.
-4. Layouts (`MainLayout.vue` ya es TS; migrar `MenuItems.vue`, `treeItems.vue`, `PrincipalNavLeft.vue`).
+4. Layouts (`MainLayout.vue` ya es TS; migrar `MenuItems.vue`, `TreeItems.vue`, `PrincipalNavLeft.vue`).
 5. Páginas auxiliares y de ejemplo; borrar restos de plantilla.
 
 Pasos por componente:
@@ -589,7 +589,7 @@ Duración orientativa: 3–5 semanas para una persona a tiempo parcial; las fase
 <template>
   <div class="q-px-md">
     <div class="flex justify-end q-mb-sm">
-      <autoBreadcrumbs :icon="icon" />
+      <AutoBreadcrumbs :icon="icon" />
     </div>
 
     <div v-if="loading" class="flex flex-center" style="height: 300px">
@@ -615,7 +615,7 @@ Duración orientativa: 3–5 semanas para una persona a tiempo parcial; las fase
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import type { QTableColumn } from 'quasar';
-import autoBreadcrumbs from 'src/pages/manage/breadcrumbs/autoBreadcrumbs.vue';
+import AutoBreadcrumbs from 'src/pages/manage/breadcrumbs/AutoBreadcrumbs.vue';
 import type { Provincia } from 'src/features/nomenclators/provincia/types/provincia.types';
 
 interface Props {

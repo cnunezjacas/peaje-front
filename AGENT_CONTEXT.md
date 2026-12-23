@@ -47,6 +47,14 @@
 Formato: `## [AAAA-MM-DD] — <título>`
 Incluye: agente/persona, archivos tocados, motivo, cómo se probó y riesgos.
 
+### [2026-12-23] — Normalización de nombres a CamelCase/PascalCase (pre-Fase 7)
+- **Agente:** Buffy (refactor TS, fork `peaje-front`).
+- **Archivos:** componentes y vistas `.vue` de `src/pages/manage/**`, `src/pages/manage/breadcrumbs/AutoBreadcrumbs.vue`, `src/layouts/TreeItems.vue`; carpetas `dialogsDelete`, `dialogsInsert`, `tipoCuenta`, `tarjetaBlanca`, `tarjetaProducida`, `recepcionTarjetaBlanca`, `utilsAxios`, `utilsRoutes`; utils `expresionesRegulares.ts`, `validacionesGenerales.ts`, `importFilesNomenclador.js`, `importFilesStore.js`, `filesEntity.js`, `utilsDelete.ts`, `utilsIcons.ts`, `formatCardNumberBank.ts`, `checkField.js`, `utilsRoutes.js`; `src/stores/exampleStore.ts`; imports, rutas y etiquetas actualizados en todo `src/`.
+- **Motivo:** unificar el proyecto según la convención de nombres de Vue y Quasar y dar consistencia antes de la Fase 7.
+- **Cambios:** `.vue` en PascalCase (`ContentPage.vue`, `TableADT.vue`, `TabsStore.vue`, `TreeItems.vue`, `AutoBreadcrumbs.vue`, `DialogAdd*.vue`); módulos `.ts`/`.js` y carpetas en camelCase. Se actualizaron `router/routes.ts`, `importFilesNomenclador.js`, `importFilesStore.js`, `filesEntity.js`, `TableGeneric.vue`, `MainLayout.vue`, las vistas `ContentPage.vue` y todos los imports de utilidades y componentes.
+- **Pruebas:** `npx vue-tsc --noEmit` (código 0) y `npm run lint` (código 0) tras cada bloque de renombrado. Sin prueba en navegador.
+- **Riesgos:** el cambio es solo de nombres; cualquier import externo o enlace a rutas de archivo (no de URL) debe usar los nombres nuevos. Las claves de `STRINGS` y las URLs de API no se tocaron.
+
 ### [2026-12-23] — Fase 6: módulo Entidades con servicios tipados y paginación en servidor
 - **Agente:** Buffy (refactor TS, fork `peaje-front`).
 - **Archivos:** `src/types/cuenta.ts`, `src/types/estacion.ts`, `src/services/manage/cuenta.service.ts`, `src/services/manage/estacion.service.ts` (nuevos); `src/services/nomenclador/catalogo.service.ts`; `src/utils/utils_axios/entity/FormatCardNumberBank.ts` y `searchIdAccount.ts` (desde `.js`); `CheckBankAccount.js` (eliminado); `src/pages/manage/entity/cuenta/**`, `src/pages/manage/entity/estacion/**`, `src/pages/manage/entity/dialogs_insert/**`, `src/pages/manage/entity/tables/table_ADT.vue`, `src/pages/manage/entity/view/content_page.vue`, `src/pages/manage/tabs/TabsEntity.vue`; `AGENT_CONTEXT.md`, `FASES_MIGRACION.md`.
@@ -128,13 +136,13 @@ Incluye: agente/persona, archivos tocados, motivo, cómo se probó y riesgos.
 
 ### No tocar sin motivo y autorización explícita
 
-1. **No renombrar** archivos históricos en `snake_case` (`tabs_store.vue`, `content_page.vue`, `dialog_add_*.vue`, `table_ADT.vue`) ni carpetas de entidades sin actualizar todos los imports y rutas.
+1. **Mantener la convención de nombres**: componentes y vistas `.vue` en PascalCase; módulos `.ts`/`.js` y carpetas en camelCase. Al renombrar, actualiza todos los imports, rutas y etiquetas.
 2. **No modificar `src/utils/string.js`** de forma masiva: es la fuente de textos y URLs; un cambio de clave rompe muchos componentes. Añade claves, no las elimines ni renombres.
 3. **No cambiar `vueRouterMode: 'hash'`** sin revisar despliegue (los enlaces actuales dependen del `#/`).
 4. **No cambiar la lista `boot`** de `quasar.config.ts` (hoy `['axios', 'notify']`) sin entender el orden. La antigua `boot/api.js` fue eliminada en la Fase 1; no crees otra instancia de Axios.
 5. **No desactivar** reglas de ESLint ni `vue-tsc` para "hacer pasar" un cambio. Arregla la causa.
 6. **No subir `.env`** ni credenciales. `.env` está versionado actualmente (ver Deuda Técnica); no añadas secretos nuevos.
-7. **No borrar** `src/stores/example-store.ts`, `EssentialLink.vue`, `ExampleComponent.vue` salvo limpieza aprobada; son residuos de plantilla.
+7. **No borrar** `src/stores/exampleStore.ts`, `EssentialLink.vue`, `ExampleComponent.vue` salvo limpieza aprobada; son residuos de plantilla.
 8. **No introducir librerías nuevas** (estado, HTTP, UI, validación) sin aprobación del responsable.
 
 ### Patrones que debes respetar al escribir código nuevo
@@ -145,7 +153,7 @@ Incluye: agente/persona, archivos tocados, motivo, cómo se probó y riesgos.
 - Errores: `useApi()` devuelve `{ data, error }` sin lanzar. Si usas un servicio con `try/catch`, normaliza el error y notifica con `$q.notify`/`useNotify()`. Nunca dejes un error solo en `console.error`.
 - Notificaciones: `useNotify()` o `useQuasar().notify`.
 - Textos: claves en `STRINGS` (`src/utils/string.js`). URLs de API: claves `urlApi*` en `STRINGS` hasta que se centralicen en un cliente por recurso.
-- Validaciones de formulario: reutiliza `validaciones_generales` / `expRegulares`.
+- Validaciones de formulario: reutiliza `validacionesGenerales` / `expRegulares`.
 - Tablas: envuelve `TableGeneric.vue`; no crees una `q-table` propia si no hace falta.
 - Formato: Prettier (`singleQuote`, `printWidth: 100`), 2 espacios, punto y coma al final de sentencias (el código actual lo usa en JS/TS).
 - Imports: respeta los alias configurados (`src`, `utils`, `composables`, `layouts`, `components`, `viewsManage`). No inventes alias nuevos sin añadirlos en `quasar.config.ts`.
@@ -172,7 +180,7 @@ Prioridad: **Alta** = riesgo de fallo/seguridad; **Media** = mantenibilidad; **B
 | Prio | Problema | Evidencia / ubicación | Acción sugerida |
 |---|---|---|---|
 | Resuelta | Dos instancias Axios; `src/boot/api.js` sin interceptores de token | `boot/api.js`, usado por `utils/imports.js` | Resuelto en Fase 1: `api.js` eliminado; todos usan `boot/axios.ts` |
-| Alta | Componentes gigantes con lógica de 10 entidades | `TabsNomenclator.vue` (954 líneas), `TabsEntity.vue` (630), `tabs_store.vue` (487) | Dividir por entidad/feature; composables de acciones |
+| Alta | Componentes gigantes con lógica de 10 entidades | `TabsNomenclator.vue` (954 líneas), `TabsEntity.vue` (630), `TabsStore.vue` (487) | Dividir por entidad/feature; composables de acciones |
 | Alta | Duplicación de lógica CRUD en ~60 componentes add/update/table | `pages/manage/**/{add,table,update}` | Extraer `useCrudTable`, `useCrudForm` o fábrica de columnas/servicios |
 | Alta | `.env` versionado y modificado en git | `.env`, `git status` | Añadir `.env` a `.gitignore` y sacarlo del índice; rotar secretos si los hubo |
 | Media | Componentes de almacén siguen llamando a la API con `useApi()` | Nomencladores, catálogos, auth y entidades ya usan servicios; almacén no | Migrar almacén a servicios tipados (Fase 7) |
@@ -180,7 +188,7 @@ Prioridad: **Alta** = riesgo de fallo/seguridad; **Media** = mantenibilidad; **B
 | Resuelta | Catálogos por `api.get` directo fuera de servicios | `utils/imports.js` y `dialog_add_terminal.vue` | Resuelto en Fase 2: `CatalogoService` tipado; `imports.js` sin HTTP; funciones sin uso eliminadas |
 | Baja | Consumidores JS de `useApi` sin genéricos: `data` queda como `unknown` | ~50 componentes `.vue` en JS | Tipar en las fases de migración por módulo; usar `useApi<MiTipo>()` en código nuevo |
 | Media | `STRINGS` mezcla etiquetas, URLs de API, estilos y configuración | `src/utils/string.js` (405 líneas) | Separar `constants/strings`, `config/api`, `config/ui` |
-| Media | Lógica de rutas repetida: 26 rutas apuntan al mismo `content_page.vue` | `router/routes.ts` | Ruta dinámica por dominio con `meta` o tabla de configuración |
+| Media | Lógica de rutas repetida: 26 rutas apuntan al mismo `ContentPage.vue` | `router/routes.ts` | Ruta dinámica por dominio con `meta` o tabla de configuración |
 | Media | Menú jerárquico definido a mano en `MainLayout.vue` (~330 líneas) con ids que deben coincidir con rutas | `MainLayout.vue` | Mover a `config/navigation.ts` derivado de las rutas |
 | Media | Eliminación acoplada por `switch`/mapas en 3 sitios | `DeleteGeneric.vue`, `UtilsDelete.ts`, `detailsConfig.ts`, `import_files_*.js` | Registro único de entidades (key, url, labelField, icon, details) |
 | Media | `recepcion-tarjeta-producida`, `salida-tarjeta-producida`, `recepcion-tarjeta-blanca/update` y `visualizar_movimientos_internos` incompletos | `routes.ts`, `pages/manage/store` | Implementar o retirar del menú/rutas |

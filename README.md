@@ -53,7 +53,7 @@ Aplicación web de gestión administrativa para el control de peajes. Permite ad
     │   └── shared/
     │       ├── table/TableGeneric.vue            # Tabla genérica (q-table + breadcrumbs + selección)
     │       ├── DialogDetails.vue                 # Diálogo de detalle con config dinámica
-    │       └── dialogs_delete/DeleteGeneric.vue  # Diálogo y lógica de eliminación genérica
+    │       └── dialogsDelete/DeleteGeneric.vue  # Diálogo y lógica de eliminación genérica
     ├── composables/
     │   ├── useApi.js                # Envoltorio de Axios: fetch/post/put/patch/delete con { data, error }
     │   └── useTableExport.js        # Exportación de tablas a Excel, CSV y PDF
@@ -67,7 +67,7 @@ Aplicación web de gestión administrativa para el control de peajes. Permite ad
     │   ├── MainLayout.vue           # Layout autenticado: header, drawer, menú jerárquico, footer
     │   ├── AuthLayout.vue           # Layout público (login)
     │   ├── MenuItems.vue            # Item recursivo de menú (lateral)
-    │   ├── treeItems.vue            # Árbol recursivo para dropdown superior
+    │   ├── TreeItems.vue            # Árbol recursivo para dropdown superior
     │   └── PrincipalNavLeft.vue (en components/) # Ítem de navegación reutilizable
     ├── pages/
     │   ├── LoginPage.vue            # Login (authService + authStore)
@@ -77,29 +77,29 @@ Aplicación web de gestión administrativa para el control de peajes. Permite ad
     │   ├── ErrorNotFound.vue        # 404
     │   ├── utils/PhoneNumberInput.vue
     │   └── manage/                  # Dominio de gestión
-    │       ├── breadcrumbs/autoBreadcrumbs.vue
+    │       ├── breadcrumbs/AutoBreadcrumbs.vue
     │       ├── tabs/                # Contenedores por módulo
     │       │   ├── TabsNomenclator.vue  # ~950 líneas: tabs + diálogos + acciones de nomencladores
     │       │   ├── TabsEntity.vue       # ~630 líneas: tabs + diálogos + acciones de entidades
-    │       │   └── tabs_store.vue       # ~487 líneas: tabs + diálogos + acciones de almacén
+    │       │   └── TabsStore.vue       # ~487 líneas: tabs + diálogos + acciones de almacén
     │       ├── nomenclator/
-    │       │   ├── view/content_page.vue        # Página contenedora (tabs + spinner)
+    │       │   ├── view/ContentPage.vue        # Página contenedora (tabs + spinner)
     │       │   └── <entidad>/{add,table,update}/ # provincia, municipio, organismo, banco,
-    │       │                                       tipo_cuenta, moneda, vehiculo, exento,
+    │       │                                       tipoCuenta, moneda, vehiculo, exento,
     │       │                                       comprobante, fdp
     │       ├── entity/
-    │       │   ├── view/content_page.vue
+    │       │   ├── view/ContentPage.vue
     │       │   ├── cuenta/{add,table,update}/
     │       │   ├── estacion/{add,table,update}/
-    │       │   ├── tables/table_ADT.vue
-    │       │   └── dialogs_insert/               # Diálogos de alta de entidades relacionadas
+    │       │   ├── tables/TableADT.vue
+    │       │   └── dialogsInsert/               # Diálogos de alta de entidades relacionadas
     │       └── store/
-    │           ├── view/content_page.vue
-    │           ├── tarjeta-blanca/{add,table,update}/
-    │           ├── tarjeta-producida/{add,table,update}/
-    │           ├── recepcion-tarjeta-blanca/{add,table}/
+    │           ├── view/ContentPage.vue
+    │           ├── tarjetaBlanca/{add,table,update}/
+    │           ├── tarjetaProducida/{add,table,update}/
+    │           ├── recepcionTarjetaBlanca/{add,table}/
     │           ├── proveedor/{add,table,update}/
-    │           └── dialogs_insert/
+    │           └── dialogsInsert/
     ├── router/
     │   ├── index.ts                 # Creación del router + guard global de autenticación
     │   └── routes.ts                # Definición de rutas (públicas, protegidas, 404)
@@ -109,19 +109,19 @@ Aplicación web de gestión administrativa para el control de peajes. Permite ad
     ├── stores/
     │   ├── index.ts                 # Creación de Pinia
     │   ├── auth.ts                  # Store de autenticación (token, user, login/logout/checkAuth)
-    │   └── example-store.ts         # Store de ejemplo de la plantilla
+    │   └── exampleStore.ts         # Store de ejemplo de la plantilla
     └── utils/
         ├── string.js                # ~400 líneas: TODOS los textos de UI, URLs de API y constantes
         ├── imports.js               # Helpers de datos (monedas, bancos, tipos de cuenta, texto)
-        ├── UtilsDelete.js           # Campo visible por categoría para el diálogo de borrado
-        ├── UtilsIcons.js            # Icono por categoría
-        ├── FilesEntity.js           # Reexportación de componentes de entidad
-        ├── import_files_nomenclador.js / import_files_store.js # Agrupadores de imports
-        ├── validaciones_generales.js # Reglas `:rules` para q-input
-        ├── expresiones_regulares.js  # Regex de validación
+        ├── utilsDelete.ts           # Campo visible por categoría para el diálogo de borrado
+        ├── utilsIcons.ts            # Icono por categoría
+        ├── filesEntity.js           # Reexportación de componentes de entidad
+        ├── importFilesNomenclador.js / importFilesStore.js # Agrupadores de imports
+        ├── validacionesGenerales.ts # Reglas `:rules` para q-input
+        ├── expresionesRegulares.ts  # Regex de validación
         ├── notify/notify.js         # notify_success / notify_error / notify_warning
-        ├── utils_routs/utils_routs.js
-        └── utils_axios/             # Helpers de API (CheckField, getNomenclator, etc.)
+        ├── utilsRoutes/utilsRoutes.js
+        └── utilsAxios/             # Helpers de API (CheckField, getNomenclator, etc.)
 ```
 
 ### Aliases configurados (`quasar.config.ts`)
@@ -211,9 +211,9 @@ Se lee en `src/boot/axios.ts` y `src/boot/api.js` con `import.meta.env.VITE_API_
 
 ## 5. Convenciones de código actuales
 
-- **Vue 3 Composition API con `<script setup>`** en todos los componentes nuevos. Los `.vue` existentes usan JS (`<script setup>`), salvo 8 archivos ya en TS (`MainLayout.vue`, `AuthLayout.vue`, `LoginPage.vue`, `TableGeneric.vue`, `DialogDetails.vue`, `DeleteGeneric.vue`, `autoBreadcrumbs.vue`, etc.).
+- **Vue 3 Composition API con `<script setup>`** en todos los componentes nuevos. Los `.vue` existentes usan JS (`<script setup>`), salvo 8 archivos ya en TS (`MainLayout.vue`, `AuthLayout.vue`, `LoginPage.vue`, `TableGeneric.vue`, `DialogDetails.vue`, `DeleteGeneric.vue`, `AutoBreadcrumbs.vue`, etc.).
 - **Indentación:** 2 espacios; comillas simples en JS/TS y en atributos HTML; ancho de línea 100 (Prettier).
-- **Componentes:** PascalCase para archivos nuevos; algunos históricos usan snake_case (`dialog_add_cliente.vue`, `tabs_store.vue`, `table_ADT.vue`, `content_page.vue`). No renombrar sin actualizar imports.
+- **Nombres de archivos:** componentes y vistas `.vue` en PascalCase; módulos `.ts`/`.js` y carpetas en camelCase. Al renombrar, actualiza imports, rutas y etiquetas.
 - **Utilidades y composables:** `camelCase.js` / `useXxx.js`. Funciones auxiliares en `src/utils` se exportan como `default`, como objeto o como funciones nombradas; revisa cada archivo antes de importar.
 - **Textos de UI:** centralizados en `STRINGS` (`src/utils/string.js`). No escribir literales nuevos si existe una clave; añade la clave a `STRINGS` si falta.
 - **URLs de API:** también viven en `STRINGS` (`urlApiProvincia`, `urlApiMunicipio`, …).
@@ -222,7 +222,7 @@ Se lee en `src/boot/axios.ts` y `src/boot/api.js` con `import.meta.env.VITE_API_
 - **Diálogos de alta/edición:** exponen `getUpDialogAdd` / `getUpDialogEdit` con `defineExpose` y emiten `ActualizarTabla`.
 - **Tablas:** cada entidad tiene su `TableXxx.vue` que envuelve `TableGeneric.vue`, filtra en un `computed` y expone `UpdateTable`, `EmptySelected`, `rows`, `filteredRows`, `columns`, `init`.
 - **Tablas de datos:** usan `TableGeneric` (selección única, scroll virtual, spinner).
-- **Formularios:** `q-input` con `:rules` desde `validaciones_generales`.
+- **Formularios:** `q-input` con `:rules` desde `validacionesGenerales`.
 - **Tipados TS existentes:** interfaces `IProvincia` en `provincia.service.ts`; `auth.ts` usa `as` para tokens y usuario. `strict` está desactivado.
 - **Comentarios:** en español, con bloques `/* ===== ... ===== */` y JSDoc en componentes compartidos.
 
