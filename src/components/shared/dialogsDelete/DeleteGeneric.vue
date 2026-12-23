@@ -18,7 +18,7 @@
             </div>
 
             <div class="col-12 text-center q-pt-md">
-              <!-- OPTIMIZACIÓN: Como UtilsDelete ya devuelve el texto correcto, 
+              <!-- OPTIMIZACIÓN: Como UtilsDelete ya devuelve el texto correcto,
                    ya no necesitamos el fallback a siglasItemDelete -->
               <p>{{ titleContent }} {{ CategoryItemDelete }}: {{ nameItemDelete }} ?</p>
             </div>
@@ -60,50 +60,22 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 //importaciones
 import { ref } from 'vue';
 import { STRINGS } from 'utils/string.js';
 import imports from 'src/utils/imports';
-import getNomenclator from 'src/utils/utilsAxios/nomencladores/getNomenclator';
-import { useApi } from 'composables/useApi';
 import { useNotify } from 'src/utils/notify/notify';
 import { UtilsDelete } from 'src/utils/utilsDelete';
+import { CatalogoService } from 'src/services/nomenclador/catalogo.service';
+import { deleteResource } from 'src/services/manage/deleteResource.service';
 
 /* =================================================== */
 /*  ===== DECLARACIONES Y COMPOSABLES ===== */
 /* =================================================== */
-const { deleteData } = useApi();
 const { notify_success, notify_error } = useNotify();
 
-const emit = defineEmits(['ActualizarTabla']);
-
-/**
- * Mapeo de categorías a URLs de la API
- * Agregar nuevos módulos es tan simple como agregar una línea aquí
- */
-const API_URL_MAP = {
-  //NOMENCLADORES
-  [STRINGS.provinciaLowercase]: STRINGS.urlApiProvincia,
-  [STRINGS.municipioLowercase]: STRINGS.urlApiMunicipio,
-  [STRINGS.organismoLowercase]: STRINGS.urlApiOrganismo,
-  [STRINGS.bancoLowercase]: STRINGS.urlApiBanco,
-  [STRINGS.monedasLowercase]: STRINGS.urlApiMoneda,
-  [STRINGS.vehiculosLowercase]: STRINGS.urlApiVehiculo,
-  [STRINGS.exentoLowercase]: STRINGS.urlApiExento,
-  [STRINGS.comprobanteLowercase]: STRINGS.urlApiComprobante,
-  [STRINGS.formaDePagoLowercaseURL]: STRINGS.urlApiFormaDePago,
-  [STRINGS.tipoCuentaLowercaseURL]: STRINGS.urlApiTipoCuenta,
-  //ESTACIONES
-  [STRINGS.estacionesLowercase]: STRINGS.urlApiEstacion,
-  [STRINGS.cuentaLowercase]: STRINGS.urlApiCuenta,
-
-  //STORE
-  [STRINGS.tarjeta_blancaLowercase]: STRINGS.urlApiTarjetaBlanca,
-  [STRINGS.tarjeta_producidaLowercase]: STRINGS.urlApiTarjetaProducida,
-  [STRINGS.proveedorLowercase]: STRINGS.urlApiProveedor,
-  [STRINGS.recepcion_de_tarjeta_blancaLowercase]: STRINGS.urlApiRecepcionTarjetaBlanca,
-};
+const emit = defineEmits<{ ActualizarTabla: [value: boolean] }>();
 
 /**
  * Ejecuta la eliminación del elemento en la base de datos según su categoría
@@ -111,22 +83,15 @@ const API_URL_MAP = {
  */
 const DeleteItem = async () => {
   try {
-    const url = API_URL_MAP[AutenticCategoryItemDelete.value];
+    const deleted = await deleteResource(AutenticCategoryItemDelete.value, idDelete.value);
 
-    if (!url) {
+    if (!deleted) {
       notify_error('Módulo no soportado para eliminación');
       return Reset();
     }
 
-    const { /* data */ error } = await deleteData(`${url}/${idDelete.value}`);
-
-    if (!error) {
-      notify_success(STRINGS.successDelete);
-      emit('ActualizarTabla', true);
-    } else {
-      notify_error(STRINGS.errorDelete);
-      console.error(error);
-    }
+    notify_success(STRINGS.successDelete);
+    emit('ActualizarTabla', true);
   } catch (error) {
     console.error('Error al eliminar el elemento:', error);
     notify_error(STRINGS.errorDelete);
@@ -137,15 +102,15 @@ const DeleteItem = async () => {
 
 /**
  * Prepara y muestra el diálogo de confirmación de eliminación
- * @param {Object} row - Objeto completo de la fila seleccionada en la tabla
- * @param {Array|string} path - Ruta actual o array con segmentos de la URL
+ * @param row - Objeto completo de la fila seleccionada en la tabla
+ * @param path - Segmentos de la ruta actual
  */
-const getUpDialogDelete = async (row, path) => {
+const getUpDialogDelete = async (row: Record<string, any>, path: string[]) => {
   // Extraer ID y segmentos de ruta
   idDelete.value = row.id;
   Ruta.value = path;
-  CategoryItemDelete.value = Ruta.value[1];
-  AutenticCategoryItemDelete.value = Ruta.value[1];
+  CategoryItemDelete.value = Ruta.value[1] ?? '';
+  AutenticCategoryItemDelete.value = Ruta.value[1] ?? '';
 
   //Se toma el objeto 'row' para cualquier uso en el resto de funciones
   rows.value = row;
@@ -174,21 +139,23 @@ const getUpDialogDelete = async (row, path) => {
  * Busca elementos hijos relacionados con el elemento a eliminar
  * Advierte al usuario sobre posibles eliminaciones en cascada
  */
-const SearchChildNodesToDelete = async () => {
-  /*   console.log('rows.value : SearchChildNodesToDelete')
-  console.log(rows.value) */
-
+const SearchChildNodesToDelete = async (): Promise<boolean> => {
   switch (AutenticCategoryItemDelete.value) {
     //Caso Provincia
-    case STRINGS.provinciaLowercase:
-      const provinciaObjet = { label: nameItemDelete.value, value: idDelete.value };
-
-      elementChildrenDelete.value = await getNomenclator.loadMunicipiosByProvincia(
-        provinciaObjet,
-        false,
-      );
+    case STRINGS.provinciaLowercase: {
+      try {
+        const municipios = await CatalogoService.getMunicipios(idDelete.value);
+        elementChildrenDelete.value = municipios.length !== 0;
+      } catch (error) {
+        console.error('Error al cargar municipios:', error);
+        notify_error(STRINGS.loadingTablesError);
+        elementChildrenDelete.value = false;
+      }
       return elementChildrenDelete.value;
+    }
     // TODO: Agregar casos para otras entidades que tengan relaciones (ej: Banco -> Cuentas)
+    default:
+      return false;
   }
 };
 
@@ -206,17 +173,17 @@ const Reset = () => {
 /* Referencias del dialogo */
 const list = STRINGS.OpacityDialog;
 const dialog = ref(false);
-const backdropFilter = ref(null);
+const backdropFilter = ref<string | null>(null);
 
 /* v-model */
 const nameItemDelete = ref('');
 const idDelete = ref('');
-const Ruta = ref([]);
+const Ruta = ref<string[]>([]);
 const titleContent = ref('');
 const CategoryItemDelete = ref('');
 const AutenticCategoryItemDelete = ref('');
-const elementChildrenDelete = ref([]);
-const rows = ref({});
+const elementChildrenDelete = ref(false);
+const rows = ref<Record<string, any>>({});
 const ShowIfChildNodesToDelete = ref(false);
 
 /* Método para exponer funciones al componente Padre */
