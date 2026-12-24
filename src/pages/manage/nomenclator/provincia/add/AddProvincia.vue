@@ -153,8 +153,7 @@ const checkStatusInputs = () => {
 //Ref dialogo
 const dialog = ref(false);
 const list = UI.dialogBackdrop;
-const refDialogoAdd = ref(null);
-const backdropFilter = ref(null);
+const backdropFilter = ref<string | undefined>();
 
 //Ref Variables
 const Text_codigo = ref('');

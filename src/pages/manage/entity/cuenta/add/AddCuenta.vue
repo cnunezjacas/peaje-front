@@ -268,7 +268,7 @@ const checkStatusInputs = () => {
 //ref dialog
 const dialog = ref(false);
 const list = UI.dialogBackdrop;
-const backdropFilter = ref<any>(null);
+const backdropFilter = ref<string | undefined>();
 const Title = ref('Cuenta');
 
 //Variables
@@ -280,10 +280,7 @@ const optionsBanco = ref<SelectOption[]>([]);
 const optionsAccount = ref<SelectOption[]>([]);
 
 //ref
-const textBanco = ref<any>(null);
-const textTitularCuenta = ref<any>(null);
 const textCuenta = ref<any>(null);
-const textTipoCuenta = ref<any>(null);
 
 //ref Btn save
 const disabledBtnSave = ref(UI.disabledClass);

@@ -174,7 +174,7 @@ const Reset = () => {
 /* Referencias del dialogo */
 const list = UI.dialogBackdrop;
 const dialog = ref(false);
-const backdropFilter = ref<string | null>(null);
+const backdropFilter = ref<string | undefined>();
 
 /* v-model */
 const nameItemDelete = ref('');

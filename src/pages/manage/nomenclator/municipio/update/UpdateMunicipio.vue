@@ -108,7 +108,7 @@ const loadProvincias = async () => {
 };
 
 /* Funcion encargada de asignar label y value de la provincia traida de BD al Select de Provincias */
-const loadProvinciaSelected = async (provincia) => {
+const loadProvinciaSelected = async (provincia: string) => {
   options.value.forEach((element) => {
     if (element.label == provincia)
       SelectNombre_prov.value = { label: element.label, value: element.value };
@@ -240,7 +240,7 @@ const Reset = () => {
 
 /* Variables del dialogo */
 const dialog = ref(false);
-const backdropFilter = ref(null);
+const backdropFilter = ref<string | undefined>();
 const list = UI.dialogBackdrop;
 
 //Campos Originales

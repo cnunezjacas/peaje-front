@@ -146,6 +146,8 @@ const {
 defineExpose({
   EmptySelected,
 });
+void deleteDialog;
+void detailsDialog;
 </script>
 
 <style scoped>

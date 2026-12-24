@@ -187,10 +187,9 @@ const { notify_success, notify_error } = useNotify();
 
 const list = UI.dialogBackdrop;
 
-const refDialogoAdd = ref<any>(null);
 
-const optionsBanco = ref([]);
-const optionsCuenta = ref([]);
+const optionsBanco = ref<{ label: string; value: string }[]>([]);
+const optionsCuenta = ref<{ label: string; value: string }[]>([]);
 
 const CargarBancos = async () => {
   try {
@@ -227,11 +226,11 @@ onBeforeMount(() => {
 
 /*Validaciones*/
 const rulesOnlyNumbers = [
-  (val) => val != '' || STRINGS.inputEmpty,
-  (val) => expRegulares.onlyNumber.test(val) || STRINGS.onlyNumbers,
+  (val: string) => val != '' || STRINGS.inputEmpty,
+  (val: string) => expRegulares.onlyNumber.test(val) || STRINGS.onlyNumbers,
 ];
 
-const rulesNoEmpty = [(val) => val != '' || STRINGS.inputEmpty];
+const rulesNoEmpty = [(val: string) => val != '' || STRINGS.inputEmpty];
 /*Validaciones*/
 
 //const emit = defineEmits(['ActualizarTabla'])
@@ -313,10 +312,9 @@ const TextDetalles_terminal = ref('');
 
 //REF Banco
 
-const textNumero_terminal = ref<any>(null);
 
 const disabledBtnSave = ref(UI.disabledClass);
-const backdropFilter = ref<any>(null);
+const backdropFilter = ref<string | undefined>();
 
 //Casos Especiales
 watch(TextEstado_terminal, () => {

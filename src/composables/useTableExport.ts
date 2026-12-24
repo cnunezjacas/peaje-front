@@ -43,6 +43,7 @@ export function useTableExport() {
           .filter((col) => getField(col) && col.visible !== false)
           .forEach((col) => {
             const field = getField(col);
+            if (!field) return;
             let value = row[field];
             // Aplicar formato si existe
             if (col.format && typeof col.format === 'function') {
@@ -94,6 +95,7 @@ export function useTableExport() {
           .filter((col) => getField(col) && col.visible !== false)
           .map((col) => {
             const field = getField(col);
+            if (!field) return '';
             let value = row[field];
             if (col.format && typeof col.format === 'function') {
               value = col.format(value, row);
@@ -158,7 +160,7 @@ export function useTableExport() {
         .filter((col) => getField(col) && col.visible !== false)
         .map((col) => ({
           header: getLabel(col),
-          dataKey: getField(col),
+          dataKey: getField(col) ?? '',
         }));
 
       const tableRows = data.map((row) => {
@@ -167,6 +169,7 @@ export function useTableExport() {
           .filter((col) => getField(col) && col.visible !== false)
           .forEach((col) => {
             const field = getField(col);
+            if (!field) return;
             let value = row[field];
             if (col.format && typeof col.format === 'function') {
               value = col.format(value, row);

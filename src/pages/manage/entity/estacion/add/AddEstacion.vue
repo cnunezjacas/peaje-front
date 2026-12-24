@@ -440,7 +440,7 @@ const loadProvincias = async () => {
 // Configuración del diálogo
 const dialog = ref(false);
 const list = UI.dialogBackdrop;
-const backdropFilter = ref<any>(null);
+const backdropFilter = ref<string | undefined>();
 
 // Campos del formulario (v-model)
 const TextNombre_estacion = ref('');
@@ -459,12 +459,7 @@ const phoneRef = ref<any>(null);
 const phoneNumbers = ref<string[]>([]); // Aquí guardaremos los teléfonos
 
 // Referencias a los inputs para focus programático
-const textNombre_estacion = ref<any>(null);
 const textCodigo_estacion = ref<any>(null);
-const textDireccion_estacion = ref<any>(null);
-const textSelectNombre_prov = ref<any>(null);
-const textSelectNombre_mun = ref<any>(null);
-const textNit_estacion = ref<any>(null);
 const textCuenta_CUC = ref<any>(null);
 const textCuenta_CUP = ref<any>(null);
 

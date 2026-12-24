@@ -221,9 +221,8 @@ const Reset = () => {
 
 // Configuración del diálogo
 const dialogEdit = ref(false);
-const backdropFilter = ref(null);
+const backdropFilter = ref<string | undefined>();
 const list = UI.dialogBackdrop;
-const refDialogoEdit = ref(null);
 
 // Campos del formulario (v-model)
 const TextNombre_tipoCuenta = ref('');
@@ -231,7 +230,6 @@ const TextCodigo_tipoCuenta = ref('');
 const _id = ref('');
 
 // Referencias a los inputs para focus programático
-const textNombre_tipoCuenta = ref<any>(null);
 const textCodigo_tipoCuenta = ref<any>(null);
 
 // Copias de seguridad de los valores originales (para detectar cambios)

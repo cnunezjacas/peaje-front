@@ -188,7 +188,7 @@ const Reset = () => {
 
 // Configuración del diálogo
 const dialog = ref(false);
-const backdropFilter = ref(null);
+const backdropFilter = ref<string | undefined>();
 const list = UI.dialogBackdrop;
 
 // Campos del formulario (v-model)
@@ -202,9 +202,6 @@ const TextDetalles_fdp = ref<any>('');
 const options = [1, 2, 3, 4];
 
 // Referencias a los inputs (no utilizadas actualmente, reservadas para focus programático)
-const textDescripcion_fdp = ref<any>(null);
-const textNomenclador_fdp = ref<any>(null);
-const textDetalles_fdp = ref<any>(null);
 
 // Estado del botón guardar
 const disabledBtnSave = ref(UI.disabledClass);

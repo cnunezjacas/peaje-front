@@ -135,7 +135,6 @@ const { notify_success /*, notify_warning, notify_error */ } = useNotify();
 import imports from 'src/utils/imports';
 const list = UI.dialogBackdrop;
 
-const refDialogoAdd = ref<any>(null);
 const Titulo = ref('');
 
 const CambiarTitulo = () => {
@@ -148,13 +147,13 @@ onBeforeMount(() => {
 
 /*Validaciones*/
 const rulesAddCodigo_ADT = [
-  (val) => val != '' || STRINGS.inputEmpty,
-  (val) => expRegulares.onlyUppercase.test(val) || STRINGS.onlyUppercase,
+  (val: string) => val != '' || STRINGS.inputEmpty,
+  (val: string) => expRegulares.onlyUppercase.test(val) || STRINGS.onlyUppercase,
 ];
 
 const rulesAddNombre_ADT = [
-  (val) => val != '' || STRINGS.inputEmpty,
-  (val) => expRegulares.TextAndNumber.test(val) || STRINGS.lettersAndNumbers,
+  (val: string) => val != '' || STRINGS.inputEmpty,
+  (val: string) => expRegulares.TextAndNumber.test(val) || STRINGS.lettersAndNumbers,
 ];
 
 /*Validaciones*/
@@ -212,14 +211,9 @@ const TextOtherCodigo_ADT = ref('');
 const TextTarjetas_producidas_ADT = ref('');
 const TextBalance_ADT = ref('');
 
-const textNombre_ADT = ref<any>(null);
-const textCodigo_ADT = ref<any>(null);
-const textOtherCodigo_ADT = ref<any>(null);
-const textTarjetas_producidas_ADT = ref<any>(null);
-const textBalance_ADT = ref<any>(null);
 
 const disabledBtnSave = ref(UI.disabledClass);
-const backdropFilter = ref<any>(null);
+const backdropFilter = ref<string | undefined>();
 
 defineExpose({
   getUpDialogAdd,

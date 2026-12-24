@@ -556,7 +556,7 @@ const loadProvincias = async () => {
 //Ref dialogo
 const dialog = ref(false);
 const list = UI.dialogBackdrop;
-const backdropFilter = ref<any>(null);
+const backdropFilter = ref<string | undefined>();
 
 // Campos del formulario
 const TextNombre_estacion = ref('');
@@ -584,12 +584,7 @@ const TextCuenta_CUP_copy = ref('');
 const Text_phoneNumbers_copy = ref<string[]>([]);
 
 // Referencias a inputs
-const textNombre_estacion = ref<any>(null);
 const textCodigo_estacion = ref<any>(null);
-const textDireccion_estacion = ref<any>(null);
-const text_Provincia = ref<any>(null);
-const text_Municipio = ref<any>(null);
-const textNit_estacion = ref<any>(null);
 const textCuenta_CUC = ref<any>(null);
 const textCuenta_CUP = ref<any>(null);
 const phoneRef = ref<any>(null);

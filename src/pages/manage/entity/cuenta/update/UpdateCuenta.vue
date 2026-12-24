@@ -201,7 +201,7 @@ const SendData = async () => {
     Reset();
   } catch (error) {
     notify_error(`${STRINGS.errorEdit} ${Title.value}`);
-    console.error(`${STRINGS.errorEdit} ${Title.value} : ${error}`);
+    console.error(`${STRINGS.errorEdit} ${Title.value} : ${String(error)}`);
   }
 };
 
@@ -312,7 +312,7 @@ const checkStatusInputs = () => {
 
 /* Variables del diálogo */
 const dialog = ref(false);
-const backdropFilter = ref<any>(null);
+const backdropFilter = ref<string | undefined>();
 const list = UI.dialogBackdrop;
 const Title = ref('Cuenta');
 
@@ -333,7 +333,6 @@ const TextTipoCuenta_copy = ref<any>({});
 
 /* Referencia del campo key */
 const textCuenta = ref<any>(null);
-const textTipoCuenta = ref<any>(null);
 
 /* Referencia del botón de enviar datos */
 const disabledBtnSave = ref(UI.disabledClass);

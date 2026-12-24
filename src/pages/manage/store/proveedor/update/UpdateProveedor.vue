@@ -85,13 +85,11 @@ const emit = defineEmits(['ActualizarTabla']);
 
 const dialog = ref(false);
 const list = UI.dialogBackdrop;
-const refDialogoUpdate = ref<any>(null);
-const backdropFilter = ref<string | null>(null);
+const backdropFilter = ref<string | undefined>();
 
 const TextCodigo = ref<number | string | null>(null);
 const TextNombre = ref('');
 const TextId = ref('');
-const textCodigo = ref<any>(null);
 
 /* Copias */
 const TextCodigo_copy = ref<number | string | null>(null);

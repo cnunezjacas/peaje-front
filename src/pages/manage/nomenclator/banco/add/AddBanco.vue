@@ -170,7 +170,7 @@ const checkStatusInputs = () => {
 /* Referencias del dialogo */
 const dialog = ref(false);
 const list = UI.dialogBackdrop;
-const backdropFilter = ref(null);
+const backdropFilter = ref<string | undefined>();
 
 /* Referencias de los modelos de los campos */
 const TextNombre_banco = ref('');

@@ -146,7 +146,7 @@ const loadCoins = async () => {
 };
 
 /* Funcion encargada de asignar label y value de la moneda traida de BD */
-const loadCoinsSelected = async (moneda) => {
+const loadCoinsSelected = async (moneda: string) => {
   optionsMoneda.value.forEach((element) => {
     if (element.label === moneda)
       TextMoneda_comprobante.value = { label: element.label, value: element.value };
@@ -292,7 +292,7 @@ const Reset = () => {
 
 /* Variables del dialogo */
 const dialog = ref(false);
-const backdropFilter = ref(null);
+const backdropFilter = ref<string | undefined>();
 const _id = ref('');
 const list = UI.dialogBackdrop;
 

@@ -116,7 +116,7 @@ const emit = defineEmits(['seleccionado', 'onBlockTabs']);
 const EnableItemsTabs = ref(true);
 
 // Manejador de selección
-const onSelectedRowsChange = (newSelected: any[]) => {
+const onSelectedRowsChange = (newSelected: readonly any[]) => {
   if (newSelected.length > 0) {
     emit('seleccionado', newSelected.length > 0 ? newSelected[0] : null);
     emit('onBlockTabs', (EnableItemsTabs.value = false));

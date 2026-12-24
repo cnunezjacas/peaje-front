@@ -6,18 +6,21 @@ function capitalizeWords(str: string, capitalizeFirstWord = false): string {
   // Dividimos la cadena en palabras
   const words = str.split(' ');
 
+  const capitalize = (word: string): string =>
+    word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+
   // Si capitalizeFirstWord es true, solo capitalizamos la primera palabra
   if (capitalizeFirstWord) {
     // Capitalizamos solo la primera palabra
-    words[0] = words[0][0].toUpperCase() + words[0].slice(1).toLowerCase();
+    if (words[0] !== undefined) words[0] = capitalize(words[0]);
     // Las demás palabras en minúsculas
     for (let i = 1; i < words.length; i++) {
-      words[i] = words[i].toLowerCase();
+      words[i] = (words[i] ?? '').toLowerCase();
     }
   } else {
     // Capitalizamos la primera letra de cada palabra
     for (let i = 0; i < words.length; i++) {
-      words[i] = words[i][0].toUpperCase() + words[i].slice(1).toLowerCase();
+      words[i] = capitalize(words[i] ?? '');
     }
   }
 

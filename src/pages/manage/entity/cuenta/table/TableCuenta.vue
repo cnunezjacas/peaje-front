@@ -116,4 +116,5 @@ defineExpose({
   init,
   getAllRows,
 });
+void tableGeneric;
 </script>

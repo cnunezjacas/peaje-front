@@ -244,7 +244,7 @@ const Reset = () => {
 
 /* Variables del dialogo */
 const dialog = ref(false);
-const backdropFilter = ref(null);
+const backdropFilter = ref<string | undefined>();
 const list = UI.dialogBackdrop;
 
 //V-model

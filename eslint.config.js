@@ -35,26 +35,25 @@ export default defineConfigWithVueTs(
       },
     },
 
-    // 🚨 AQUÍ ESTÁN TODAS LAS REGLAS DESACTIVADAS
     rules: {
       'prefer-promise-reject-errors': 'off',
       'no-debugger': process.env.NODE_ENV === 'production' ? 'error' : 'off',
+      'no-case-declarations': 'off',
+      'no-var': 'warn',
 
-      // 🚨 DESACTIVAR REGLAS QUE CAUSAN PROBLEMAS CON ARCHIVOS JS
-      'vue/block-lang': 'off', // No obligar lang="ts"
-      'no-case-declarations': 'off', // Permitir const en case
-      'no-var': 'warn', // var es warning, no error
-
-      // 🚨 DESACTIVAR TODAS LAS REGLAS ESTRICTAS DE TYPESCRIPT
-      '@typescript-eslint/no-explicit-any': 'off',
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
+      ],
+      // Pendiente: quitar los `any` existentes y activar las reglas no-unsafe-*.
+      '@typescript-eslint/no-explicit-any': 'warn',
       '@typescript-eslint/no-unsafe-assignment': 'off',
       '@typescript-eslint/no-unsafe-member-access': 'off',
       '@typescript-eslint/no-unsafe-call': 'off',
       '@typescript-eslint/no-unsafe-return': 'off',
+      '@typescript-eslint/no-unsafe-argument': 'off',
       '@typescript-eslint/no-base-to-string': 'off',
       '@typescript-eslint/no-floating-promises': 'off',
-      '@typescript-eslint/no-unused-vars': 'warn',
-      '@typescript-eslint/no-unsafe-argument': 'off',
       '@typescript-eslint/require-await': 'off',
       '@typescript-eslint/no-misused-promises': 'off',
       '@typescript-eslint/unbound-method': 'off',

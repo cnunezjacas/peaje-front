@@ -269,10 +269,10 @@ import { useNotify } from 'src/utils/notify/notify';
 /* =================================================== */
 const { notify_success /*, notify_warning, notify_error*/ } = useNotify();
 
-const options = ref([]);
-const optionsOrganismo = ref([]);
-const optionsProvincia = ref([]);
-const optionsMunicipio = ref([]);
+const options = ref<Array<string | { label: string; value: string }>>([]);
+const optionsOrganismo = ref<{ label: string; value: string }[]>([]);
+const optionsProvincia = ref<{ label: string; value: string }[]>([]);
+const optionsMunicipio = ref<{ label: string; value: string }[]>([]);
 
 const loadOrganismo = async () => {
   try {
@@ -413,9 +413,8 @@ const disabledBtnSave = ref(UI.disabledClass);
 
 //Ref Dialog
 const dialog = ref(false);
-const refDialogoAdd = ref<any>(null);
 const list = UI.dialogBackdrop;
-const backdropFilter = ref<any>(null);
+const backdropFilter = ref<string | undefined>();
 
 //Casos Especiales
 watch(TextSelectNombre_prov, async (newVal: any) => {

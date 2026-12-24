@@ -252,8 +252,7 @@ interface SelectOption {
 // Ref dialogo
 const dialog = ref(false);
 const list = UI.dialogBackdrop;
-const refDialogoUpdate = ref<any>(null);
-const backdropFilter = ref<string | null>(null);
+const backdropFilter = ref<string | undefined>();
 
 // Ref Variables
 const TextNumero = ref('');

@@ -33,7 +33,6 @@
       class="shadow-2 custom-horizontal-lines my-sticky-virtscroll-table"
       :virtual-scroll="!props.serverSide"
       table-header-class="app-table-header"
-      ref="tableRef"
       flat
       bordered
       :title="props.title"
@@ -118,7 +117,6 @@ const emit = defineEmits<{
  * Refs del componente
  */
 const selectedRows = ref<any[]>([]);
-const tableRef = ref<any>(null);
 
 /**
  * Estado de paginación de la tabla.
@@ -129,7 +127,7 @@ const pagination = ref<TablePagination>({
   page: 1,
   rowsPerPage:
     Array.isArray(props.rowsPerPageOptions) && props.rowsPerPageOptions.length > 0
-      ? props.rowsPerPageOptions[0]
+      ? (props.rowsPerPageOptions[0] ?? 10)
       : 10,
   rowsNumber: props.serverSide ? props.total : undefined,
 });
@@ -200,7 +198,7 @@ const customSelectedLabel = (count: number): string => {
  * Emite la fila seleccionada al padre y actualiza el estado de los tabs
  * @param newSelected - Array con las filas actualmente seleccionadas
  */
-const onSelectedRowsChange = (newSelected: any[]) => {
+const onSelectedRowsChange = (newSelected: readonly any[]) => {
   if (newSelected.length > 0) {
     emit('seleccionado', newSelected[0]);
     EnableItemsTabs.value = false;

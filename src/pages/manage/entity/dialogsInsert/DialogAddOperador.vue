@@ -147,7 +147,6 @@ import { useNotify } from 'src/utils/notify/notify';
 const { notify_success /*, notify_warning, notify_error*/ } = useNotify();
 const list = UI.dialogBackdrop;
 
-const refDialogoAdd = ref<any>(null);
 
 //const emit = defineEmits(['ActualizarTabla'])
 
@@ -214,10 +213,9 @@ const TextDetalles_operador = ref('');
 
 //REF Banco
 
-const textCodigo_operador = ref<any>(null);
 
 const disabledBtnSave = ref(UI.disabledClass);
-const backdropFilter = ref<any>(null);
+const backdropFilter = ref<string | undefined>();
 
 //Casos Especiales
 watch(TextEstado_operador, () => {

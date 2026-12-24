@@ -198,14 +198,12 @@ const Reset = () => {
 //Ref dialogo
 const dialog = ref(false);
 const list = UI.dialogBackdrop;
-const backdropFilter = ref(null);
-const refDialogoAdd = ref(null);
+const backdropFilter = ref<string | undefined>();
 
 //Ref Variables
 const TextCodigo_mun = ref<any>('');
 const TextNombre_mun = ref<any>('');
 const SelectNombre_prov = ref<any>('');
-const selectProv = ref<any>(null);
 const options = ref<any[]>([]);
 
 //Ref key

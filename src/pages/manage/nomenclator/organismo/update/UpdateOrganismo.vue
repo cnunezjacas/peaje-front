@@ -182,7 +182,7 @@ const Reset = () => {
 /* Variables del dialogo */
 const dialog = ref(false);
 const list = UI.dialogBackdrop;
-const backdropFilter = ref(null);
+const backdropFilter = ref<string | undefined>();
 
 //Campos Originales
 const TextNombreOrg = ref('');

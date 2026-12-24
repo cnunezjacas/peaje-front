@@ -187,16 +187,14 @@ const checkStatusInputs = () => {
 
 // Configuración del diálogo
 const dialog = ref(false);
-const backdropFilter = ref(null);
+const backdropFilter = ref<string | undefined>();
 const list = UI.dialogBackdrop;
-const refDialogoAdd = ref(null);
 
 // Campos del formulario (v-model)
 const TextNombre_tipoCuenta = ref('');
 const TextCodigo_tipoCuenta = ref('');
 
 // Referencias a los inputs para focus programático
-const textNombre_tipoCuenta = ref<any>(null);
 const textCodigo_tipoCuenta = ref<any>(null);
 
 // Estado del botón guardar

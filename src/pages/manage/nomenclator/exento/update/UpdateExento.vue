@@ -271,9 +271,8 @@ const Reset = () => {
 
 /* Dialog */
 const dialog = ref(false);
-const backdropFilter = ref(null);
+const backdropFilter = ref<string | undefined>();
 const list = UI.dialogBackdrop;
-const refDialogoEdit = ref(null);
 
 // V-model
 const TextCodigo_exento = ref<any>('');
@@ -289,10 +288,7 @@ const TextNomenclador_exento_copy = ref<any>(null);
 const TextDetalles_exento_copy = ref<any>('');
 
 // refs para acceso directo a los inputs
-const textNombre_exento = ref<any>(null);
 const textCodigo_exento = ref<any>(null);
-const textDetalles_exento = ref<any>(null);
-const textNomenclador_exento = ref<any>(null);
 
 const options = [1, 2, 3, 4];
 const disabledBtnSave = ref(UI.disabledClass);

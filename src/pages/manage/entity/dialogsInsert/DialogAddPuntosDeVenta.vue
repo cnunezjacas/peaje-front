@@ -222,9 +222,8 @@ const checkStatusInputs = () => {
 
 //Ref Dialog
 const dialog = ref(false);
-const backdropFilter = ref<any>(null);
+const backdropFilter = ref<string | undefined>();
 const list = UI.dialogBackdrop;
-const refDialogoAdd = ref<any>(null);
 
 //Variables Banco
 const TextCodigo_PDV = ref('');
@@ -236,7 +235,6 @@ const TextMaxDiasSinColectar_PDV = ref('');
 const TextDuracionMaximaDelTurno_PDV = ref('');
 
 //REF Codigo
-const textCodigo_PDV = ref<any>(null);
 
 //REF Botón Send
 const disabledBtnSave = ref(UI.disabledClass);
