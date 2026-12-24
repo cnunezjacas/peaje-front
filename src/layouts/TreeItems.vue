@@ -4,12 +4,10 @@
     <!-- Nodo con hijos (expansible) -->
     <q-expansion-item
       v-if="hasChildren"
+      v-model="expanded"
       :label="item.label"
       :icon="item.icon"
-      :default-expanded="expanded"
-      @update:expanded="expanded = $event"
       expand-separator
-      @click.stop="handleClick"
     >
       <template v-slot:default>
         <TreeItem
@@ -48,15 +46,6 @@ const emit = defineEmits<{ navigate: [id: string] }>();
 
 const hasChildren = computed(() => !!props.item.children && props.item.children.length > 0);
 const expanded = ref(false);
-
-// Función para manejar la expansión y navegación
-function handleClick() {
-  if (hasChildren.value) {
-    expanded.value = !expanded.value;
-  } else {
-    navigateTo(props.item.id);
-  }
-}
 
 // Función para realizar la navegación
 function navigateTo(id?: string) {

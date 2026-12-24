@@ -84,15 +84,20 @@
     </q-header>
 
     <!-- Drawer lateral izquierdo con menú de navegación -->
-    <q-drawer v-model="leftDrawerOpen" show-if-above class="shadow-10 second-color">
-      <div class="bg-grey-5 flex flex-center">
+    <q-drawer v-model="leftDrawerOpen" show-if-above class="shadow-10 app-drawer">
+      <div class="app-drawer__logo flex flex-center">
         <div class="col-12 q-pa-xl">
           <img src="/images/logo.svg" width="80" height="80" />
         </div>
       </div>
 
-      <q-list>
-        <PrincipalNavLeft :nav-link-on="true" class-color-text="white" :menuItems="linksNavLeft" />
+      <q-list class="app-drawer__menu">
+        <PrincipalNavLeft
+          :nav-link-on="true"
+          class-color-text="white"
+          :menuItems="linksNavLeft"
+          @nav-clicked="handleNavItem"
+        />
       </q-list>
     </q-drawer>
 
@@ -142,6 +147,7 @@ import { STRINGS } from 'src/utils/strings';
 import { UI } from 'src/config/ui';
 import { getMenuItems } from 'src/config/navigation';
 import { useTheme } from 'src/composables/useTheme';
+import type { MenuItem } from 'src/types/menu';
 import { isRouteLoading } from 'src/router/routeLoading';
 
 /* =================================================== */
@@ -199,8 +205,15 @@ const linksNavLeft = getMenuItems();
  * Maneja la navegación desde el dropdown de gestión
  * @param {string} id - Ruta o ID del destino
  */
-function handleNavigation(id: string): void {
+function handleNavigation(id?: string): void {
+  if (!id) return;
   void router.push({ path: '/' + id });
+}
+
+/** Navegación desde el menú lateral: los grupos solo expanden, no navegan. */
+function handleNavItem(item: MenuItem): void {
+  if (item.children?.length) return;
+  handleNavigation(item.id);
 }
 
 /**

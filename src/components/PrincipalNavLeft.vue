@@ -25,8 +25,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
-import { useRouter } from 'vue-router';
+import { computed } from 'vue';
 import MenuItems from 'layouts/MenuItems.vue'; // componente recursivo
 import type { MenuItem } from 'src/types/menu';
 
@@ -42,11 +41,6 @@ const props = withDefaults(
     navLinkOn: false,
   },
 );
-
-// Refs y hooks
-const router = useRouter();
-
-const ItemTab = ref<MenuItem | null>(null);
 
 // 🔥 Computed para mapear el prop a clase de Quasar
 const textColorClass = computed(() => {
@@ -76,13 +70,8 @@ const separatorColorClass = computed(() => {
 const emit = defineEmits<{ 'nav-clicked': [item: MenuItem] }>();
 
 // Función para manejar clic en item
-const handleItemClick = async (item: MenuItem) => {
+// La navegación la decide el padre con el evento `nav-clicked`
+const handleItemClick = (item: MenuItem) => {
   emit('nav-clicked', item);
-  if (item.children && item.children.length) {
-    // Item padre: solo expande/contrae, no navega
-  } else if (item.id) {
-    ItemTab.value = item;
-    void router.push('/' + item.id);
-  }
 };
 </script>
