@@ -1,6 +1,6 @@
 # AGENT_CONTEXT.md — Bitácora y Handoff para Agentes
 
-> Última actualización: 2026-12-24 (Pre-Fase 9: textos en `src/utils/strings.ts`, URLs en `src/config/apiEndpoints.ts`, constantes en `src/config/ui.ts`, skeleton de carga, tema claro/oscuro con tokens CSS, iconos centralizados y menú lateral).
+> Última actualización: 2026-12-24 (Fase 9: Vitest, CI, roles/permisos, TypeScript estricto, limpieza y documentación final).
 > Lee este archivo completo antes de tocar código. Después actualiza la sección **Registro de Cambios**.
 
 ---
@@ -26,14 +26,17 @@
 - **Tema por tokens (pre-Fase 9 C):** `src/css/app.scss` define variables CSS (`--app-primary`, `--app-secondary`, superficies, texto, menú, tablas, barras, skeleton y login) con variante en `body.body--dark`; `custom.css` y los componentes usan esas variables. Clases temáticas: `.first-color`, `.second-color`, `.app-toolbar`, `.app-table-header`, `.app-surface-alt`, `.app-drawer`. Para cambiar colores se editan solo los tokens de `app.scss`.
 - **Iconos centralizados (pre-Fase 9 C):** `src/utils/utilsIcons.ts` es la fuente única (`MODULE_ICONS`, `UI_ICONS`, `UtilsIcons()`); `navigation.ts` toma de ahí los iconos del menú y de `meta.icon`, y `AutoBreadcrumbs` resuelve el icono del módulo por nombre de ruta. Cambiar un icono en `utilsIcons.ts` actualiza menú, rutas y breadcrumbs.
 - **Menú lateral (pre-Fase 9 C):** el drawer tiene el logo fijo y el menú con scroll interno por rueda y barra oculta; los subniveles se animan con CSS grid; los grupos se abren solos si la ruta activa está dentro; el clic delega la navegación en `MainLayout` (`handleNavigation`).
+- **Calidad (Fase 9):** `vitest.config.ts` con Vitest + Vue Test Utils + jsdom; specs de `createCrudService`, `useServerTable`, `auth` y `permissions` (`src/**/*.spec.ts`). Scripts `npm run lint`, `npm run typecheck`, `npm test` y `npm run build`; CI en `.github/workflows/ci.yml`. `strict`, `noUnusedLocals` y `noUnusedParameters` activos; ESLint con `no-unused-vars` en error y `no-explicit-any` en aviso (175 avisos).
+- **Roles y permisos (Fase 9):** `AuthUser.roles?: string[]`; getters `roles`, `hasRole` y `hasAnyRole` en el store; `roles?: string[]` en `NavigationNode` y `RouteMeta`; `hasAnyRole` en `src/utils/permissions.ts`. El guard carga `userInfo` una vez si falta el usuario y redirige a `/` si falta rol; `getMenuItems(authStore.roles)` filtra el menú. Sin roles configurados en `navigation.ts` todo usuario autenticado ve y accede a todo.
+- **Limpieza (Fase 9):** `.env` añadido a `.gitignore` (nunca estuvo versionado); eliminados `useApi.ts` (sin consumidores), `ExampleComponent.vue`, `EssentialLink.vue`, `exampleStore.ts` y `.eslintrc.js`.
 - **Navegación dinámica (pre-Fase 9):** `src/config/navigation.ts` es la fuente única del menú y de las 22 rutas de gestión. `getMenuItems()` alimenta el drawer y el dropdown de `MainLayout`; `getModuleRoutes()` genera las rutas hijas de `MainLayout` en `router/routes.ts`. Cada módulo declara `id`, `label`, `icon` y `view` (`nomenclator` | `entity` | `store`). Añadir un módulo requiere un nodo en `navigation.ts` y su entrada en el `*Tabs.ts` del dominio.
 - Utilidades: notificaciones, validaciones y regex (migradas a `.ts` en Fase 4), exportación a Excel/CSV/PDF (`useTableExport`), carga de catálogos (`getNomenclator`, `CheckField`).
 - Base TypeScript: `tsconfig.json`, `env.d.ts`, `boot/axios.ts`, `router/*.ts`, `stores/*.ts`, `services/*.ts`, ESLint con `@vue/eslint-config-typescript` y `vue-tsc`.
-- Capa HTTP unificada (Fase 1): una sola instancia `api` en `src/boot/axios.ts` (con interceptores de token/refresh) usada por todos, incluidos `utils/imports.js` y los diálogos. `src/boot/api.js` eliminado. `useApi.ts` tipado con `ApiResponse<T>`, `ApiError` y `ApiRequestConfig`.
+- Capa HTTP unificada (Fase 1): una sola instancia `api` en `src/boot/axios.ts` (con interceptores de token/refresh) usada por todos, incluidos `utils/imports.ts` y los diálogos. `src/boot/api.js` eliminado. `useApi.ts` eliminado en Fase 9: los componentes usan servicios tipados.
 
 ### Parcial / en progreso
 
-- **Migración a TypeScript:** todos los archivos de `src/` están en TS (ya no queda ningún `.js`; `string.js` se eliminó). `strict: false` y varias reglas TS desactivadas (pendiente en Fase 9).
+- **Migración a TypeScript:** todos los archivos de `src/` están en TS (no queda ningún `.js`). `strict`, `noUnusedLocals` y `noUnusedParameters` activos; las reglas `no-unsafe-*`, `no-floating-promises` y `no-misused-promises` siguen desactivadas hasta quitar los `any`.
 - **Capa de servicios:** `createCrudService` (Fase 5) genera `list` paginado (`search`, `page`, `limit`), `create`, `update` (PATCH), `remove` y `exists`. Lo usan `ProvinciaService`, los 9 servicios de nomencladores y los servicios de entidad `CuentaService` (con `existsByNumeroBanco`) y `EstacionService` (`src/services/manage/*.service.ts`). `useServerTable` centraliza la lógica de las 12 tablas paginadas en servidor. `CatalogoService` (Fase 6) devuelve monedas, bancos, tipos de cuenta, provincias, organismos y municipios tipados desde los servicios. `utils/imports.js` ya no hace llamadas HTTP. Los componentes de almacén ya no usan `useApi()` ni `CheckField`: usan `TarjetaBlancaService`, `TarjetaProducidaService`, `ProveedorService` y `RecepcionTarjetaBlancaService`, que validan códigos y números duplicados. `DeleteGeneric` borra con `deleteResource` (`DELETE_SERVICES` por categoría en `deleteResource.service.ts`). `CatalogoService` cubre municipio, comprobante y el aviso de dependencias de provincia. Se eliminaron `getNomenclator.js` y `checkField.js`.
 - **Almacén retirado:** `recepcion-tarjeta-producida`, `salida-tarjeta-producida` y `visualizar_movimientos_internos` se quitaron del menú, las rutas y la configuración de pestañas; el backend aún no tiene controladores ni servicios para ellos. Las claves de `STRINGS` se conservan para cuando se implementen.
 - **Módulos de menú sin implementar:** orden de trabajo, tarjeta, transacción, facturación, contabilización, colecta, reportes.
@@ -42,9 +45,8 @@
 
 ### Pendiente / ausente
 
-- Tests unitarios, de componentes y E2E (no hay ninguno ni configuración).
-- CI/CD, pipeline de lint + type-check + build.
-- Roles y permisos por usuario (hoy todo usuario autenticado ve todo).
+- Asignación real de roles: el front ya soporta `roles` en `userInfo`, `meta.roles` y el menú, pero el backend debe enviar los roles y falta declararlos en `src/config/navigation.ts`.
+- Tests E2E y de componentes Vue montados con Quasar (hoy hay unitarios de servicios, composables, store y permisos).
 - Internacionalización (textos fijos en español dentro de `STRINGS`).
 - PWA/SSR/Electron/Capacitor: configurados en `quasar.config.ts` pero no usados.
 
@@ -54,6 +56,15 @@
 
 Formato: `## [AAAA-MM-DD] — <título>`
 Incluye: agente/persona, archivos tocados, motivo, cómo se probó y riesgos.
+
+### [2026-12-24] — Fase 9: tests, CI, roles, TypeScript estricto y limpieza
+- **Agente:** Buffy (refactor TS, fork `peaje-front`).
+- **Archivos:** `vitest.config.ts`, `src/services/createCrudService.spec.ts`, `src/composables/useServerTable.spec.ts`, `src/stores/auth.spec.ts`, `src/utils/permissions.ts`, `src/utils/permissions.spec.ts`, `.github/workflows/ci.yml` (nuevos); `src/services/createCrudService.ts`, `src/stores/auth.ts`, `src/types/auth.ts`, `src/types/navigation.ts`, `src/config/navigation.ts`, `src/router/types.d.ts`, `src/router/index.ts`, `src/layouts/MainLayout.vue`; `tsconfig.json`, `quasar.config.ts`, `eslint.config.js`, `package.json`, `package-lock.json`, `.gitignore`, `src/components/shared/table/TableGeneric.vue`, `src/pages/manage/entity/tables/TableADT.vue`, `src/composables/useTableExport.ts`, `src/utils/imports.ts` y 50+ componentes `.vue` con refs sin uso o tipos estrictos; eliminados `src/composables/useApi.ts`, `src/components/ExampleComponent.vue`, `src/components/EssentialLink.vue`, `src/stores/exampleStore.ts` y `.eslintrc.js`; `README.md`, `ONBOARDING.md`, `AGENT_CONTEXT.md`, `FASES_MIGRACION.md`.
+- **Motivo:** cerrar la migración con pruebas, integración continua, autorización por roles y TypeScript estricto, y retirar restos de plantilla.
+- **Cambios:** Vitest + Vue Test Utils + jsdom con 19 pruebas; se corrigió `normalizePage` para leer `total`, `page` y `limit` de `data.meta`. CI con `npm ci`, lint, typecheck, tests y build. Roles opcionales en `AuthUser`, `NavigationNode` y `RouteMeta`; el guard carga `userInfo` si falta el usuario y bloquea rutas sin rol; el menú filtra por rol; sin roles configurados no cambia el comportamiento. `tsconfig` y `quasar.config` con `strict`, `noUnusedLocals` y `noUnusedParameters`; corregidos 162 errores de tipos (refs sin uso, `backdropFilter`, opciones de select, `CoinOption.tasa`, guardas de exportación e `imports`). ESLint: `no-unused-vars` error y `no-explicit-any` aviso (175 avisos). `.env` en `.gitignore`; retirados `useApi.ts`, restos de plantilla y `.eslintrc.js`. `npm run lint` ahora usa el patrón explícito y se añadieron `typecheck` y `test`.
+- **Commits:** `82b72f8` limpieza de plantilla y `.env`; `18f6e60` Vitest y fix de paginación anidada; `a9be878` roles y permisos; `06eeba2` TypeScript estricto; `82e6c25` CI.
+- **Pruebas:** `npm run lint` (0 errores, 175 avisos), `npm run typecheck`, `npm test` (19 pruebas) y `npm run build` en 0. Sin prueba en navegador.
+- **Riesgos:** comprobar en navegador que tablas y diálogos siguen funcionando tras quitar refs sin uso y tipar selects (los refs `tableGeneric`, `deleteDialog` y `detailsDialog` se conservan con `void` porque el template los usa como `ref`). El guard ahora llama a `auth/userInfo` antes de entrar a una ruta protegida si no hay usuario; verificar que no introduce doble petición ni redirecciones. Los roles solo aplican cuando el backend los devuelve en `userInfo` y se declaran en `navigation.ts`.
 
 ### [2026-12-24] — Pre-Fase 9: textos en TypeScript, skeleton de carga y tema claro/oscuro
 - **Agente:** Buffy (refactor TS, fork `peaje-front`).
@@ -199,18 +210,20 @@ Incluye: agente/persona, archivos tocados, motivo, cómo se probó y riesgos.
 3. **No cambiar `vueRouterMode: 'hash'`** sin revisar despliegue (los enlaces actuales dependen del `#/`).
 4. **No cambiar la lista `boot`** de `quasar.config.ts` (hoy `['axios', 'notify']`) sin entender el orden. La antigua `boot/api.js` fue eliminada en la Fase 1; no crees otra instancia de Axios.
 5. **No desactivar** reglas de ESLint ni `vue-tsc` para "hacer pasar" un cambio. Arregla la causa.
-6. **No subir `.env`** ni credenciales. `.env` está versionado actualmente (ver Deuda Técnica); no añadas secretos nuevos.
-7. **No borrar** `src/stores/exampleStore.ts`, `EssentialLink.vue`, `ExampleComponent.vue` salvo limpieza aprobada; son residuos de plantilla.
-8. **No introducir librerías nuevas** (estado, HTTP, UI, validación) sin aprobación del responsable.
+6. **No subir `.env`** ni credenciales. `.env` está en `.gitignore` y no está versionado; no añadas secretos nuevos.
+7. **No reintroducir** archivos de ejemplo de plantilla (`ExampleComponent`, `EssentialLink`, `exampleStore`) ni `.eslintrc.js`; se eliminaron en Fase 9.
+8. **No introducir librerías nuevas** (estado, HTTP, UI, validación) sin aprobación del responsable. Las de test aprobadas son `vitest`, `@vue/test-utils` y `jsdom`.
 
 ### Patrones que debes respetar al escribir código nuevo
 
 - Componentes nuevos: Vue 3 `<script setup lang="ts">`, Composition API. Nada de Options API ni mixins.
 - Estado global: Pinia con stores tipados (`defineStore` con `state()`, `getters`, `actions` o setup store). Un store por dominio, no un store gigante.
 - Peticiones HTTP: **solo** la instancia `api` de `src/boot/axios.ts` (tiene interceptores de token/refresh). No uses `axios` directo en componentes. Para código nuevo, crea/usa un servicio en `src/services/<dominio>/<recurso>.service.ts`; no llames `api` desde componentes nuevos.
-- Errores: `useApi()` devuelve `{ data, error }` sin lanzar. Si usas un servicio con `try/catch`, normaliza el error y notifica con `$q.notify`/`useNotify()`. Nunca dejes un error solo en `console.error`.
+- Errores: los servicios usan `api` y lanzan el error; en el componente o composable captúralo con `try/catch`, normaliza el error y notifica con `$q.notify`/`useNotify()`. Nunca dejes un error solo en `console.error`.
 - Notificaciones: `useNotify()` o `useQuasar().notify`.
-- Textos: claves en `STRINGS` (`src/utils/string.js`). URLs de API: claves `urlApi*` en `STRINGS` hasta que se centralicen en un cliente por recurso.
+- Textos: claves en `STRINGS` (`src/utils/strings.ts`). URLs de API: claves en `API_ENDPOINTS` (`src/config/apiEndpoints.ts`). Constantes de UI: `UI` (`src/config/ui.ts`).
+- Roles y permisos: un nodo de `navigation.ts`, una ruta (`RouteMeta.roles`) o cualquier comprobación usan `roles?: string[]`; el store expone `roles`, `hasRole` y `hasAnyRole`; el menú se genera con `getMenuItems(authStore.roles)`. No asumas que el backend envía roles: si `userInfo` no trae `roles`, el usuario no tiene roles.
+- Tests: archivos `*.spec.ts` junto al módulo; importa `describe`, `it`, `expect`, `vi` de `vitest`; mockea `src/boot/axios` o `src/utils/notify/notify` con `vi.mock`/`vi.hoisted`; no montes componentes Quasar (no hay plugin de Quasar en Vitest).
 - Validaciones de formulario: reutiliza `validacionesGenerales` / `expRegulares`.
 - Tablas: envuelve `TableGeneric.vue`; no crees una `q-table` propia si no hace falta.
 - Pestañas de gestión: usa `TabsManager.vue` y agrega cada módulo en `src/config/nomenclatorTabs.ts`, `entityTabs.ts` o `storeTabs.ts`; no crees componentes de pestañas con listas manuales de entidades.
@@ -222,13 +235,14 @@ Incluye: agente/persona, archivos tocados, motivo, cómo se probó y riesgos.
 
 ### Cómo probar tus cambios
 
-1. `npm run lint` (en la auditoría pasó con código 0; el flag `--ext` se ignora en flat config, así que para un chequeo seguro usa `npx eslint "src/**/*.{js,ts,vue}"`).
-2. `npx vue-tsc --noEmit` cuando toques `.ts` o `<script setup lang="ts">`.
-3. `npm run dev` y verifica manualmente la pantalla afectada:
+1. `npm run lint` (ESLint sobre `src/**/*.{js,ts,vue}`; los avisos de `no-explicit-any` no fallan pero no deben crecer).
+2. `npm run typecheck` (equivale a `npx vue-tsc --noEmit`).
+3. `npm test` (Vitest, 19 pruebas).
+4. `npm run dev` y verifica manualmente la pantalla afectada:
    - Login → menú → módulo → tabla carga datos → alta → edición → baja → exportación (si aplica) → detalle.
    - Errores: provoca un fallo de API (URL inválida o sin token) y confirma que aparece notificación y no se queda en spinner.
-4. `npm run build` antes de entregar (debe compilar).
-5. No hay tests automáticos: si añades lógica no trivial (servicios, transforms, guards), escribe un test mínimo o documenta en el Log cómo lo probaste.
+5. `npm run build` antes de entregar (debe compilar).
+6. Si añades lógica no trivial (servicios, transforms, guards, roles), escribe un test mínimo junto al módulo y documenta en el Log cómo lo probaste.
 
 ---
 
@@ -243,7 +257,7 @@ Prioridad: **Alta** = riesgo de fallo/seguridad; **Media** = mantenibilidad; **B
 | Resuelta | Dos instancias Axios; `src/boot/api.js` sin interceptores de token | `boot/api.js`, usado por `utils/imports.js` | Resuelto en Fase 1: `api.js` eliminado; todos usan `boot/axios.ts` |
 | Resuelta | Componentes gigantes con lógica de 10 entidades | `TabsNomenclator.vue` (954 líneas), `TabsEntity.vue` (630), `TabsStore.vue` (487) | Resuelto en refactor pre-Fase 7: `TabsManager.vue`, `useTabsManager.ts`, `src/types/tabs.ts` y configuración en `src/config/*Tabs.ts` |
 | Alta | Duplicación de lógica CRUD en ~60 componentes add/update/table | `pages/manage/**/{add,table,update}` | Extraer `useCrudTable`, `useCrudForm` o fábrica de columnas/servicios |
-| Media | `.env` sin versionar pero fuera de `.gitignore` (aparece como `?? .env`) | `.env`, `.gitignore` | Añadir `.env` a `.gitignore`; rotar secretos si los hubo |
+| Resuelta | `.env` sin versionar pero fuera de `.gitignore` | `.env`, `.gitignore` | Resuelto en Fase 9: `.env` en `.gitignore`; nunca estuvo versionado |
 | Resuelta | Componentes de almacén seguían llamando a la API con `useApi()` | Componentes de `pages/manage/store` | Resuelto en Fase 7: servicios tipados de almacén; sin `useApi` ni `CheckField` en `store/` |
 | Resuelta | Tablas de almacén cargaban todos los registros | Las 4 tablas de almacén | Resuelto en Fase 7: `useServerTable` con búsqueda y paginación en servidor |
 | Resuelta | Catálogos por `api.get` directo fuera de servicios | `utils/imports.js` y `dialog_add_terminal.vue` | Resuelto en Fase 2: `CatalogoService` tipado; `imports.js` sin HTTP; funciones sin uso eliminadas |
@@ -254,10 +268,10 @@ Prioridad: **Alta** = riesgo de fallo/seguridad; **Media** = mantenibilidad; **B
 | Media | Eliminación y detalles repartidos en mapas por entidad | `deleteResource.service.ts` (`DELETE_SERVICES`), `UtilsDelete.ts`, `detailsConfig.ts` | Registro único de entidades (key, service, labelField, icon, details); en Fase 8 el borrado ya usa `DELETE_SERVICES` |
 | Resuelta | `recepcion-tarjeta-producida`, `salida-tarjeta-producida` y `visualizar_movimientos_internos` incompletos; `recepcion-tarjeta-blanca` sin edición | `routes.ts`, `MainLayout.vue`, `pages/manage/store` | Resuelto en Fase 7: los 3 módulos se retiraron del menú, rutas y `storeTabs.ts`; se agregó `UpdateRecepcionTarjetaBlanca`; queda pendiente implementar los módulos retirados cuando exista el backend |
 | Resuelta | Spinner con polling frágil (`setTimeout` 1500 ms + `requestAnimationFrame` + timeout 5 s) | `pages/manage/*/view/content_page.vue` | Resuelto en pre-Fase 9: overlay eliminado; `SkeletonTable` en `TableGeneric` y `TableADT`; barra de progreso con estado real del router |
-| Media | Sin tests ni CI | — | Vitest + Vue Test Utils; pipeline lint + type-check + build |
+| Resuelta | Sin tests ni CI | — | Resuelto en Fase 9: Vitest + Vue Test Utils + jsdom (19 pruebas) y CI en `.github/workflows/ci.yml` (lint, typecheck, tests y build) |
 | Media | Documentación previa incorrecta (`format` no existe, referencias a `quasar.conf.js`) | `package.json`, README anterior | Corregido en esta auditoría; mantener sincronizado |
 | Baja | Imports mezclan alias (`utils/...`, `composables/...`) y rutas `src/...` | Diversos componentes y utilidades | Convención única de import |
-| Baja | Restos de plantilla y configuración antigua | `.eslintrc.js`, `ExampleComponent.vue`, `EssentialLink.vue`, `example-store.ts` | Eliminar cuando se confirme que nada los usa |
+| Resuelta | Restos de plantilla y configuración antigua | `.eslintrc.js`, `ExampleComponent.vue`, `EssentialLink.vue`, `exampleStore.ts` | Resuelto en Fase 9: eliminados; `useApi.ts` también se retiró |
 | Resuelta | Colores hardcodeados (`#04499c`) y estilos duplicados en componentes | `TableGeneric.vue`, `custom.css` | Resuelto en pre-Fase 9 C: tokens CSS en `src/css/app.scss`; componentes y `custom.css` usan `var(--app-*)` |
 | Resuelta | `useNotify` declara funciones `async` sin `await`; sobran `console.log` de depuración | `utils/notify/notify.ts` | Resuelto en Fase 8: funciones síncronas y tipadas, sin logs |
 
@@ -273,8 +287,8 @@ Prioridad: **Alta** = riesgo de fallo/seguridad; **Media** = mantenibilidad; **B
 
 | Prio | Problema | Acción sugerida |
 |---|---|---|
-| Alta | Sin autorización por roles: cualquier usuario autenticado accede a todos los módulos | Añadir `meta.roles` y comprobación en el guard; ocultar menú |
+| Resuelta en front | Sin autorización por roles: cualquier usuario autenticado accede a todos los módulos | Resuelto en Fase 9: `roles` en `AuthUser`, `NavigationNode` y `RouteMeta`, guard y menú filtrado; falta que el backend envíe `roles` y declarar los roles en `navigation.ts` |
 | Media | Tokens en `localStorage` (vulnerable a XSS) | Evaluar cookies `HttpOnly` o mitigar XSS; como mínimo, CSP |
-| Media | ESLint con muchas reglas TS desactivadas; `strict: false` | Encender de forma progresiva (ver guía de migración) |
-| Baja | `noUnusedLocals`/`noUnusedParameters` desactivados | Activar al final de la migración |
+| Media | ESLint con reglas `no-unsafe-*`, `no-floating-promises` y `no-misused-promises` desactivadas; 175 avisos de `no-explicit-any` | Quitar los `any` y activar esas reglas de forma progresiva |
+| Resuelta | `strict`, `noUnusedLocals`/`noUnusedParameters` desactivados | Resuelto en Fase 9: activos en `tsconfig.json` y `quasar.config.ts` |
 | Baja | Sin declaración de tipos de `import.meta.env` | Añadir `ImportMetaEnv` en `src/env.d.ts` |

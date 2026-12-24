@@ -1,6 +1,6 @@
 # FASES_MIGRACION.md — Plan de migración a TypeScript de `vialidad-peaje`
 
-> Última actualización: 2026-12-24 (Pre-Fase 9: textos en TypeScript, skeleton de carga y tema claro/oscuro).
+> Última actualización: 2026-12-24 (Fase 9: tests, CI, roles, TypeScript estricto y limpieza).
 > Documento de seguimiento del orden de migración del front (fork `peaje-front`).
 > El detalle de cada fase ejecutada está en `AGENT_CONTEXT.md` (sección **Registro de cambios**).
 
@@ -23,7 +23,7 @@
 | Navegación B | ✅ Hecha | Menú dinámico desde configuración y limpieza |
 | Pre-Fase 9 A | ✅ Hecha | Textos en TS, URLs/UI separadas, skeleton de carga y tema claro/oscuro |
 | Pre-Fase 9 C | ✅ Hecha | Tokens de tema CSS, iconos centralizados en `utilsIcons.ts` y menú lateral fluido |
-| Fase 9 | ⏳ Pendiente | Calidad: tests, CI, roles, TS estricto y limpieza |
+| Fase 9 | ✅ Hecha | Calidad: tests, CI, roles, TS estricto y limpieza |
 
 Reglas acordadas:
 - En tablas, `align` usa solo literales `'left' | 'right' | 'center'`, nunca `STRINGS.TableAlign`.
@@ -138,15 +138,20 @@ Reglas acordadas:
 
 ---
 
-## Fases por realizar
+### Fase 9 — Calidad, seguridad y limpieza ✅
+- Vitest + Vue Test Utils + jsdom (`vitest.config.ts`); pruebas de `createCrudService` (incluye fix de paginación anidada `data.meta`), `useServerTable`, store `auth` y `hasAnyRole`.
+- CI en `.github/workflows/ci.yml`: `npm ci`, lint, typecheck, tests y build.
+- Roles: `AuthUser.roles` opcional, `hasAnyRole` en el store, `roles` en `NavigationNode` y `RouteMeta`, guard que carga el usuario y bloquea rutas sin rol, menú filtrado por rol. Sin roles configurados no cambia el comportamiento.
+- TypeScript estricto: `strict`, `noUnusedLocals` y `noUnusedParameters`; ESLint con `no-unused-vars` en error y `no-explicit-any` en aviso; correcciones de tipos en refs, opciones de select y exportación.
+- Limpieza: `.env` en `.gitignore`, sin `.eslintrc.js`, sin `ExampleComponent`, `EssentialLink`, `exampleStore` ni `useApi.ts` (sin consumidores).
+- Scripts `npm run lint`, `npm run typecheck` y `npm test`; documentación actualizada (`README.md`, `ONBOARDING.md`, `AGENT_CONTEXT.md`).
+- Verificación: `npm run lint` (0 errores, 175 avisos de `no-explicit-any`), `npm run typecheck`, `npm test` (19 pruebas) y `npm run build` en 0.
 
-### Fase 9 — Calidad, seguridad y limpieza ⏳
-Objetivo: cerrar la migración con pruebas y reglas más estrictas.
+---
 
-- Tests con Vitest + Vue Test Utils para servicios y composables (`createCrudService`, `useServerTable`, auth).
-- CI: lint + `vue-tsc --noEmit` + build.
-- Roles y permisos: `meta.roles`, guard y menú según rol.
-- Endurecer TypeScript de forma progresiva: reglas ESLint TS, `strict` y `noUnusedLocals`.
-- Sacar `.env` del índice y añadirlo a `.gitignore`; rotar secretos si aplica.
-- Eliminar restos de plantilla (`ExampleComponent`, `EssentialLink`, `exampleStore`, `.eslintrc.js`).
-- Actualizar documentación final (`README.md`, `AGENT_CONTEXT.md`).
+## Próximos pasos sugeridos (deuda restante)
+- Quitar los `any` existentes y activar las reglas `no-unsafe-*`, `no-floating-promises` y `no-misused-promises`.
+- Reducir la duplicación CRUD de las altas/ediciones.
+- Asignar roles reales en backend y en `src/config/navigation.ts` cuando el negocio los defina.
+- Declarar `ImportMetaEnv` en `src/env.d.ts`.
+- Revisar tipografías con `!important`, `custom.css` y colores fijos (`blue-8`, `text-green-10`).

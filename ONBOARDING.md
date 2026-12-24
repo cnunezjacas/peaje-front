@@ -1,6 +1,6 @@
 # ONBOARDING.md — Protocolo de Incorporación para Agentes y Desarrolladores
 
-**Última actualización:** 2026-12-23  
+**Última actualización:** 2026-12-24  
 **Propósito:** Este documento establece el protocolo obligatorio para cualquier agente de IA o desarrollador humano que se incorpore al proyecto `peaje-front`.
 
 ---
@@ -17,7 +17,7 @@ Antes de tocar **UNA SOLA LÍNEA** de código, debes leer **COMPLETAMENTE** los 
 ### 2️⃣ FASES_MIGRACION.md
 
 **Qué contiene:** Plan de fases de migración a TypeScript.  
-**Acción requerida:** Identifica qué fase está pendiente (actualmente: **Fase 9 — Calidad y limpieza**).
+**Acción requerida:** Identifica la fase o deuda pendiente (las Fases 0–9 están hechas; ver deuda técnica y próximos pasos en `FASES_MIGRACION.md`).
 
 ### 3️⃣ BEST_PRACTICES_AND_TS_MIGRATION.md
 
@@ -51,8 +51,8 @@ d) **Cualquier duda o riesgo que hayas detectado** al leer la documentación.
 - **Nombre del repo:** `peaje-front`
 - **Propósito:** Fork dedicado **exclusivamente** al refactor y migración a TypeScript.
 - **Repositorio original:** `vialidad-peaje` (NO debe ser tocado durante este refactor).
-- **Estado actual:** El agente anterior (Buffy) completó las **Fases 0 a 8**, la normalización de nombres, `TabsManager`, la navegación dinámica, los textos en TypeScript, el skeleton de carga, el tema claro/oscuro con tokens CSS, los iconos centralizados en `src/utils/utilsIcons.ts` y el menú lateral fluido.
-- **Siguiente fase:** **Fase 9 — Calidad y limpieza** (tests, CI, roles y TypeScript estricto), salvo que yo indique otra.
+- **Estado actual:** El agente anterior (Buffy) completó las **Fases 0 a 9**, la normalización de nombres, `TabsManager`, la navegación dinámica, los textos en TypeScript, el skeleton de carga, el tema claro/oscuro con tokens CSS, los iconos centralizados en `src/utils/utilsIcons.ts`, el menú lateral fluido, los tests con Vitest, el CI, los roles/permisos, TypeScript estricto y la limpieza.
+- **Siguiente trabajo:** no hay fase planificada pendiente; revisa los próximos pasos sugeridos en `FASES_MIGRACION.md` y la deuda técnica de `AGENT_CONTEXT.md`, salvo que yo indique otra tarea.
 - **Convención de commits:** Conventional Commits en español (ver formato en `AGENT_CONTEXT.md`).
 - **Rama actual:** `feature/integrar-modulos` (el usuario revisa y hace push).
 - **Textos y configuración:** `src/utils/strings.ts` (textos), `src/config/apiEndpoints.ts` (URLs de API) y `src/config/ui.ts` (constantes de UI). El antiguo `src/utils/string.js` ya no existe.
@@ -70,8 +70,9 @@ d) **Cualquier duda o riesgo que hayas detectado** al leer la documentación.
 ### 2. Validaciones Obligatorias Antes de Cada Commit
 
 ```bash
-npx vue-tsc --noEmit    # debe pasar con código 0
-npm run lint             # debe pasar con código 0
+npm run lint             # 0 errores (los avisos de no-explicit-any no fallan)
+npm run typecheck        # equivale a npx vue-tsc --noEmit, código 0
+npm test                 # Vitest, todas las pruebas en verde
 npm run build            # compilación exitosa (al menos al cerrar cada fase)
 ```
 
@@ -118,6 +119,8 @@ Si algo falla, arréglalo ANTES de commitear.
 - Colores: usar los tokens de `src/css/app.scss` (`--app-*`) y las clases temáticas; no escribir colores fijos.
 
 - Iconos de módulos: editar solo `src/utils/utilsIcons.ts`.
+- Roles: `roles?: string[]` en `AuthUser`, `NavigationNode` y `RouteMeta`; usar `authStore.hasRole`/`hasAnyRole` y `getMenuItems(authStore.roles)`.
+- Tests: `*.spec.ts` junto al módulo; importar de `vitest`; mockear `src/boot/axios` y notificaciones.
 
 =========================================================
 
@@ -126,7 +129,7 @@ Si algo falla, arréglalo ANTES de commitear.
    ❌ No desactivar reglas de ESLint ni vue-tsc para "hacer pasar" un cambio.
    ❌ No modificar src/utils/strings.ts de forma masiva (añadir claves en inglés, no borrar). Las URLs de API van en src/config/apiEndpoints.ts y las constantes de UI en src/config/ui.ts.
    ❌ No cambiar vueRouterMode: 'hash' ni la lista boot de quasar.config.ts.
-   ❌ No subir .env ni credenciales.
+   ❌ No subir .env ni credenciales (.env está en .gitignore).
    ❌ No refactorizar archivos ajenos al encargo.
 
 =========================================================
@@ -137,7 +140,7 @@ Para cada tarea que te indique:
 
 2 - Ejecuta los cambios siguiendo los patrones heredados.
 
-3 - Corre las validaciones (vue-tsc + lint + build).
+3 - Corre las validaciones (lint + typecheck + test + build).
 
 4 - Haz commit(s) atómicos con mensajes descriptivos.
 
