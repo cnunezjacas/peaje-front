@@ -1,6 +1,6 @@
 # AGENT_CONTEXT.md — Bitácora y Handoff para Agentes
 
-> Última actualización: 2026-12-24 (Fase 9: Vitest, CI, roles/permisos, TypeScript estricto, limpieza y documentación final).
+> Última actualización: 2026-12-24 (Fase 10: selección múltiple en tablas y borrado múltiple).
 > Lee este archivo completo antes de tocar código. Después actualiza la sección **Registro de Cambios**.
 
 ---
@@ -29,6 +29,7 @@
 - **Calidad (Fase 9):** `vitest.config.ts` con Vitest + Vue Test Utils + jsdom; specs de `createCrudService`, `useServerTable`, `auth` y `permissions` (`src/**/*.spec.ts`). Scripts `npm run lint`, `npm run typecheck`, `npm test` y `npm run build`; CI en `.github/workflows/ci.yml`. `strict`, `noUnusedLocals` y `noUnusedParameters` activos; ESLint con `no-unused-vars` en error y `no-explicit-any` en aviso (175 avisos).
 - **Roles y permisos (Fase 9):** `AuthUser.roles?: string[]`; getters `roles`, `hasRole` y `hasAnyRole` en el store; `roles?: string[]` en `NavigationNode` y `RouteMeta`; `hasAnyRole` en `src/utils/permissions.ts`. El guard carga `userInfo` una vez si falta el usuario y redirige a `/` si falta rol; `getMenuItems(authStore.roles)` filtra el menú. Sin roles configurados en `navigation.ts` todo usuario autenticado ve y accede a todo.
 - **Limpieza (Fase 9):** `.env` añadido a `.gitignore` (nunca estuvo versionado); eliminados `useApi.ts` (sin consumidores), `ExampleComponent.vue`, `EssentialLink.vue`, `exampleStore.ts` y `.eslintrc.js`.
+- **Selección múltiple (Fase 10):** `TableGeneric` usa `selection="multiple"` y emite `seleccionado` con el arreglo de filas; `useServerTable` y `TableProvincia` emiten `onSelected` con arreglo; `useTabsManager` habilita Editar/Detalles solo con una fila y Eliminar con una o más (`src/utils/selection.ts`). `DeleteGeneric` borra en lote con `deleteManyResources`. Exportar sigue trayendo todos los registros.
 - **Navegación dinámica (pre-Fase 9):** `src/config/navigation.ts` es la fuente única del menú y de las 22 rutas de gestión. `getMenuItems()` alimenta el drawer y el dropdown de `MainLayout`; `getModuleRoutes()` genera las rutas hijas de `MainLayout` en `router/routes.ts`. Cada módulo declara `id`, `label`, `icon` y `view` (`nomenclator` | `entity` | `store`). Añadir un módulo requiere un nodo en `navigation.ts` y su entrada en el `*Tabs.ts` del dominio.
 - Utilidades: notificaciones, validaciones y regex (migradas a `.ts` en Fase 4), exportación a Excel/CSV/PDF (`useTableExport`), carga de catálogos (`getNomenclator`, `CheckField`).
 - Base TypeScript: `tsconfig.json`, `env.d.ts`, `boot/axios.ts`, `router/*.ts`, `stores/*.ts`, `services/*.ts`, ESLint con `@vue/eslint-config-typescript` y `vue-tsc`.
@@ -56,6 +57,15 @@
 
 Formato: `## [AAAA-MM-DD] — <título>`
 Incluye: agente/persona, archivos tocados, motivo, cómo se probó y riesgos.
+
+### [2026-12-24] — Fase 10: selección múltiple y borrado múltiple
+- **Agente:** Buffy (refactor TS, fork `peaje-front`).
+- **Archivos:** `src/utils/selection.ts`, `src/utils/selection.spec.ts`, `src/services/manage/deleteResource.service.spec.ts` (nuevos); `src/components/shared/table/TableGeneric.vue`, `src/composables/useServerTable.ts`, `src/composables/useServerTable.spec.ts`, `src/composables/useTabsManager.ts`, `src/components/shared/dialogsDelete/DeleteGeneric.vue`, `src/services/manage/deleteResource.service.ts`, `src/pages/manage/nomenclator/provincia/table/TableProvincia.vue`, `src/pages/manage/entity/tables/TableADT.vue`, `src/utils/strings.ts`; `README.md`, `ONBOARDING.md`, `AGENT_CONTEXT.md`, `FASES_MIGRACION.md`.
+- **Motivo:** permitir seleccionar varias filas para eliminarlas en conjunto, mantener Editar/Detalles disponibles solo con una fila y conservar Exportar con todos los registros.
+- **Cambios:** `TableGeneric` cambia a `selection="multiple"` y emite las filas seleccionadas como arreglo (`[]` al vaciar). `useServerTable.DataSelected` y `TableProvincia.DataSelected` filtran filas con `id` y emiten `onSelected` con arreglo; `UpdateTable`, `EmptySelected` y la búsqueda con debounce limpian selección y avisan con `onSelected []`; la paginación ya limpiaba desde `TableGeneric`. `useTabsManager` normaliza la selección y aplica `getSelectionTabState`: 0 filas bloquea Editar/Eliminar/Detalles; 1 fila habilita los tres; 2+ solo habilita Eliminar; Agregar, Exportar y Actualizar no dependen de la selección. `DeleteGeneric` recibe fila o arreglo, muestra confirmación con cantidad, revisa hijos de todas las provincias seleccionadas y borra con `deleteManyResources` (sigue si falla un id y notifica error parcial). `TableADT` también usa selección múltiple. Claves nuevas en `STRINGS`.
+- **Commits:** `8a9bf42` (`feat(tables): agregar seleccion multiple y borrado multiple`) y el commit de documentación.
+- **Pruebas:** `npm run lint` (0 errores, 178 avisos de `no-explicit-any`), `npm run typecheck`, `npm test` (28 pruebas) y `npm run build` en 0. Sin prueba en navegador.
+- **Riesgos:** comprobar en navegador la columna de selección con `selection="multiple"` en Quasar (checkboxes y seleccionar todo), que Editar/Detalles queden deshabilitados con 2+ filas, que el borrado múltiple refresque la tabla y limpie la selección, y que Exportar descargue todos los registros del filtro. El borrado múltiple es secuencial (petición por id) y no es transaccional: si el backend rechaza un id, los demás se borran y se avisa error parcial. `TableADT` no está montado en ninguna vista actual.
 
 ### [2026-12-24] — Fase 9: tests, CI, roles, TypeScript estricto y limpieza
 - **Agente:** Buffy (refactor TS, fork `peaje-front`).
@@ -268,7 +278,7 @@ Prioridad: **Alta** = riesgo de fallo/seguridad; **Media** = mantenibilidad; **B
 | Media | Eliminación y detalles repartidos en mapas por entidad | `deleteResource.service.ts` (`DELETE_SERVICES`), `UtilsDelete.ts`, `detailsConfig.ts` | Registro único de entidades (key, service, labelField, icon, details); en Fase 8 el borrado ya usa `DELETE_SERVICES` |
 | Resuelta | `recepcion-tarjeta-producida`, `salida-tarjeta-producida` y `visualizar_movimientos_internos` incompletos; `recepcion-tarjeta-blanca` sin edición | `routes.ts`, `MainLayout.vue`, `pages/manage/store` | Resuelto en Fase 7: los 3 módulos se retiraron del menú, rutas y `storeTabs.ts`; se agregó `UpdateRecepcionTarjetaBlanca`; queda pendiente implementar los módulos retirados cuando exista el backend |
 | Resuelta | Spinner con polling frágil (`setTimeout` 1500 ms + `requestAnimationFrame` + timeout 5 s) | `pages/manage/*/view/content_page.vue` | Resuelto en pre-Fase 9: overlay eliminado; `SkeletonTable` en `TableGeneric` y `TableADT`; barra de progreso con estado real del router |
-| Resuelta | Sin tests ni CI | — | Resuelto en Fase 9: Vitest + Vue Test Utils + jsdom (19 pruebas) y CI en `.github/workflows/ci.yml` (lint, typecheck, tests y build) |
+| Resuelta | Sin tests ni CI | — | Resuelto en Fase 9: Vitest + Vue Test Utils + jsdom y CI en `.github/workflows/ci.yml` (lint, typecheck, tests y build); Fase 10 agregó pruebas de selección y borrado múltiple (28 pruebas) |
 | Media | Documentación previa incorrecta (`format` no existe, referencias a `quasar.conf.js`) | `package.json`, README anterior | Corregido en esta auditoría; mantener sincronizado |
 | Baja | Imports mezclan alias (`utils/...`, `composables/...`) y rutas `src/...` | Diversos componentes y utilidades | Convención única de import |
 | Resuelta | Restos de plantilla y configuración antigua | `.eslintrc.js`, `ExampleComponent.vue`, `EssentialLink.vue`, `exampleStore.ts` | Resuelto en Fase 9: eliminados; `useApi.ts` también se retiró |

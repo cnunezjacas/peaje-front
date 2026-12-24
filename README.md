@@ -1,8 +1,8 @@
 # CUBAPEAJE — Sistema de Gestión de Peajes (`vialidad-peaje`)
 
-Aplicación web de gestión administrativa para el control de peajes. Permite administrar **nomencladores** (provincia, municipio, organismo, banco, tipo de cuenta, moneda, vehículo, exento, comprobante, forma de pago), **entidades** (cuenta, estación, área de trabajo, punto de venta, terminal, operador, cliente, tramitador) y **almacén** (tarjeta blanca, tarjeta producida, proveedor y recepción de tarjeta blanca). Incluye autenticación JWT, tablas con búsqueda y paginación en servidor, exportación a Excel/CSV/PDF, diálogos de alta/edición/baja/detalle, tema claro/oscuro y menú jerárquico dinámico.
+Aplicación web de gestión administrativa para el control de peajes. Permite administrar **nomencladores** (provincia, municipio, organismo, banco, tipo de cuenta, moneda, vehículo, exento, comprobante, forma de pago), **entidades** (cuenta, estación, área de trabajo, punto de venta, terminal, operador, cliente, tramitador) y **almacén** (tarjeta blanca, tarjeta producida, proveedor y recepción de tarjeta blanca). Incluye autenticación JWT, tablas con selección múltiple, búsqueda y paginación en servidor, borrado múltiple, exportación a Excel/CSV/PDF, diálogos de alta/edición/baja/detalle, tema claro/oscuro y menú jerárquico dinámico.
 
-> Estado: **migración a TypeScript completada (Fases 0–9)**. Todo `src/` está en TypeScript estricto, con tests unitarios, CI, roles/permisos y documentación actualizada.
+> Estado: **migración a TypeScript completada (Fases 0–10)**. Todo `src/` está en TypeScript estricto, con tests unitarios, CI, roles/permisos, selección múltiple y documentación actualizada.
 
 ---
 
@@ -110,7 +110,7 @@ npm run dev
 ### Tests y CI
 
 - `vitest.config.ts` configura `@vitejs/plugin-vue`, alias y entorno `jsdom`.
-- Specs junto al módulo (`*.spec.ts`): `createCrudService`, `useServerTable`, store `auth` y `hasAnyRole`.
+- Specs junto al módulo (`*.spec.ts`): `createCrudService`, `useServerTable`, `deleteResource`, store `auth`, `hasAnyRole` y estado de selección de pestañas.
 - CI (`.github/workflows/ci.yml`): en push a `main`/`master`/`develop` y en pull requests ejecuta `npm ci`, lint, typecheck, tests y build.
 
 ### Variables de entorno
@@ -129,7 +129,7 @@ Se lee en `src/boot/axios.ts`. `.env` está en `.gitignore` y no se versiona; us
 - **Nombres:** componentes y vistas `.vue` en PascalCase; módulos `.ts` y carpetas en camelCase. Prettier: comillas simples, ancho 100, 2 espacios.
 - **HTTP:** una sola instancia `api` en `src/boot/axios.ts` (token y refresh automáticos). Los componentes no llaman a `api` directo: usan servicios en `src/services/<dominio>/`.
 - **CRUD:** `createCrudService<T, P, Q>` centraliza `list` (paginado con `search`, `page`, `limit`), `create`, `update` (PATCH), `remove` y `exists`.
-- **Tablas:** `TableGeneric.vue` + `useServerTable` (búsqueda con debounce, selección, paginación en servidor, `getAllRows` para exportar); `SkeletonTable` durante la carga.
+- **Tablas:** `TableGeneric.vue` + `useServerTable` (selección múltiple, búsqueda con debounce, paginación en servidor, `getAllRows` para exportar); `SkeletonTable` durante la carga. Sin selección se bloquean Editar, Eliminar y Detalles; con una fila se habilitan; con dos o más solo Eliminar (y Exportar, que descarga todos los registros del filtro). El borrado múltiple se confirma en `DeleteGeneric` y se ejecuta con `deleteManyResources`.
 - **Pestañas:** `TabsManager.vue` + configuración en `src/config/nomenclatorTabs.ts`, `entityTabs.ts` y `storeTabs.ts`; la lógica común vive en `useTabsManager`.
 - **Navegación:** `src/config/navigation.ts` es la fuente única del menú y de las rutas de gestión (`getMenuItems`, `getModuleRoutes`). Añadir un módulo = nodo en `navigation.ts` + entrada en el `*Tabs.ts` del dominio.
 - **Roles:** `AuthUser.roles?: string[]`, `NavigationNode.roles`, `RouteMeta.roles`, `hasAnyRole` (`src/utils/permissions.ts`) y getters `roles`, `hasRole`, `hasAnyRole` en el store `auth`. El guard carga `userInfo` una vez y bloquea rutas sin rol; `getMenuItems(authStore.roles)` filtra el menú. Sin roles configurados no cambia el comportamiento; el backend debe enviar `roles` en `userInfo`.

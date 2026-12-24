@@ -51,7 +51,7 @@ d) **Cualquier duda o riesgo que hayas detectado** al leer la documentación.
 - **Nombre del repo:** `peaje-front`
 - **Propósito:** Fork dedicado **exclusivamente** al refactor y migración a TypeScript.
 - **Repositorio original:** `vialidad-peaje` (NO debe ser tocado durante este refactor).
-- **Estado actual:** El agente anterior (Buffy) completó las **Fases 0 a 9**, la normalización de nombres, `TabsManager`, la navegación dinámica, los textos en TypeScript, el skeleton de carga, el tema claro/oscuro con tokens CSS, los iconos centralizados en `src/utils/utilsIcons.ts`, el menú lateral fluido, los tests con Vitest, el CI, los roles/permisos, TypeScript estricto y la limpieza.
+- **Estado actual:** El agente anterior (Buffy) completó las **Fases 0 a 10**, la normalización de nombres, `TabsManager`, la navegación dinámica, los textos en TypeScript, el skeleton de carga, el tema claro/oscuro con tokens CSS, los iconos centralizados en `src/utils/utilsIcons.ts`, el menú lateral fluido, los tests con Vitest, el CI, los roles/permisos, TypeScript estricto, la limpieza y la selección múltiple con borrado múltiple.
 - **Siguiente trabajo:** no hay fase planificada pendiente; revisa los próximos pasos sugeridos en `FASES_MIGRACION.md` y la deuda técnica de `AGENT_CONTEXT.md`, salvo que yo indique otra tarea.
 - **Convención de commits:** Conventional Commits en español (ver formato en `AGENT_CONTEXT.md`).
 - **Rama actual:** `feature/integrar-modulos` (el usuario revisa y hace push).
@@ -121,6 +121,7 @@ Si algo falla, arréglalo ANTES de commitear.
 - Iconos de módulos: editar solo `src/utils/utilsIcons.ts`.
 - Roles: `roles?: string[]` en `AuthUser`, `NavigationNode` y `RouteMeta`; usar `authStore.hasRole`/`hasAnyRole` y `getMenuItems(authStore.roles)`.
 - Tests: `*.spec.ts` junto al módulo; importar de `vitest`; mockear `src/boot/axios` y notificaciones.
+- Tablas y selección: `TableGeneric` emite `seleccionado` con arreglo de filas; el estado de pestañas se calcula con `src/utils/selection.ts` (0 filas: nada; 1 fila: editar/eliminar/detalles; 2+ filas: solo eliminar). El borrado múltiple usa `deleteManyResources` y `DeleteGeneric` acepta fila o arreglo.
 
 =========================================================
 

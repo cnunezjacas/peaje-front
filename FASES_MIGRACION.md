@@ -1,6 +1,6 @@
 # FASES_MIGRACION.md — Plan de migración a TypeScript de `vialidad-peaje`
 
-> Última actualización: 2026-12-24 (Fase 9: tests, CI, roles, TypeScript estricto y limpieza).
+> Última actualización: 2026-12-24 (Fase 10: selección múltiple y borrado múltiple).
 > Documento de seguimiento del orden de migración del front (fork `peaje-front`).
 > El detalle de cada fase ejecutada está en `AGENT_CONTEXT.md` (sección **Registro de cambios**).
 
@@ -24,7 +24,7 @@
 | Pre-Fase 9 A | ✅ Hecha | Textos en TS, URLs/UI separadas, skeleton de carga y tema claro/oscuro |
 | Pre-Fase 9 C | ✅ Hecha | Tokens de tema CSS, iconos centralizados en `utilsIcons.ts` y menú lateral fluido |
 | Fase 9 | ✅ Hecha | Calidad: tests, CI, roles, TS estricto y limpieza |
-| Fase 10 | ⏳ Pendiente | Permitir que todas las tablas de (nomenclador, entidades, almacén) realicen múltiple selección para borrado múltiple, ojo solo permitir editar cuando sea un solo elemento, cuando sean varios solo permitir las operaciones (Eliminar y Exportar(Este último exporta todos los registros))
+| Fase 10 | ✅ Hecha | Selección múltiple en tablas, borrado múltiple, editar/detalles solo con una fila y exportar todos los registros |
 
 Reglas acordadas:
 - En tablas, `align` usa solo literales `'left' | 'right' | 'center'`, nunca `STRINGS.TableAlign`.
@@ -147,6 +147,14 @@ Reglas acordadas:
 - Limpieza: `.env` en `.gitignore`, sin `.eslintrc.js`, sin `ExampleComponent`, `EssentialLink`, `exampleStore` ni `useApi.ts` (sin consumidores).
 - Scripts `npm run lint`, `npm run typecheck` y `npm test`; documentación actualizada (`README.md`, `ONBOARDING.md`, `AGENT_CONTEXT.md`).
 - Verificación: `npm run lint` (0 errores, 175 avisos de `no-explicit-any`), `npm run typecheck`, `npm test` (19 pruebas) y `npm run build` en 0.
+
+### Fase 10 — Selección múltiple y borrado múltiple ✅
+- `TableGeneric` usa `selection="multiple"` y emite `seleccionado` con el arreglo de filas (vacío si no hay); `useServerTable.DataSelected` y `TableProvincia` emiten `onSelected` con arreglo de filas; la selección se limpia al buscar, paginar, refrescar o limpiar.
+- `src/utils/selection.ts`: `getSelectionTabState(count)` y `normalizeSelectionRows(selection)`. En `useTabsManager`: sin selección se bloquean Editar, Eliminar y Detalles; con una fila se habilitan los tres; con dos o más solo Eliminar. Agregar, Exportar (todos los registros con `getAllRows`) y Actualizar no dependen de la selección.
+- `DeleteGeneric` acepta una fila o varias, muestra confirmación con la cantidad, advierte hijos de provincias seleccionadas y borra con `deleteManyResources` (`deleteResource.service.ts`), que continúa si falla algún elemento y reporta eliminados y fallidos. Claves nuevas en `STRINGS` (`deleteMultipleConfirm`, `deleteMultipleSuccess`, `deletePartialError`, `selectedItems`).
+- `TableProvincia` se adaptó al contrato de arreglo; `TableADT` también usa selección múltiple.
+- Pruebas nuevas: `src/utils/selection.spec.ts`, `src/services/manage/deleteResource.service.spec.ts` y casos de selección en `useServerTable.spec.ts` (28 pruebas en total).
+- Verificación: `npm run lint` (0 errores, 178 avisos de `no-explicit-any`), `npm run typecheck`, `npm test` (28 pruebas) y `npm run build` en 0. Sin prueba en navegador.
 
 ---
 
