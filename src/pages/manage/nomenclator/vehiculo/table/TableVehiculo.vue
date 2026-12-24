@@ -5,10 +5,10 @@
     :filteredRows="filteredRows"
     :columns="columns"
     row-key="id"
-    :no-data-label="STRINGS.no_data_available"
+    :no-data-label="STRINGS.noDataAvailable"
     :separator="separator"
     :rows-per-page-options="numberForPage"
-    :rows-per-page-label="STRINGS.number_of_page"
+    :rows-per-page-label="STRINGS.pageNumberLabel"
     :search-term="props.TextSearch"
     :server-side="true"
     :total="total"
@@ -24,14 +24,14 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import type { QTableColumn } from 'quasar';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
 import BaseTable from 'src/components/shared/table/TableGeneric.vue';
 import { VehiculoService } from 'src/services/manage/vehiculo.service';
 import type { Vehiculo } from 'src/types/vehiculo';
 import { useServerTable } from 'src/composables/useServerTable';
 
 // ******* Variables *******
-const title = ref(STRINGS.vehiculosLowercase.toLowerCase());
+const title = ref(STRINGS.vehicleKey.toLowerCase());
 
 // Props
 const props = defineProps<{
@@ -77,7 +77,7 @@ const columns: QTableColumn<Vehiculo>[] = [
   {
     name: 'tasa',
     align: 'left',
-    label: STRINGS.tasa_de_peajes,
+    label: STRINGS.tollRate,
     field: (row) => row.tasa,
     format: (val) => `${val} $`,
     sortable: true,

@@ -1,6 +1,6 @@
 // src/composables/useTableExport.ts
 import { useNotify } from 'src/utils/notify/notify';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
 import * as XLSX from 'xlsx';
 
 type ExportRow = Record<string, unknown>;

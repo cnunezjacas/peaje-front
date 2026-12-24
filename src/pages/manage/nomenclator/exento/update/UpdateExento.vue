@@ -104,7 +104,8 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
 import { expRegulares } from 'src/utils/expresionesRegulares';
 import { useNotify } from 'src/utils/notify/notify';
 import validaciones_generales from 'src/utils/validacionesGenerales';
@@ -126,7 +127,7 @@ const openModal = () => {
  * @returns {Promise<boolean>} true si el código existe, false si está disponible
  */
 const CheckCode = async () => {
-  return await ExentoService.exists(STRINGS.codigoBD, String(TextCodigo_exento.value));
+  return await ExentoService.exists(STRINGS.codeField, String(TextCodigo_exento.value));
 };
 
 /**
@@ -135,11 +136,11 @@ const CheckCode = async () => {
  * Si el código cambió, valida que no exista en BD antes de enviar
  */
 const CheckData = async () => {
-  if (checkStatusInputs() != STRINGS.desabilitar) {
+  if (checkStatusInputs() != UI.disabledClass) {
     // Solo verificar código duplicado si el código cambió
     if (InputDifferent() && TextCodigo_exento.value !== TextCodigo_exento_copy.value) {
       if (await CheckCode()) {
-        notify_error(STRINGS.codigoRepetido);
+        notify_error(STRINGS.duplicateCode);
         return textCodigo_exento.value.focus();
       } else {
         SendData();
@@ -247,11 +248,11 @@ const InputRegularExpressions = () => {
 /**
  * Verifica el estado completo del formulario y habilita/deshabilita el botón guardar
  * El botón se habilita solo cuando: campos no vacíos + regex válidas + hay cambios
- * @returns {string} cadena vacía si es válido, o STRINGS.desabilitar si no lo es
+ * @returns {string} cadena vacía si es válido, o UI.disabledClass si no lo es
  */
 const checkStatusInputs = () => {
   const isValid = InputEmpty() && InputRegularExpressions() && InputDifferent();
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  disabledBtnSave.value = isValid ? '' : UI.disabledClass;
   return disabledBtnSave.value;
 };
 
@@ -265,13 +266,13 @@ const Reset = () => {
   TextNombre_exento.value = '';
   TextNomenclador_exento.value = '';
   TextDetalles_exento.value = '';
-  disabledBtnSave.value = STRINGS.desabilitar;
+  disabledBtnSave.value = UI.disabledClass;
 };
 
 /* Dialog */
 const dialog = ref(false);
 const backdropFilter = ref(null);
-const list = STRINGS.OpacityDialog;
+const list = UI.dialogBackdrop;
 const refDialogoEdit = ref(null);
 
 // V-model
@@ -294,7 +295,7 @@ const textDetalles_exento = ref<any>(null);
 const textNomenclador_exento = ref<any>(null);
 
 const options = [1, 2, 3, 4];
-const disabledBtnSave = ref(STRINGS.desabilitar);
+const disabledBtnSave = ref(UI.disabledClass);
 
 watch(TextNomenclador_exento, () => {
   checkStatusInputs();

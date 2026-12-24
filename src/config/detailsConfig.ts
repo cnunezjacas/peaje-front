@@ -1,4 +1,4 @@
-import { STRINGS } from 'utils/string';
+import { STRINGS } from 'src/utils/strings';
 
 export interface DetailField {
   key: string;
@@ -19,8 +19,8 @@ export const DETAILS_CONFIG: Record<string, EntityDetailsConfig> = {
   // ==== NOMENCLADORES ====
   /* ============================================ */
   provincia: {
-    key: STRINGS.provinciaLowercase,
-    title: `${STRINGS.details.toUpperCase()} - ${STRINGS.provinciaLowercase.toUpperCase()}`,
+    key: STRINGS.provinceKey,
+    title: `${STRINGS.details.toUpperCase()} - ${STRINGS.provinceKey.toUpperCase()}`,
     icon: 'bi-geo-alt-fill',
     minWidth: '300px',
     fields: [
@@ -40,8 +40,8 @@ export const DETAILS_CONFIG: Record<string, EntityDetailsConfig> = {
     ],
   },
   organismo: {
-    key: STRINGS.organismoLowercase,
-    title: `${STRINGS.details.toUpperCase()} - ${STRINGS.body.toUpperCase()}`,
+    key: STRINGS.organismKey,
+    title: `${STRINGS.details.toUpperCase()} - ${STRINGS.organism.toUpperCase()}`,
     icon: 'bi-building',
     minWidth: '600px',
     fields: [
@@ -50,7 +50,7 @@ export const DETAILS_CONFIG: Record<string, EntityDetailsConfig> = {
     ],
   },
   banco: {
-    key: STRINGS.bancoLowercase,
+    key: STRINGS.bankKey,
     title: `${STRINGS.details.toUpperCase()} - ${STRINGS.bank.toUpperCase()}`,
     icon: 'bi-bank',
     minWidth: '600px',
@@ -61,8 +61,8 @@ export const DETAILS_CONFIG: Record<string, EntityDetailsConfig> = {
     ],
   },
   tipoCuenta: {
-    key: STRINGS.tipoCuentaLowercaseURL.toLowerCase(),
-    title: `${STRINGS.details.toUpperCase()} - ${STRINGS.type_of_account.toUpperCase()}`,
+    key: STRINGS.accountTypeKey.toLowerCase(),
+    title: `${STRINGS.details.toUpperCase()} - ${STRINGS.accountType.toUpperCase()}`,
     icon: 'bi-credit-card',
     minWidth: '600px',
     fields: [
@@ -80,17 +80,17 @@ export const DETAILS_CONFIG: Record<string, EntityDetailsConfig> = {
       { key: 'nombre', label: STRINGS.name.toUpperCase() },
       {
         key: 'tasa',
-        label: STRINGS.tasa_de_Cambio.toUpperCase(),
+        label: STRINGS.exchangeRate.toUpperCase(),
         format: (val) => formatCurrency(val),
       },
       { key: 'nomenclador', label: STRINGS.nomenclator.toUpperCase() },
-      { key: 'moneda', label: STRINGS.moneda_base.toUpperCase() },
-      { key: 'condor', label: STRINGS.id_condor.toUpperCase() },
+      { key: 'moneda', label: STRINGS.baseCurrency.toUpperCase() },
+      { key: 'condor', label: STRINGS.condorId.toUpperCase() },
     ],
   },
   vehiculo: {
-    key: STRINGS.vehiculosLowercase,
-    title: `${STRINGS.details.toUpperCase()} - ${STRINGS.vehiculosLowercase.toUpperCase()}`,
+    key: STRINGS.vehicleKey,
+    title: `${STRINGS.details.toUpperCase()} - ${STRINGS.vehicleKey.toUpperCase()}`,
     icon: 'bi-car-front',
     minWidth: '500px',
     fields: [
@@ -98,14 +98,14 @@ export const DETAILS_CONFIG: Record<string, EntityDetailsConfig> = {
       { key: 'nombre', label: STRINGS.name.toUpperCase() },
       {
         key: 'tasa',
-        label: STRINGS.tasa_de_peajes.toUpperCase(),
+        label: STRINGS.tollRate.toUpperCase(),
         format: (val) => formatCurrency(val),
       },
       { key: 'nomenclador', label: STRINGS.nomenclator.toUpperCase() },
     ],
   },
   exento: {
-    key: STRINGS.exentoLowercase,
+    key: STRINGS.exemptKey,
     title: `${STRINGS.details.toUpperCase()} - ${STRINGS.exempt.toUpperCase()}`,
     icon: 'bi-collection',
     minWidth: '500px',
@@ -124,17 +124,17 @@ export const DETAILS_CONFIG: Record<string, EntityDetailsConfig> = {
     fields: [
       { key: 'codigo', label: STRINGS.code.toUpperCase() },
       { key: 'nombre', label: STRINGS.name.toUpperCase() },
-      { key: 'valor', label: STRINGS.valor.toUpperCase(), format: (val) => formatCurrency(val) },
+      { key: 'valor', label: STRINGS.value.toUpperCase(), format: (val) => formatCurrency(val) },
       { key: 'moneda.siglas', label: STRINGS.currency.toUpperCase() },
     ],
   },
   formaDePago: {
-    key: STRINGS.formaDePagoLowercaseURL.toLowerCase(),
-    title: `${STRINGS.details.toUpperCase()} - ${STRINGS.formaDePagoLowercase.toUpperCase()}`,
+    key: STRINGS.paymentMethodKey.toLowerCase(),
+    title: `${STRINGS.details.toUpperCase()} - ${STRINGS.paymentMethodText.toUpperCase()}`,
     icon: 'bi-cash-coin',
     minWidth: '500px',
     fields: [
-      { key: 'descripcion', label: STRINGS.descripcion.toUpperCase() },
+      { key: 'descripcion', label: STRINGS.description.toUpperCase() },
       { key: 'nomenclador', label: STRINGS.nomenclator.toUpperCase() },
       { key: 'detalles', label: STRINGS.details.toUpperCase() },
     ],
@@ -144,26 +144,26 @@ export const DETAILS_CONFIG: Record<string, EntityDetailsConfig> = {
   // ==== ENTIDADES ====
   /* ============================================ */
   estaciones: {
-    key: STRINGS.estacionesLowercase,
-    title: `${STRINGS.details.toUpperCase()} - ${STRINGS.name_estaciones.toUpperCase()}`,
+    key: STRINGS.stationKey,
+    title: `${STRINGS.details.toUpperCase()} - ${STRINGS.station.toUpperCase()}`,
     icon: 'location_city',
     minWidth: '600px',
     fields: [
       { key: 'nombre', label: STRINGS.name.toUpperCase() },
       { key: 'codigo', label: STRINGS.code.toUpperCase() },
-      { key: 'direccion', label: STRINGS.adress.toUpperCase() },
+      { key: 'direccion', label: STRINGS.address.toUpperCase() },
       { key: 'provincia.nombre', label: STRINGS.province.toUpperCase() },
       { key: 'municipio.nombre', label: STRINGS.municipality.toUpperCase() },
       { key: 'nit', label: STRINGS.nit.toUpperCase(), format: (val) => val?.toLocaleString() },
-      { key: 'cuentaCuc.numero', label: STRINGS.cuentaCUC.toUpperCase() },
+      { key: 'cuentaCuc.numero', label: STRINGS.accountCUC.toUpperCase() },
       {
         key: 'cuentaCuc.banco.codigo',
-        label: `${STRINGS.bank.toUpperCase()} ${STRINGS.cuentaCUC.toUpperCase()}`,
+        label: `${STRINGS.bank.toUpperCase()} ${STRINGS.accountCUC.toUpperCase()}`,
       },
-      { key: 'cuentaCup.numero', label: STRINGS.cuentaCUP.toUpperCase() },
+      { key: 'cuentaCup.numero', label: STRINGS.accountCUP.toUpperCase() },
       {
         key: 'cuentaCup.banco.codigo',
-        label: `${STRINGS.bank.toUpperCase()} ${STRINGS.cuentaCUP.toUpperCase()}`,
+        label: `${STRINGS.bank.toUpperCase()} ${STRINGS.accountCUP.toUpperCase()}`,
       },
       {
         key: 'telefonos',
@@ -179,10 +179,10 @@ export const DETAILS_CONFIG: Record<string, EntityDetailsConfig> = {
     icon: 'bi-person-lines-fill',
     minWidth: '600px',
     fields: [
-      { key: 'titular', label: STRINGS.titular },
-      { key: 'numero', label: STRINGS.cuenta },
-      { key: 'banco.codigo', label: STRINGS.bancoCuenta },
-      { key: 'tipo.codigo', label: STRINGS.type_of_account },
+      { key: 'titular', label: STRINGS.holder },
+      { key: 'numero', label: STRINGS.accountNumber },
+      { key: 'banco.codigo', label: STRINGS.bank },
+      { key: 'tipo.codigo', label: STRINGS.accountType },
     ],
   },
   // ... agregar más entidades aquí

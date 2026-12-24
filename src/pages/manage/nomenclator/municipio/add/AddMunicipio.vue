@@ -80,7 +80,8 @@
 <script setup lang="ts">
 /* Importaciones */
 import { ref, watch, onBeforeMount } from 'vue';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
 import { expRegulares } from 'src/utils/expresionesRegulares';
 import validaciones_generales from 'src/utils/validacionesGenerales';
 import { useNotify } from 'src/utils/notify/notify';
@@ -102,7 +103,7 @@ const loadProvincias = async () => {
     }));
   } catch (error) {
     console.error('Error al cargar provincias:', error);
-    notify_error(STRINGS.loadingTablesError);
+    notify_error(STRINGS.tablesLoadError);
     options.value = [];
   }
 };
@@ -117,16 +118,16 @@ const emit = defineEmits(['ActualizarTabla']);
 
 /* función para verificar si un valor existe en la API */
 const CheckCode = async () => {
-  return await MunicipioService.exists(STRINGS.codigoBD, Number(TextCodigo_mun.value));
+  return await MunicipioService.exists(STRINGS.codeField, Number(TextCodigo_mun.value));
 };
 
 /*Funcion de procesado de Datos*/
 const SendData = async () => {
-  if (checkStatusInputs() != STRINGS.desabilitar) {
+  if (checkStatusInputs() != UI.disabledClass) {
     // Verificar si el código ya existe
     if (await CheckCode()) {
       // Mostrar mensaje de error o alertar al usuario
-      notify_error(STRINGS.codigoRepetido);
+      notify_error(STRINGS.duplicateCode);
       //Focus del campo Código
       return textCodigo_Mun.value.focus();
     } else {
@@ -174,7 +175,7 @@ const InputRegularExpressions = () => {
 //Función para comprobar los campos y habilitar botón GUARDAR
 const checkStatusInputs = () => {
   const isValid = InputEmpty() && InputRegularExpressions();
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  disabledBtnSave.value = isValid ? '' : UI.disabledClass;
   return disabledBtnSave.value;
 };
 
@@ -191,12 +192,12 @@ const Reset = () => {
   TextCodigo_mun.value = '';
   TextNombre_mun.value = '';
   SelectNombre_prov.value = '';
-  disabledBtnSave.value = STRINGS.desabilitar;
+  disabledBtnSave.value = UI.disabledClass;
 };
 
 //Ref dialogo
 const dialog = ref(false);
-const list = STRINGS.OpacityDialog;
+const list = UI.dialogBackdrop;
 const backdropFilter = ref(null);
 const refDialogoAdd = ref(null);
 
@@ -211,7 +212,7 @@ const options = ref<any[]>([]);
 const textCodigo_Mun = ref<any>(null);
 
 //Ref BtnSave
-const disabledBtnSave = ref(STRINGS.desabilitar);
+const disabledBtnSave = ref(UI.disabledClass);
 
 //Casos Especiales
 watch(SelectNombre_prov, () => {

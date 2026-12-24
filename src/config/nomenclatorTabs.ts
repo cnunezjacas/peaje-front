@@ -1,4 +1,4 @@
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
 import type { TabsGroupConfig } from 'src/types/tabs';
 
 import AddProvincia from 'src/pages/manage/nomenclator/provincia/add/AddProvincia.vue';
@@ -48,63 +48,63 @@ export const NOMENCLATOR_TABS: TabsGroupConfig = {
   defaultRefreshMethod: 'UpdateTable',
   items: [
     {
-      routeKey: STRINGS.provinciaLowercase,
+      routeKey: STRINGS.provinceKey,
       addComponent: AddProvincia,
       updateComponent: UpdateProvincia,
       tableComponent: TableProvincia,
       refreshMethod: 'init',
     },
     {
-      routeKey: STRINGS.municipioLowercase,
+      routeKey: STRINGS.municipalityKey,
       addComponent: AddMunicipio,
       updateComponent: UpdateMunicipio,
       tableComponent: TableMunicipio,
       refreshMethod: 'init',
     },
     {
-      routeKey: STRINGS.organismoLowercase,
+      routeKey: STRINGS.organismKey,
       addComponent: AddOrganismo,
       updateComponent: UpdateOrganismo,
       tableComponent: TableOrganismo,
     },
     {
-      routeKey: STRINGS.bancoLowercase,
+      routeKey: STRINGS.bankKey,
       addComponent: AddBanco,
       updateComponent: UpdateBanco,
       tableComponent: TableBanco,
     },
     {
-      routeKey: STRINGS.tipoCuentaLowercaseURL,
+      routeKey: STRINGS.accountTypeKey,
       addComponent: AddTipoCuenta,
       updateComponent: UpdateTipoCuenta,
       tableComponent: TableTipoCuenta,
     },
     {
-      routeKey: STRINGS.monedasLowercase,
+      routeKey: STRINGS.currencyKey,
       addComponent: AddMoneda,
       updateComponent: UpdateMoneda,
       tableComponent: TableMoneda,
     },
     {
-      routeKey: STRINGS.vehiculosLowercase,
+      routeKey: STRINGS.vehicleKey,
       addComponent: AddVehiculo,
       updateComponent: UpdateVehiculo,
       tableComponent: TableVehiculo,
     },
     {
-      routeKey: STRINGS.exentoLowercase,
+      routeKey: STRINGS.exemptKey,
       addComponent: AddExento,
       updateComponent: UpdateExento,
       tableComponent: TableExento,
     },
     {
-      routeKey: STRINGS.comprobanteLowercase,
+      routeKey: STRINGS.voucherKey,
       addComponent: AddComprobante,
       updateComponent: UpdateComprobante,
       tableComponent: TableComprobante,
     },
     {
-      routeKey: STRINGS.formaDePagoLowercaseURL,
+      routeKey: STRINGS.paymentMethodKey,
       addComponent: AddFormaDePago,
       updateComponent: UpdateFormaDePago,
       tableComponent: TableFormaDePago,

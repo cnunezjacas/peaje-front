@@ -5,10 +5,10 @@
     :filteredRows="filteredRows"
     :columns="columns"
     row-key="id"
-    :no-data-label="STRINGS.no_data_available"
+    :no-data-label="STRINGS.noDataAvailable"
     :separator="separator"
     :rows-per-page-options="numberForPage"
-    :rows-per-page-label="STRINGS.number_of_page"
+    :rows-per-page-label="STRINGS.pageNumberLabel"
     :search-term="props.TextSearch"
     :server-side="true"
     :total="total"
@@ -24,14 +24,14 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import type { QTableColumn } from 'quasar';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
 import BaseTable from 'src/components/shared/table/TableGeneric.vue';
 import { OrganismoService } from 'src/services/manage/organismo.service';
 import type { Organismo } from 'src/types/organismo';
 import { useServerTable } from 'src/composables/useServerTable';
 
 // ******* Variables *******
-const title = ref(STRINGS.organismoLowercase.toLowerCase());
+const title = ref(STRINGS.organismKey.toLowerCase());
 
 // Props
 const props = defineProps<{
@@ -61,7 +61,7 @@ const columns: QTableColumn<Organismo>[] = [
   {
     name: 'siglas',
     align: 'left',
-    label: STRINGS.nombre_abreviado,
+    label: STRINGS.abbreviation,
     field: (row) => row.siglas,
     sortable: true,
   },

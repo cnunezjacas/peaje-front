@@ -5,10 +5,10 @@
     :filteredRows="filteredRows"
     :columns="columns"
     row-key="id"
-    :no-data-label="STRINGS.no_data_available"
+    :no-data-label="STRINGS.noDataAvailable"
     :separator="separator"
     :rows-per-page-options="numberForPage"
-    :rows-per-page-label="STRINGS.number_of_page"
+    :rows-per-page-label="STRINGS.pageNumberLabel"
     :search-term="props.TextSearch"
     :server-side="true"
     :total="total"
@@ -24,7 +24,7 @@
 //******* Importaciones *******
 import { ref } from 'vue';
 import type { QTableColumn } from 'quasar';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
 import imports from 'src/utils/imports';
 import BaseTable from 'src/components/shared/table/TableGeneric.vue';
 import { FormaDePagoService } from 'src/services/manage/formaDePago.service';
@@ -32,7 +32,7 @@ import type { FormaDePago } from 'src/types/formaDePago';
 import { useServerTable } from 'src/composables/useServerTable';
 
 // ******* Variables *******
-const title = ref(imports.JoinCamelCase(STRINGS.formaDePagoLowercaseURL).toLowerCase());
+const title = ref(imports.JoinCamelCase(STRINGS.paymentMethodKey).toLowerCase());
 
 // Props
 const props = defineProps<{
@@ -62,7 +62,7 @@ const columns: QTableColumn<FormaDePago>[] = [
   {
     name: 'descripcion',
     required: true,
-    label: STRINGS.descripcion,
+    label: STRINGS.description,
     align: 'left',
     field: (row) => row.descripcion,
     format: (val) => `${val}`,
@@ -71,14 +71,14 @@ const columns: QTableColumn<FormaDePago>[] = [
   {
     name: 'nomenclador',
     align: 'left',
-    label: STRINGS.nomenclador_formas_pago,
+    label: STRINGS.nomenclator,
     field: (row) => row.nomenclador,
     sortable: true,
   },
   {
     name: 'detalles',
     align: 'left',
-    label: STRINGS.detalles_formas_pago,
+    label: STRINGS.details,
     field: (row) => row.detalles,
     sortable: true,
   },

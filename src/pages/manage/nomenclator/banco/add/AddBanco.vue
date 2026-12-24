@@ -81,7 +81,8 @@
 <script setup lang="ts">
 /* Importaciones */
 import { ref, watch } from 'vue';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
 import { expRegulares } from 'src/utils/expresionesRegulares';
 import validaciones_generales from 'src/utils/validacionesGenerales';
 import { useNotify } from 'src/utils/notify/notify';
@@ -94,7 +95,7 @@ const { notify_success, notify_error } = useNotify();
 
 /* función para verificar si un valor existe en la API */
 const CheckCode = async () => {
-  return await BancoService.exists(STRINGS.codigoBD, String(TextCodigo_banco.value));
+  return await BancoService.exists(STRINGS.codeField, String(TextCodigo_banco.value));
 };
 
 /* Emisor */
@@ -102,10 +103,10 @@ const emit = defineEmits(['ActualizarTabla']);
 
 /*Funcion de procesado de Datos*/
 const SendData = async () => {
-  if (checkStatusInputs() != STRINGS.desabilitar) {
+  if (checkStatusInputs() != UI.disabledClass) {
     if (await CheckCode()) {
       // Mostrar mensaje de error o alertar al usuario
-      notify_error(STRINGS.codigoRepetido);
+      notify_error(STRINGS.duplicateCode);
       return textCodigo_banco.value.focus();
     } else {
       const newItem = {
@@ -162,13 +163,13 @@ const InputRegularExpressions = () => {
 //Función para comprobar los campos y habilitar botón GUARDAR
 const checkStatusInputs = () => {
   const isValid = InputEmpty() && InputRegularExpressions();
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  disabledBtnSave.value = isValid ? '' : UI.disabledClass;
   return disabledBtnSave.value;
 };
 
 /* Referencias del dialogo */
 const dialog = ref(false);
-const list = STRINGS.OpacityDialog;
+const list = UI.dialogBackdrop;
 const backdropFilter = ref(null);
 
 /* Referencias de los modelos de los campos */
@@ -180,7 +181,7 @@ const TextDetalles_banco = ref('');
 const textCodigo_banco = ref<any>(null);
 
 /* Referencia del botón de enviar datos */
-const disabledBtnSave = ref(STRINGS.desabilitar);
+const disabledBtnSave = ref(UI.disabledClass);
 
 /* ("observador") que permite reaccionar a cambios en datos específicos del/los componente/s */
 watch([TextCodigo_banco, TextNombre_banco, TextDetalles_banco], () => {

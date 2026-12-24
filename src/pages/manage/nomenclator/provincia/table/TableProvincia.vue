@@ -5,10 +5,10 @@
     :filteredRows="filteredRows"
     :columns="columns"
     row-key="id"
-    :no-data-label="STRINGS.no_data_available"
+    :no-data-label="STRINGS.noDataAvailable"
     :separator="separator"
     :rows-per-page-options="numberForPage"
-    :rows-per-page-label="STRINGS.number_of_page"
+    :rows-per-page-label="STRINGS.pageNumberLabel"
     :search-term="props.TextSearch"
     :server-side="true"
     :total="total"
@@ -16,7 +16,6 @@
     @onBlockTabs="BlockTabs"
     @seleccionado="DataSelected"
     icon="bi-geo-alt-fill"
-    :url="STRINGS.urlApiProvincia"
     ref="tableGeneric"
   >
   </BaseTable>
@@ -26,7 +25,7 @@
 //******* Importaciones *******
 import { ref, computed, onBeforeMount, onBeforeUnmount, watch } from 'vue';
 import type { QTableColumn } from 'quasar';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
 import imports from 'src/utils/imports';
 import BaseTable from 'src/components/shared/table/TableGeneric.vue';
 import { ProvinciaService } from 'src/services/manage/provincia.service';
@@ -94,7 +93,7 @@ const InitDataTable = async (): Promise<boolean> => {
     return true;
   } catch (error) {
     console.error(STRINGS.errorFetch, error);
-    notify_error(STRINGS.loadingTablesError);
+    notify_error(STRINGS.tablesLoadError);
     rows.value = [];
     total.value = 0;
     return false;

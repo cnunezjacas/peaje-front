@@ -7,7 +7,7 @@
             <q-icon name="edit" />
           </span>
           <span class="icon-text">
-            {{ imports.JoinCamelCase(STRINGS.proveedorLowercase).toUpperCase() }}
+            {{ imports.JoinCamelCase(STRINGS.supplierKey).toUpperCase() }}
           </span>
         </q-card-section>
 
@@ -70,7 +70,8 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
 import validaciones_generales from 'src/utils/validacionesGenerales';
 import imports from 'src/utils/imports';
 import { useNotify } from 'src/utils/notify/notify';
@@ -83,7 +84,7 @@ const { notify_success, notify_error } = useNotify();
 const emit = defineEmits(['ActualizarTabla']);
 
 const dialog = ref(false);
-const list = STRINGS.OpacityDialog;
+const list = UI.dialogBackdrop;
 const refDialogoUpdate = ref<any>(null);
 const backdropFilter = ref<string | null>(null);
 
@@ -96,10 +97,10 @@ const textCodigo = ref<any>(null);
 const TextCodigo_copy = ref<number | string | null>(null);
 const TextNombre_copy = ref('');
 
-const disabledBtnSave = ref(STRINGS.desabilitar);
+const disabledBtnSave = ref(UI.disabledClass);
 
 const SendData = async () => {
-  if (checkStatusInputs() != STRINGS.desabilitar) {
+  if (checkStatusInputs() != UI.disabledClass) {
     const updateItem: ProveedorPayload = {
       codigo: String(TextCodigo.value),
       nombre: TextNombre.value.trim(),
@@ -135,7 +136,7 @@ const Reset = () => {
   TextCodigo.value = null;
   TextNombre.value = '';
   TextId.value = '';
-  disabledBtnSave.value = STRINGS.desabilitar;
+  disabledBtnSave.value = UI.disabledClass;
 };
 
 const InputEmpty = () => {
@@ -161,7 +162,7 @@ const InputDifferent = () => {
 
 const checkStatusInputs = () => {
   const isValid = InputEmpty() && InputRegularExpressions() && InputDifferent();
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  disabledBtnSave.value = isValid ? '' : UI.disabledClass;
   return disabledBtnSave.value;
 };
 

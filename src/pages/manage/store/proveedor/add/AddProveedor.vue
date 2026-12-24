@@ -7,7 +7,7 @@
             <q-icon :name="UtilsIcons(STRINGS.add)" />
           </span>
           <span class="icon-text">
-            {{ imports.JoinCamelCase(STRINGS.proveedorLowercase).toUpperCase() }}
+            {{ imports.JoinCamelCase(STRINGS.supplierKey).toUpperCase() }}
           </span>
         </q-card-section>
 
@@ -70,7 +70,8 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
 import validaciones_generales from 'src/utils/validacionesGenerales';
 import imports from 'src/utils/imports';
 import { UtilsIcons } from 'src/utils/utilsIcons';
@@ -83,7 +84,7 @@ const { notify_success, notify_error } = useNotify();
 const emit = defineEmits(['ActualizarTabla']);
 
 const dialog = ref(false);
-const list = STRINGS.OpacityDialog;
+const list = UI.dialogBackdrop;
 const refDialogoAdd = ref<any>(null);
 const backdropFilter = ref<string | null>(null);
 
@@ -91,16 +92,16 @@ const TextCodigo = ref<number | string | null>(null);
 const TextNombre = ref('');
 const textCodigo = ref<any>(null);
 
-const disabledBtnSave = ref(STRINGS.desabilitar);
+const disabledBtnSave = ref(UI.disabledClass);
 
 const CheckCode = async () => {
   return await ProveedorService.existsByCodigo(String(TextCodigo.value ?? ''));
 };
 
 const SendData = async () => {
-  if (checkStatusInputs() != STRINGS.desabilitar) {
+  if (checkStatusInputs() != UI.disabledClass) {
     if (await CheckCode()) {
-      notify_error(STRINGS.codigoRepetido);
+      notify_error(STRINGS.duplicateCode);
       textCodigo.value?.focus();
       return;
     }
@@ -132,7 +133,7 @@ const Reset = () => {
   dialog.value = false;
   TextCodigo.value = null;
   TextNombre.value = '';
-  disabledBtnSave.value = STRINGS.desabilitar;
+  disabledBtnSave.value = UI.disabledClass;
 };
 
 const InputEmpty = () => {
@@ -146,9 +147,9 @@ const InputRegularExpressions = () => {
 
 const checkStatusInputs = () => {
   if (InputEmpty() && InputRegularExpressions()) {
-    disabledBtnSave.value = STRINGS.habilitar;
+    disabledBtnSave.value = '';
   } else {
-    disabledBtnSave.value = STRINGS.desabilitar;
+    disabledBtnSave.value = UI.disabledClass;
   }
   return disabledBtnSave.value;
 };

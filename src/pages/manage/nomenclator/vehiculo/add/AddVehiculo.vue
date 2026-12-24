@@ -68,7 +68,7 @@
                 color="blue-8"
                 :rules="validaciones_generales.rulesOnlyNumbers"
                 type="number"
-                :label="STRINGS.tasa_de_peajes"
+                :label="STRINGS.tollRate"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -107,7 +107,8 @@
 <script setup lang="ts">
 /* Importaciones */
 import { ref, watch } from 'vue';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
 import { expRegulares } from 'src/utils/expresionesRegulares';
 import validaciones_generales from 'src/utils/validacionesGenerales';
 import { useNotify } from 'src/utils/notify/notify';
@@ -126,16 +127,16 @@ const openModal = () => {
 
 /* función para verificar si un valor existe en la API */
 const CheckCode = async () => {
-  return await VehiculoService.exists(STRINGS.codigoBD, String(TextCodigo_vehiculo.value));
+  return await VehiculoService.exists(STRINGS.codeField, String(TextCodigo_vehiculo.value));
 };
 
 /*Funcion de procesado de Datos*/
 const SendData = async () => {
-  if (checkStatusInputs() != STRINGS.desabilitar) {
+  if (checkStatusInputs() != UI.disabledClass) {
     // Verificar si el código ya existe
     if (await CheckCode()) {
       // Mostrar mensaje de error o alertar al usuario
-      notify_error(STRINGS.codigoRepetido);
+      notify_error(STRINGS.duplicateCode);
       return textCodigo_vehiculo.value.focus();
     } else {
       const newItem = {
@@ -192,7 +193,7 @@ const InputRegularExpressions = () => {
 //Función para comprobar los campos y habilitar botón GUARDAR
 const checkStatusInputs = () => {
   const isValid = InputEmpty() && InputRegularExpressions();
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  disabledBtnSave.value = isValid ? '' : UI.disabledClass;
   return disabledBtnSave.value;
 };
 
@@ -203,13 +204,13 @@ const Reset = () => {
   TextCodigo_vehiculo.value = '';
   TextTasaDePeaje_vehiculo.value = '';
   TextNomenclador_vehiculo.value = '';
-  disabledBtnSave.value = STRINGS.desabilitar;
+  disabledBtnSave.value = UI.disabledClass;
 };
 
 /* Variables del dialogo */
 const dialog = ref(false);
 const backdropFilter = ref(null);
-const list = STRINGS.OpacityDialog;
+const list = UI.dialogBackdrop;
 
 //V-model
 const TextCodigo_vehiculo = ref<any>('');
@@ -222,7 +223,7 @@ const options = [1, 2, 3, 4];
 const textCodigo_vehiculo = ref<any>(null);
 
 /* Referencia del botón de enviar datos */
-const disabledBtnSave = ref(STRINGS.desabilitar);
+const disabledBtnSave = ref(UI.disabledClass);
 
 /* ("observador") que permite reaccionar a cambios en datos específicos del/los componente/s */
 watch(TextNomenclador_vehiculo, () => {

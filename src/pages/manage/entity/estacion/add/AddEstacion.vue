@@ -13,7 +13,7 @@
             <q-icon name="note_add" />
           </span>
           <span class="icon-text"
-            >{{ STRINGS.add.toUpperCase() }} - {{ STRINGS.name_estaciones.toUpperCase() }}</span
+            >{{ STRINGS.add.toUpperCase() }} - {{ STRINGS.station.toUpperCase() }}</span
           >
         </q-card-section>
 
@@ -27,7 +27,7 @@
                 color="blue-8"
                 :rules="validaciones_generales.rulesNumberAndHyphen"
                 type="text"
-                :label="STRINGS.codigo_estacion"
+                :label="STRINGS.code"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -39,7 +39,7 @@
                 color="blue-8"
                 type="text"
                 :rules="validaciones_generales.rulesOnlyText"
-                :label="STRINGS.nombre_estacion"
+                :label="STRINGS.stationName"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -79,7 +79,7 @@
                 color="blue-8"
                 :rules="validaciones_generales.rulesAddress"
                 type="text"
-                :label="STRINGS.direccion_estacion"
+                :label="STRINGS.address"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -91,7 +91,7 @@
                 color="blue-8"
                 type="text"
                 :rules="validaciones_generales.rulesOnlyNumbers"
-                :label="STRINGS.NIT_estacion"
+                :label="STRINGS.stationNit"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -102,7 +102,7 @@
             <div class="col-12 col-md-5 col-lg-5">
               <div class="row flex justify-between">
                 <div class="col-12 col-md-5 col-lg-5 q-mb-lg">
-                  <p class="no-margin">{{ STRINGS.cuentaCUC.toUpperCase() }}:</p>
+                  <p class="no-margin">{{ STRINGS.accountCUC.toUpperCase() }}:</p>
                   <q-input
                     v-model="TextCuenta_CUC"
                     ref="textCuenta_CUC"
@@ -110,20 +110,20 @@
                     maxlength="19"
                     type="text"
                     :rules="validaciones_generales.rulesCardOfBank"
-                    :label="STRINGS.cuenta"
+                    :label="STRINGS.accountNumber"
                     @keyup="checkStatusInputs"
                   />
                 </div>
 
                 <div class="col-12 col-md-5 col-lg-5 q-mb-lg">
-                  <p class="no-margin">{{ STRINGS.cuentaCUP.toUpperCase() }}:</p>
+                  <p class="no-margin">{{ STRINGS.accountCUP.toUpperCase() }}:</p>
                   <q-input
                     ref="textCuenta_CUP"
                     v-model="TextCuenta_CUP"
                     color="blue-8"
                     type="text"
                     :rules="validaciones_generales.rulesCardOfBank"
-                    :label="STRINGS.cuenta"
+                    :label="STRINGS.accountNumber"
                     @keyup="checkStatusInputs"
                   />
                 </div>
@@ -131,7 +131,7 @@
             </div>
 
             <div class="col-12 col-md-6 col-lg-5">
-              <p class="q-ml-md">{{ STRINGS.parametros.toUpperCase() }}</p>
+              <p class="q-ml-md">{{ STRINGS.parameters.toUpperCase() }}</p>
 
               <div class="row disabled" style="border: 2px solid #ccc">
                 <div class="col-4">
@@ -141,7 +141,7 @@
                     checked-icon="task_alt"
                     unchecked-icon="panorama_fish_eye"
                     :val="STRINGS.yes"
-                    :label="STRINGS.abonados_locales_estacion"
+                    :label="STRINGS.localSubscribers"
                     @change="checkStatusInputs"
                   />
                 </div>
@@ -152,7 +152,7 @@
                     checked-icon="task_alt"
                     unchecked-icon="panorama_fish_eye"
                     :val="STRINGS.no"
-                    :label="STRINGS.comprobante_estacion"
+                    :label="STRINGS.voucher"
                     @change="checkStatusInputs"
                   />
                 </div>
@@ -164,7 +164,7 @@
                     checked-icon="task_alt"
                     unchecked-icon="panorama_fish_eye"
                     :val="STRINGS.no"
-                    :label="STRINGS.tarjetas_estacion"
+                    :label="STRINGS.cards"
                     @change="checkStatusInputs"
                   />
                 </div>
@@ -211,7 +211,8 @@
  */
 
 import { ref, onBeforeMount, watch } from 'vue';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
 import { expRegulares } from 'src/utils/expresionesRegulares';
 import validaciones_generales from 'src/utils/validacionesGenerales';
 import searchIdAccount, {
@@ -240,7 +241,7 @@ interface SelectOption {
  * @returns true si el código existe, false si está disponible
  */
 const CheckCode = async () => {
-  return await EstacionService.exists(STRINGS.codigoBD, TextCodigo_estacion.value);
+  return await EstacionService.exists(STRINGS.codeField, TextCodigo_estacion.value);
 };
 
 /**
@@ -298,16 +299,16 @@ const CheckPhoneNumbers = (phones: string[]) => {
  * Procesa y envía los datos de la nueva estación al backend
  */
 const SendData = async () => {
-  if (checkStatusInputs() != STRINGS.desabilitar) {
+  if (checkStatusInputs() != UI.disabledClass) {
     if (await CheckCode()) {
       // 1. Verificar código duplicado
-      notify_error(STRINGS.codigoRepetido);
+      notify_error(STRINGS.duplicateCode);
       textCodigo_estacion.value.focus();
       return;
     } else {
       // 2. Validar cuentas bancarias CUC y CUP
-      const idAccountCuc = await searchIdAccount(TextCuenta_CUC.value, STRINGS.CUC);
-      const idAccountCup = await searchIdAccount(TextCuenta_CUP.value, STRINGS.CUP);
+      const idAccountCuc = await searchIdAccount(TextCuenta_CUC.value, STRINGS.cuc);
+      const idAccountCup = await searchIdAccount(TextCuenta_CUP.value, STRINGS.cup);
 
       if (
         !CheckAccount(idAccountCuc, textCuenta_CUC) ||
@@ -411,7 +412,7 @@ const InputRegularExpressions = () => {
  */
 const checkStatusInputs = () => {
   const isValid = InputEmpty() && InputRegularExpressions();
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  disabledBtnSave.value = isValid ? '' : UI.disabledClass;
   return disabledBtnSave.value;
 };
 
@@ -438,7 +439,7 @@ const loadProvincias = async () => {
 
 // Configuración del diálogo
 const dialog = ref(false);
-const list = STRINGS.OpacityDialog;
+const list = UI.dialogBackdrop;
 const backdropFilter = ref<any>(null);
 
 // Campos del formulario (v-model)
@@ -468,7 +469,7 @@ const textCuenta_CUC = ref<any>(null);
 const textCuenta_CUP = ref<any>(null);
 
 // Estado del botón guardar
-const disabledBtnSave = ref(STRINGS.desabilitar);
+const disabledBtnSave = ref(UI.disabledClass);
 
 // Opciones de los selectores (provincias y municipios)
 const optionsProvince = ref<SelectOption[]>([]);
@@ -489,7 +490,7 @@ watch(TextSelectNombre_prov, async (newVal: any) => {
       const municipios = await CatalogoService.getMunicipios(String(newVal.value ?? ''));
 
       if (!municipios.length) {
-        notify_warning(STRINGS.NoLoadMunicipality + ' ' + newVal.label);
+        notify_warning(STRINGS.noMunicipalities + ' ' + newVal.label);
         disabledSelectMun.value = true;
         TextSelectNombre_mun.value = '';
       } else {

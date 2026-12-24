@@ -14,7 +14,7 @@
             <q-icon name="edit" />
           </span>
           <span class="icon-text"
-            >{{ STRINGS.edit.toUpperCase() }} - {{ STRINGS.type_of_account.toUpperCase() }}</span
+            >{{ STRINGS.edit.toUpperCase() }} - {{ STRINGS.accountType.toUpperCase() }}</span
           >
         </q-card-section>
 
@@ -27,7 +27,7 @@
                 color="blue-8"
                 :rules="validaciones_generales.rulesOnlyText"
                 type="text"
-                :label="STRINGS.nombre_tipoCuenta"
+                :label="STRINGS.name"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -38,7 +38,7 @@
                 color="blue-8"
                 type="text"
                 :rules="validaciones_generales.rulesOnlyUppercase"
-                :label="STRINGS.codigo_tipoCuenta"
+                :label="STRINGS.code"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -76,7 +76,8 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
 import { expRegulares } from 'src/utils/expresionesRegulares';
 import { useNotify } from 'src/utils/notify/notify';
 import validaciones_generales from 'src/utils/validacionesGenerales';
@@ -95,7 +96,7 @@ const emit = defineEmits(['ActualizarTabla']);
  * @returns {Promise<boolean>} true si el código existe, false si está disponible
  */
 const CheckCode = async () => {
-  return await TipoCuentaService.exists(STRINGS.codigoBD, String(TextCodigo_tipoCuenta.value));
+  return await TipoCuentaService.exists(STRINGS.codeField, String(TextCodigo_tipoCuenta.value));
 };
 
 /**
@@ -104,11 +105,11 @@ const CheckCode = async () => {
  * Si el código no cambió, envía directamente sin validación
  */
 const CheckData = async () => {
-  if (checkStatusInputs() != STRINGS.desabilitar) {
+  if (checkStatusInputs() != UI.disabledClass) {
     // Solo verificar código duplicado si el código cambió
     if (InputDifferent() && TextCodigo_tipoCuenta.value !== TextCodigo_tipoCuenta_copy.value) {
       if (await CheckCode()) {
-        notify_error(STRINGS.codigoRepetido);
+        notify_error(STRINGS.duplicateCode);
         return textCodigo_tipoCuenta.value.focus();
       } else SendData();
     } else {
@@ -132,11 +133,11 @@ const SendData = async () => {
     await TipoCuentaService.update(_id.value, updateItem);
 
     emit('ActualizarTabla', true);
-    notify_success(`${STRINGS.type_of_account} ${STRINGS.successEdit}`);
+    notify_success(`${STRINGS.accountType} ${STRINGS.successEdit}`);
     Reset();
   } catch (error) {
-    console.error(`Error al actualizar item ${STRINGS.type_of_account}:`, error);
-    notify_error(`${STRINGS.errorEdit} ${STRINGS.type_of_account}`);
+    console.error(`Error al actualizar item ${STRINGS.accountType}:`, error);
+    notify_error(`${STRINGS.errorEdit} ${STRINGS.accountType}`);
   }
 };
 
@@ -195,11 +196,11 @@ const InputRegularExpressions = () => {
 /**
  * Verifica el estado completo del formulario y habilita/deshabilita el botón guardar
  * El botón se habilita solo cuando: campos no vacíos + regex válidas + hay cambios
- * @returns {string} cadena vacía si es válido, o STRINGS.desabilitar si no lo es
+ * @returns {string} cadena vacía si es válido, o UI.disabledClass si no lo es
  */
 const checkStatusInputs = () => {
   const isValid = InputEmpty() && InputRegularExpressions() && InputDifferent();
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  disabledBtnSave.value = isValid ? '' : UI.disabledClass;
   return disabledBtnSave.value;
 };
 
@@ -211,7 +212,7 @@ const Reset = () => {
   dialogEdit.value = false;
   TextNombre_tipoCuenta.value = '';
   TextCodigo_tipoCuenta.value = '';
-  disabledBtnSave.value = STRINGS.desabilitar;
+  disabledBtnSave.value = UI.disabledClass;
 };
 
 /* =================================================== */
@@ -221,7 +222,7 @@ const Reset = () => {
 // Configuración del diálogo
 const dialogEdit = ref(false);
 const backdropFilter = ref(null);
-const list = STRINGS.OpacityDialog;
+const list = UI.dialogBackdrop;
 const refDialogoEdit = ref(null);
 
 // Campos del formulario (v-model)
@@ -238,7 +239,7 @@ const TextNombre_tipoCuenta_copy = ref('');
 const TextCodigo_tipoCuenta_copy = ref('');
 
 // Estado del botón guardar
-const disabledBtnSave = ref(STRINGS.desabilitar);
+const disabledBtnSave = ref(UI.disabledClass);
 
 /* Método para exponer funciones al componente Padre */
 defineExpose({

@@ -1,5 +1,5 @@
 import type { RouteRecordRaw } from 'vue-router';
-import { STRINGS } from 'src/utils/string.js';
+import { STRINGS } from 'src/utils/strings';
 import type { MenuItem } from 'src/types/menu';
 import type { NavigationNode } from 'src/types/navigation';
 
@@ -10,7 +10,7 @@ import type { NavigationNode } from 'src/types/navigation';
  */
 export const NAVIGATION: NavigationNode[] = [
   {
-    id: STRINGS.gestionNomencladoresLowercase,
+    id: STRINGS.nomenclatorGroupKey,
     label: STRINGS.nomenclator,
     icon: 'bi-boxes',
     children: [
@@ -19,70 +19,70 @@ export const NAVIGATION: NavigationNode[] = [
         icon: 'bi-box',
         children: [
           {
-            id: STRINGS.provinciaLowercase,
+            id: STRINGS.provinceKey,
             label: STRINGS.province,
             icon: 'bi-geo-alt-fill',
             view: 'nomenclator',
           },
           {
-            id: STRINGS.municipioLowercase,
+            id: STRINGS.municipalityKey,
             label: STRINGS.municipality,
             icon: 'bi-geo-alt',
             view: 'nomenclator',
           },
           {
-            id: STRINGS.organismoLowercase,
-            label: STRINGS.organismoLowercase,
+            id: STRINGS.organismKey,
+            label: STRINGS.organismKey,
             icon: 'bi-building',
             view: 'nomenclator',
           },
           {
-            id: STRINGS.gestionBancoLowercase,
-            label: STRINGS.gestionBanco,
+            id: STRINGS.bankGroupKey,
+            label: STRINGS.bankManagement,
             icon: 'folder',
             children: [
               {
-                id: STRINGS.tipoCuentaLowercaseURL,
-                label: STRINGS.tipoCuentaLowercaseURL,
+                id: STRINGS.accountTypeKey,
+                label: STRINGS.accountTypeKey,
                 icon: 'bi-credit-card',
                 view: 'nomenclator',
                 breadcrumb: 'Tipo de Cuenta',
               },
               {
-                id: STRINGS.bancoLowercase,
-                label: STRINGS.bancoLowercase,
+                id: STRINGS.bankKey,
+                label: STRINGS.bankKey,
                 icon: 'bi-bank',
                 view: 'nomenclator',
               },
             ],
           },
           {
-            id: STRINGS.monedasLowercase,
+            id: STRINGS.currencyKey,
             label: STRINGS.currency.toLowerCase(),
             icon: 'bi-coin',
             view: 'nomenclator',
           },
           {
-            id: STRINGS.vehiculosLowercase,
-            label: STRINGS.vehiculosLowercase,
+            id: STRINGS.vehicleKey,
+            label: STRINGS.vehicleKey,
             icon: 'bi-car-front',
             view: 'nomenclator',
           },
           {
-            id: STRINGS.exentoLowercase,
+            id: STRINGS.exemptKey,
             label: STRINGS.exempt.toLowerCase(),
             icon: 'bi-collection',
             view: 'nomenclator',
           },
           {
-            id: STRINGS.comprobanteLowercase,
+            id: STRINGS.voucherKey,
             label: STRINGS.voucher.toLowerCase(),
             icon: 'bi-receipt-cutoff',
             view: 'nomenclator',
           },
           {
-            id: STRINGS.formaDePagoLowercaseURL,
-            label: STRINGS.formaDePagoLowercase,
+            id: STRINGS.paymentMethodKey,
+            label: STRINGS.paymentMethodText,
             icon: 'bi-cash-coin',
             view: 'nomenclator',
             breadcrumb: 'Forma de Pago',
@@ -96,7 +96,7 @@ export const NAVIGATION: NavigationNode[] = [
     ],
   },
   {
-    id: STRINGS.gestionEntidadLowercase,
+    id: STRINGS.entityGroupKey,
     label: STRINGS.entity,
     icon: 'bi-house-gear',
     children: [
@@ -105,59 +105,59 @@ export const NAVIGATION: NavigationNode[] = [
         icon: 'bi-box',
         children: [
           {
-            id: STRINGS.cuentaLowercase,
+            id: STRINGS.accountKey,
             label: STRINGS.account.toLowerCase(),
             icon: 'bi-person-lines-fill',
             view: 'entity',
           },
           {
-            id: STRINGS.estacionesLowercase,
-            label: STRINGS.name_estaciones,
+            id: STRINGS.stationKey,
+            label: STRINGS.station,
             icon: 'bi-cloud-sun',
             view: 'entity',
-            breadcrumb: STRINGS.estacionesLowercase,
+            breadcrumb: STRINGS.stationKey,
           },
           {
-            id: STRINGS.areasDeTrabajoLowercase,
-            label: STRINGS.name_areas_trabajo,
+            id: STRINGS.workAreaKey,
+            label: STRINGS.workAreaTitle,
             icon: 'bi-cone-striped',
             view: 'entity',
             breadcrumb: 'Áreas de Trabajo',
           },
           {
-            id: STRINGS.puntosDeVentasLowercase,
-            label: STRINGS.name_puntos_venta,
+            id: STRINGS.pointOfSaleKey,
+            label: STRINGS.pointOfSaleTitle,
             icon: 'bi-shop-window',
             view: 'entity',
             breadcrumb: 'Puntos de Venta',
           },
           {
-            id: STRINGS.terminalLowercase,
-            label: STRINGS.name_terminal,
+            id: STRINGS.terminalKey,
+            label: STRINGS.terminalTitle,
             icon: 'bi-buildings',
             view: 'entity',
-            breadcrumb: STRINGS.terminalLowercase,
+            breadcrumb: STRINGS.terminalKey,
           },
           {
-            id: STRINGS.operadoresLowercase,
-            label: STRINGS.name_operadores,
+            id: STRINGS.operatorKey,
+            label: STRINGS.operatorTitle,
             icon: 'bi-person-video3',
             view: 'entity',
-            breadcrumb: STRINGS.operadoresLowercase,
+            breadcrumb: STRINGS.operatorKey,
           },
           {
-            id: STRINGS.clientesLowercase,
-            label: STRINGS.name_clientes,
+            id: STRINGS.clientKey,
+            label: STRINGS.clientTitle,
             icon: 'bi-people-fill',
             view: 'entity',
-            breadcrumb: STRINGS.clientesLowercase,
+            breadcrumb: STRINGS.clientKey,
           },
           {
-            id: STRINGS.tramitadorLowercase,
-            label: STRINGS.name_tramitador,
+            id: STRINGS.processorKey,
+            label: STRINGS.processorTitle,
             icon: 'bi-person-raised-hand',
             view: 'entity',
-            breadcrumb: STRINGS.tramitadorLowercase,
+            breadcrumb: STRINGS.processorKey,
           },
         ],
       },
@@ -168,7 +168,7 @@ export const NAVIGATION: NavigationNode[] = [
     ],
   },
   {
-    id: STRINGS.gestionAlmacenLowercase,
+    id: STRINGS.storeGroupKey,
     label: STRINGS.store,
     icon: 'bi-shop',
     children: [
@@ -177,26 +177,26 @@ export const NAVIGATION: NavigationNode[] = [
         icon: 'bi-box',
         children: [
           {
-            id: STRINGS.tarjeta_blancaLowercase,
-            label: STRINGS.name_tarjeta_blanca,
+            id: STRINGS.whiteCardKey,
+            label: STRINGS.whiteCardTitle,
             icon: 'bi-credit-card-2-front',
             view: 'store',
           },
           {
-            id: STRINGS.tarjeta_producidaLowercase,
-            label: STRINGS.name_tarjeta_producida,
+            id: STRINGS.producedCardKey,
+            label: STRINGS.producedCardTitle,
             icon: 'bi-card-heading',
             view: 'store',
           },
           {
-            id: STRINGS.proveedorLowercase,
+            id: STRINGS.supplierKey,
             label: STRINGS.supplier,
             icon: 'add_business',
             view: 'store',
           },
           {
-            id: STRINGS.recepcion_de_tarjeta_blancaLowercase,
-            label: STRINGS.name_recepcion_de_tarjeta_blanca,
+            id: STRINGS.whiteCardReceptionKey,
+            label: STRINGS.whiteCardReceptionTitle,
             icon: 'bi-postcard',
             view: 'store',
           },

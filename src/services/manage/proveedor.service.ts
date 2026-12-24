@@ -1,9 +1,9 @@
-import { STRINGS } from 'src/utils/string';
+import { API_ENDPOINTS } from 'src/config/apiEndpoints';
 import { createCrudService } from 'src/services/createCrudService';
 import type { Proveedor, ProveedorPayload, ProveedorQuery } from 'src/types/proveedor';
 
 const crud = createCrudService<Proveedor, ProveedorPayload, ProveedorQuery>(
-  STRINGS.urlApiProveedor,
+  API_ENDPOINTS.supplier,
 );
 
 /**

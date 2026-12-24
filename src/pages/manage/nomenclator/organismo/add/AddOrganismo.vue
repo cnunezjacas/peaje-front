@@ -7,7 +7,7 @@
             <q-icon name="note_add" />
           </span>
           <span class="icon-text"
-            >{{ STRINGS.add.toUpperCase() }} - {{ STRINGS.body.toUpperCase() }}</span
+            >{{ STRINGS.add.toUpperCase() }} - {{ STRINGS.organism.toUpperCase() }}</span
           >
         </q-card-section>
 
@@ -20,7 +20,7 @@
                 color="blue-8"
                 :rules="validaciones_generales.rulesOnlyUppercase"
                 type="text"
-                :label="STRINGS.nombre_abreviado"
+                :label="STRINGS.abbreviation"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -69,7 +69,8 @@
 <script setup lang="ts">
 /* Importaciones */
 import { ref } from 'vue';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
 import { expRegulares } from 'src/utils/expresionesRegulares';
 import validaciones_generales from 'src/utils/validacionesGenerales';
 import { useNotify } from 'src/utils/notify/notify';
@@ -93,10 +94,10 @@ const CheckCode = async () => {
 
 /*Funcion de procesado de Datos*/
 const SendData = async () => {
-  if (checkStatusInputs() != STRINGS.desabilitar) {
+  if (checkStatusInputs() != UI.disabledClass) {
     if (await CheckCode()) {
       // Key  repetida Mostrar mensaje de error o alertar al usuario
-      notify_error(STRINGS.siglasRepetidas);
+      notify_error(STRINGS.duplicateAcronym);
       return textNombre_AbrOrg.value.focus();
     } else {
       const newItem = {
@@ -107,11 +108,11 @@ const SendData = async () => {
         await OrganismoService.create(newItem);
 
         emit('ActualizarTabla', true);
-        notify_success(`${STRINGS.body} ${STRINGS.successAdd}`);
+        notify_success(`${STRINGS.organism} ${STRINGS.successAdd}`);
         Reset();
       } catch (error) {
-        console.error(`Error al crear item ${STRINGS.body}:`, error);
-        notify_error(`${STRINGS.errorAdd} ${STRINGS.body}`);
+        console.error(`Error al crear item ${STRINGS.organism}:`, error);
+        notify_error(`${STRINGS.errorAdd} ${STRINGS.organism}`);
       }
     }
   }
@@ -136,7 +137,7 @@ const InputRegularExpressions = () => {
 //Función para comprobar los campos y habilitar botón GUARDAR
 const checkStatusInputs = () => {
   const isValid = InputEmpty() && InputRegularExpressions();
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  disabledBtnSave.value = isValid ? '' : UI.disabledClass;
   return disabledBtnSave.value;
 };
 
@@ -151,12 +152,12 @@ const Reset = () => {
   dialog.value = false;
   TextNombreOrg.value = '';
   TextNombreAbrOrg.value = '';
-  disabledBtnSave.value = STRINGS.desabilitar;
+  disabledBtnSave.value = UI.disabledClass;
 };
 
 //Ref dialogo
 const dialog = ref(false);
-const list = STRINGS.OpacityDialog;
+const list = UI.dialogBackdrop;
 const backdropFilter = ref(null);
 
 //Ref Variables
@@ -167,7 +168,7 @@ const TextNombreAbrOrg = ref('');
 const textNombre_AbrOrg = ref<any>(null);
 
 //Ref BtnSave
-const disabledBtnSave = ref(STRINGS.desabilitar);
+const disabledBtnSave = ref(UI.disabledClass);
 
 /* Exponer variables o funciones al fichero padre */
 defineExpose({

@@ -7,7 +7,7 @@
             <q-icon name="edit" />
           </span>
           <span class="icon-text"
-            >{{ STRINGS.edit.toUpperCase() }} - {{ STRINGS.method_of_payment.toUpperCase() }}</span
+            >{{ STRINGS.edit.toUpperCase() }} - {{ STRINGS.paymentMethod.toUpperCase() }}</span
           >
         </q-card-section>
 
@@ -20,7 +20,7 @@
                 color="blue-8"
                 :rules="validaciones_generales.rulesNoEmpty"
                 type="text"
-                :label="STRINGS.descripcion"
+                :label="STRINGS.description"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -31,7 +31,7 @@
                 :options="options"
                 :rules="validaciones_generales.rulesNoEmpty"
                 color="blue-8"
-                :label="STRINGS.nomenclador_formas_pago"
+                :label="STRINGS.nomenclator"
                 @update:model-value="checkStatusInputs"
               >
                 <template v-slot:append>
@@ -43,7 +43,7 @@
 
           <div class="row flex justify-between q-mt-md">
             <div class="col-12">
-              <p>{{ STRINGS.detalles_formas_pago }}:</p>
+              <p>{{ STRINGS.details }}:</p>
               <div class="bg-grey-4">
                 <q-input
                   ref="textDetalles_fdp"
@@ -95,7 +95,8 @@
  */
 
 import { ref, watch } from 'vue';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
 import validaciones_generales from 'src/utils/validacionesGenerales';
 import { useNotify } from 'src/utils/notify/notify';
 import { FormaDePagoService } from 'src/services/manage/formaDePago.service';
@@ -121,7 +122,7 @@ const openModal = () => {
  * Cierra el diálogo y resetea el formulario si la operación es exitosa
  */
 const SendData = async () => {
-  if (checkStatusInputs() != STRINGS.desabilitar) {
+  if (checkStatusInputs() != UI.disabledClass) {
     const updateItem = {
       descripcion: TextDescripcion_fdp.value.toUpperCase(),
       nomenclador: Number(TextNomenclador_fdp.value),
@@ -132,11 +133,11 @@ const SendData = async () => {
       await FormaDePagoService.update(_id.value, updateItem);
 
       emit('ActualizarTabla', true);
-      notify_success(`${STRINGS.method_of_payment} ${STRINGS.successEdit}`);
+      notify_success(`${STRINGS.paymentMethod} ${STRINGS.successEdit}`);
       Reset();
     } catch (error) {
-      console.error(`Error al actualizar item ${STRINGS.method_of_payment}:`, error);
-      notify_error(`${STRINGS.errorEdit} ${STRINGS.method_of_payment}`);
+      console.error(`Error al actualizar item ${STRINGS.paymentMethod}:`, error);
+      notify_error(`${STRINGS.errorEdit} ${STRINGS.paymentMethod}`);
     }
   }
 };
@@ -188,11 +189,11 @@ const InputDifferent = () => {
 /**
  * Verifica el estado completo del formulario y habilita/deshabilita el botón guardar
  * El botón se habilita solo cuando: campos no vacíos + hay cambios
- * @returns {string} cadena vacía si es válido, o STRINGS.desabilitar si no lo es
+ * @returns {string} cadena vacía si es válido, o UI.disabledClass si no lo es
  */
 const checkStatusInputs = () => {
   const isValid = InputEmpty() && InputDifferent();
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  disabledBtnSave.value = isValid ? '' : UI.disabledClass;
   return disabledBtnSave.value;
 };
 
@@ -205,7 +206,7 @@ const Reset = () => {
   TextDescripcion_fdp.value = '';
   TextNomenclador_fdp.value = '';
   TextDetalles_fdp.value = '';
-  disabledBtnSave.value = STRINGS.desabilitar;
+  disabledBtnSave.value = UI.disabledClass;
 };
 
 /* =================================================== */
@@ -214,7 +215,7 @@ const Reset = () => {
 
 // Configuración del diálogo
 const dialog = ref(false);
-const list = STRINGS.OpacityDialog;
+const list = UI.dialogBackdrop;
 const backdropFilter = ref(null);
 
 // Campos del formulario (v-model)
@@ -239,7 +240,7 @@ const textNomenclador_fdp = ref<any>(null);
 const textDetalles_fdp = ref<any>(null);
 
 // Estado del botón guardar
-const disabledBtnSave = ref(STRINGS.desabilitar);
+const disabledBtnSave = ref(UI.disabledClass);
 
 /**
  * Watch que reacciona a cambios en el select de nomenclador

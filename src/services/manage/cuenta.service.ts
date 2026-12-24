@@ -1,8 +1,8 @@
-import { STRINGS } from 'src/utils/string';
+import { API_ENDPOINTS } from 'src/config/apiEndpoints';
 import { createCrudService } from 'src/services/createCrudService';
 import type { Cuenta, CuentaPayload, CuentaQuery } from 'src/types/cuenta';
 
-const crud = createCrudService<Cuenta, CuentaPayload, CuentaQuery>(STRINGS.urlApiCuenta);
+const crud = createCrudService<Cuenta, CuentaPayload, CuentaQuery>(API_ENDPOINTS.account);
 
 /**
  * Servicio de cuentas bancarias.

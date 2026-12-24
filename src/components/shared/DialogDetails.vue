@@ -49,7 +49,8 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
 import type { DetailField, EntityDetailsConfig } from 'src/config/detailsConfig';
 
 type DetailsData = Record<string, any>;
@@ -66,7 +67,7 @@ const emit = defineEmits<{
 }>();
 
 const dialog = ref(false);
-const backdropFilter = ref(STRINGS.OpacityDialog || 'blur(5px)');
+const backdropFilter = ref(UI.dialogBackdrop || 'blur(5px)');
 const currentConfig = ref<Partial<EntityDetailsConfig>>({
   title: STRINGS.details,
   icon: 'receipt_long',

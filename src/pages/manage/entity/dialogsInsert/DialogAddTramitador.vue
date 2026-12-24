@@ -14,7 +14,7 @@
             <q-icon name="note_add" />
           </span>
           <span class="icon-text"
-            >{{ STRINGS.add.toUpperCase() }} {{ STRINGS.tramitadorLowercase.toUpperCase() }}</span
+            >{{ STRINGS.add.toUpperCase() }} {{ STRINGS.processorKey.toUpperCase() }}</span
           >
         </q-card-section>
 
@@ -28,7 +28,7 @@
                 type="text"
                 :rules="validacionesGenerales.rulesOnlyText"
                 lazy-rules
-                :label="STRINGS.nombre_tramitador"
+                :label="STRINGS.processorFullName"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -40,7 +40,7 @@
                 type="text"
                 maxlength="11"
                 :rules="validacionesGenerales.rulesOnlyNumbers"
-                :label="STRINGS.id_tramitador"
+                :label="STRINGS.id"
                 lazy-rules
                 @keyup="checkStatusInputs"
               />
@@ -50,7 +50,7 @@
           <!-- siglas,estación y Organismo -->
 
           <div class="text-start q-mt-md">
-            <p>{{ STRINGS.estado_operador.toUpperCase() }}:</p>
+            <p>{{ STRINGS.operatorStatus.toUpperCase() }}:</p>
           </div>
 
           <div class="row flex justify-between q-mb-xl">
@@ -70,8 +70,8 @@
                   v-model="TextEstado_tramitador"
                   checked-icon="task_alt"
                   unchecked-icon="panorama_fish_eye"
-                  :val="STRINGS.noActive"
-                  :label="STRINGS.noActive"
+                  :val="STRINGS.inactive"
+                  :label="STRINGS.inactive"
                   @change="checkStatusInputs"
                 />
               </div>
@@ -83,7 +83,7 @@
                 color="blue-8"
                 type="email"
                 :rules="validacionesGenerales.rulesEmail"
-                :label="STRINGS.correo_tramitador"
+                :label="STRINGS.email"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -96,7 +96,7 @@
                 disable
                 :rules="validacionesGenerales.rulesNoEmpty"
                 lazy-rules
-                :label="STRINGS.cliente_tramitador"
+                :label="STRINGS.client"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -134,7 +134,8 @@
 
 <script setup lang="ts">
 import { ref, onBeforeMount, watch } from 'vue';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
 //import api from 'src/axios.js'
 //import CheckBankAccount from 'utils/utilsAxios/entity/CheckBankAccount.js'
 import { expRegulares } from 'src/utils/expresionesRegulares';
@@ -189,7 +190,7 @@ options.value = ['Empresa', 'Persona'];
 /*Funcion de procesado de Datos*/
 const SendData = async () => {
   //TODO: Send Add
-  if (disabledBtnSave.value !== STRINGS.desabilitar) {
+  if (disabledBtnSave.value !== UI.disabledClass) {
     notify_success('Correcto!');
     Reset();
   }
@@ -238,7 +239,7 @@ const InputRegularExpressions = () => {
 /* Función para realizar las validaciones pertinentes para desbloquear el btn GUARDAR */
 const checkStatusInputs = () => {
   const isValid = InputEmpty() && InputRegularExpressions();
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  disabledBtnSave.value = isValid ? '' : UI.disabledClass;
   return disabledBtnSave.value;
 };
 
@@ -250,12 +251,12 @@ const TextEstado_tramitador = ref('');
 const TextCliente_tramitador = ref<any>('');
 
 //REF Btn Send
-const disabledBtnSave = ref(STRINGS.desabilitar);
+const disabledBtnSave = ref(UI.disabledClass);
 
 //Ref Dialog
 const dialog = ref(false);
 const refDialogoAdd = ref<any>(null);
-const list = STRINGS.OpacityDialog;
+const list = UI.dialogBackdrop;
 const backdropFilter = ref<any>(null);
 
 //Casos Especiales

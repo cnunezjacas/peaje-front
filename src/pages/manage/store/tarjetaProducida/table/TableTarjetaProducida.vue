@@ -5,10 +5,10 @@
     :filteredRows="filteredRows"
     :columns="columns"
     row-key="id"
-    :no-data-label="STRINGS.no_data_available"
+    :no-data-label="STRINGS.noDataAvailable"
     :separator="separator"
     :rows-per-page-options="numberForPage"
-    :rows-per-page-label="STRINGS.number_of_page"
+    :rows-per-page-label="STRINGS.pageNumberLabel"
     :search-term="props.TextSearch"
     :server-side="true"
     :total="total"
@@ -29,7 +29,7 @@
 
 import { ref } from 'vue';
 import type { QTableColumn } from 'quasar';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
 import BaseTable from 'src/components/shared/table/TableGeneric.vue';
 import { TarjetaProducidaService } from 'src/services/manage/tarjetaProducida.service';
 import type { TarjetaProducida } from 'src/types/tarjetaProducida';
@@ -38,7 +38,7 @@ import { useServerTable } from 'src/composables/useServerTable';
 /* =================================================== */
 /*  ===== DECLARACIONES Y COMPOSABLES ===== */
 /* =================================================== */
-const title = ref(STRINGS.name_tarjeta_producida.toUpperCase());
+const title = ref(STRINGS.producedCardTitle.toUpperCase());
 
 const props = defineProps<{
   TextSearch?: string;
@@ -86,7 +86,7 @@ const columns: QTableColumn<TarjetaProducida>[] = [
   },
   {
     name: 'modelo',
-    label: STRINGS.modelo,
+    label: STRINGS.model,
     align: 'left',
     field: (row) => MODELO_MAP[row.modelo] || row.modelo || '-',
     sortable: true,
@@ -107,7 +107,7 @@ const columns: QTableColumn<TarjetaProducida>[] = [
   },
   {
     name: 'precio_venta',
-    label: STRINGS.precio_venta,
+    label: STRINGS.salePrice,
     align: 'left',
     field: (row) => (row.precio_venta != null ? Number(row.precio_venta).toFixed(2) : '0.00'),
     sortable: true,

@@ -4,12 +4,12 @@
       <q-toolbar class="first-color text-white">
         <q-btn flat round dense icon="menu" class="q-mr-sm" @click="toggleLeftDrawer" />
         <q-separator dark vertical inset />
-        <q-btn stretch flat :to="'/'">{{ STRINGS.tittleSite }}</q-btn>
+        <q-btn stretch flat :to="'/'">{{ STRINGS.appName }}</q-btn>
 
         <q-space />
 
         <!-- Menú de Gestión (dropdown) -->
-        <q-btn-dropdown class="text-sm text-bold" stretch flat :label="STRINGS.gestion">
+        <q-btn-dropdown class="text-sm text-bold" stretch flat :label="STRINGS.management">
           <q-list>
             <template v-for="(item, index) in linksNavLeft" :key="index">
               <TreeItems :item="item" @navigate="handleNavigation" />
@@ -87,9 +87,9 @@
       <div class="q-pa-md text-center">
         <div class="flex justify-center">
           <div>
-            <p class="text-sm no-margin">© {{ STRINGS.year_project }} {{ STRINGS.tittleSite }}</p>
+            <p class="text-sm no-margin">© {{ UI.yearProject }} {{ STRINGS.appName }}</p>
             <p class="text-xs no-margin">Todos los derechos reservados.</p>
-            <p class="text-xs no-margin"><q-icon name="code" /> {{ STRINGS.version }}</p>
+            <p class="text-xs no-margin"><q-icon name="code" /> {{ UI.version }}</p>
           </div>
         </div>
       </div>
@@ -118,7 +118,8 @@ import { AuthService } from 'src/services/auth.service';
 import { useAuthStore } from 'src/stores/auth';
 
 // Constantes globales
-import { STRINGS } from 'src/utils/string.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
 import { getMenuItems } from 'src/config/navigation';
 
 /* =================================================== */
@@ -158,7 +159,7 @@ const linksNavsConfig = [
   },
   {
     id: 'logout',
-    label: STRINGS.close_seccion,
+    label: STRINGS.logout,
     icon: 'door_back',
     level: 1,
   },

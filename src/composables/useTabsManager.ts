@@ -1,6 +1,7 @@
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import { STRINGS } from 'src/utils/string.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
 import { useNotify } from 'src/utils/notify/notify';
 import { getDetailsConfig } from 'src/config/detailsConfig';
 import { getPath } from 'src/utils/utilsRoutes/utilsRoutes';
@@ -79,7 +80,7 @@ export function useTabsManager(config: TabsGroupConfig) {
     if (objectSelected.value.row != null) {
       BlockTabs(false);
     } else {
-      notify_error(STRINGS.errorSelected);
+      notify_error(STRINGS.selectionError);
     }
   };
 
@@ -132,7 +133,8 @@ export function useTabsManager(config: TabsGroupConfig) {
       return;
     }
 
-    const moduleName = STRINGS[item.routeKey] || item.routeKey;
+    const moduleName =
+      (STRINGS as unknown as Record<string, string>)[item.routeKey] || item.routeKey;
     const filename = `${moduleName}_${new Date().toISOString().slice(0, 10)}_${Date.now()}`;
     const result = await exportToExcel(data, columns, filename);
 
@@ -152,14 +154,14 @@ export function useTabsManager(config: TabsGroupConfig) {
         break;
       }
       case STRINGS.edit: {
-        if (disabledEdit.value.includes(STRINGS.desabilitar)) return;
+        if (disabledEdit.value.includes(UI.disabledClass)) return;
         const item = activeItem.value;
         if (!item?.updateComponent) return;
         getComponentRef(item.routeKey, 'update')?.getUpDialogEdit?.(objectSelected.value?.row);
         break;
       }
       case STRINGS.delete:
-        if (!disabledDelete.value.includes(STRINGS.desabilitar)) {
+        if (!disabledDelete.value.includes(UI.disabledClass)) {
           deleteDialog.value?.getUpDialogDelete?.(objectSelected.value?.row, getPath(route));
         }
         break;
@@ -173,21 +175,21 @@ export function useTabsManager(config: TabsGroupConfig) {
         }
         break;
       case STRINGS.details:
-        if (disabledDetails.value.includes(STRINGS.desabilitar)) return;
+        if (disabledDetails.value.includes(UI.disabledClass)) return;
         if (config.detailsAction === 'error') {
           notify_error('TODO: Detalles');
           break;
         }
         detailsConfig.value = getDetailsConfig(route.fullPath);
         if (!detailsConfig.value || !objectSelected.value?.row) {
-          notify_error(STRINGS.fila_no_selected);
+          notify_error(STRINGS.noRowSelected);
           return;
         }
         detailsDialog.value?.show?.(objectSelected.value.row, detailsConfig.value);
         break;
       case STRINGS.update:
-        if (tableUpdater(true)) notify_success(STRINGS.updateTable);
-        else notify_error(STRINGS.errorUpdate);
+        if (tableUpdater(true)) notify_success(STRINGS.tableUpdated);
+        else notify_error(STRINGS.tableUpdateError);
         break;
       default:
         break;

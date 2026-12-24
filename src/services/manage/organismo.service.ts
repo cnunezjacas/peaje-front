@@ -1,7 +1,7 @@
-import { STRINGS } from 'src/utils/string';
+import { API_ENDPOINTS } from 'src/config/apiEndpoints';
 import { createCrudService } from 'src/services/createCrudService';
 import type { Organismo, OrganismoPayload } from 'src/types/organismo';
 
 export const OrganismoService = createCrudService<Organismo, OrganismoPayload>(
-  STRINGS.urlApiOrganismo,
+  API_ENDPOINTS.organism,
 );

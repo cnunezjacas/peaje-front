@@ -14,7 +14,7 @@
             <q-icon name="edit" />
           </span>
           <span class="icon-text"
-            >{{ STRINGS.update.toUpperCase() }} {{ STRINGS.cuentaLowercase.toUpperCase() }}</span
+            >{{ STRINGS.update.toUpperCase() }} {{ STRINGS.accountKey.toUpperCase() }}</span
           >
         </q-card-section>
 
@@ -29,7 +29,7 @@
                 color="blue-8"
                 type="text"
                 :rules="validaciones_generales.rulesOnlyText"
-                :label="STRINGS.titular"
+                :label="STRINGS.holder"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -42,7 +42,7 @@
                 :options="optionsAccount"
                 type="text"
                 :rules="validaciones_generales.rulesNoEmpty"
-                :label="STRINGS.tipoCuenta"
+                :label="STRINGS.accountType"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -55,7 +55,7 @@
                 :options="optionsBanco"
                 type="text"
                 :rules="validaciones_generales.rulesNoEmpty"
-                :label="STRINGS.banco_cuenta"
+                :label="STRINGS.bank"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -68,7 +68,7 @@
                 maxlength="19"
                 type="text"
                 :rules="validaciones_generales.rulesCardOfBank"
-                :label="STRINGS.cuenta"
+                :label="STRINGS.accountNumber"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -106,7 +106,8 @@
 
 <script setup lang="ts">
 import { ref, onBeforeMount, watch } from 'vue';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
 import FormatCardNumberBank from 'src/utils/utilsAxios/entity/formatCardNumberBank';
 import { expRegulares } from 'src/utils/expresionesRegulares';
 import { useNotify } from 'src/utils/notify/notify';
@@ -162,14 +163,14 @@ const CheckAccount = async () => {
 
 /* Comprueba que existan cambios y que el código key no sea repetido */
 const CheckData = async () => {
-  if (checkStatusInputs() != STRINGS.desabilitar) {
+  if (checkStatusInputs() != UI.disabledClass) {
     // Solo verificar duplicado si el número de cuenta cambió
     const cuentaCambio = TextCuenta.value !== TextCuenta_copy.value;
 
     if (InputDifferent() && cuentaCambio) {
       if (await CheckAccount()) {
         // Mostrar mensaje de error o alertar al usuario
-        notify_error(STRINGS.cardBankrepeat);
+        notify_error(STRINGS.duplicateBankAccount);
         return textCuenta.value?.focus();
       } else {
         SendData();
@@ -305,14 +306,14 @@ const InputRegularExpressions = () => {
  */
 const checkStatusInputs = () => {
   const isValid = InputEmpty() && InputRegularExpressions() && InputDifferent();
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  disabledBtnSave.value = isValid ? '' : UI.disabledClass;
   return disabledBtnSave.value;
 };
 
 /* Variables del diálogo */
 const dialog = ref(false);
 const backdropFilter = ref<any>(null);
-const list = STRINGS.OpacityDialog;
+const list = UI.dialogBackdrop;
 const Title = ref('Cuenta');
 
 // Campos Originales
@@ -335,7 +336,7 @@ const textCuenta = ref<any>(null);
 const textTipoCuenta = ref<any>(null);
 
 /* Referencia del botón de enviar datos */
-const disabledBtnSave = ref(STRINGS.desabilitar);
+const disabledBtnSave = ref(UI.disabledClass);
 
 /* Observadores que permiten reaccionar a cambios en datos específicos */
 watch(TextBanco, () => {

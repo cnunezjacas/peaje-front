@@ -14,7 +14,7 @@
             <q-icon name="note_add" />
           </span>
           <span class="icon-text"
-            >{{ STRINGS.add.toUpperCase() }} {{ STRINGS.terminalLowercase.toUpperCase() }}</span
+            >{{ STRINGS.add.toUpperCase() }} {{ STRINGS.terminalKey.toUpperCase() }}</span
           >
         </q-card-section>
 
@@ -28,7 +28,7 @@
                 color="blue-8"
                 type="text"
                 :rules="rulesOnlyNumbers"
-                :label="STRINGS.numero_terminal"
+                :label="STRINGS.terminalNumber"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -39,14 +39,14 @@
                 color="blue-8"
                 type="text"
                 :rules="rulesOnlyNumbers"
-                :label="STRINGS.numeroInventario_terminal"
+                :label="STRINGS.terminalInventoryNumber"
                 @keyup="checkStatusInputs"
               />
             </div>
           </div>
 
           <div class="text-start q-mt-md">
-            <p>{{ STRINGS.estado_terminal.toUpperCase() }}</p>
+            <p>{{ STRINGS.terminalStatus.toUpperCase() }}</p>
           </div>
           <div class="row flex justify-between">
             <div class="col-6 row border-box-radio">
@@ -55,8 +55,8 @@
                   v-model="TextEstado_terminal"
                   checked-icon="task_alt"
                   unchecked-icon="panorama_fish_eye"
-                  :val="STRINGS.estadoActivo_terminal"
-                  :label="STRINGS.estadoActivo_terminal"
+                  :val="STRINGS.active"
+                  :label="STRINGS.active"
                   @change="checkStatusInputs"
                 />
               </div>
@@ -65,8 +65,8 @@
                   v-model="TextEstado_terminal"
                   checked-icon="task_alt"
                   unchecked-icon="panorama_fish_eye"
-                  :val="STRINGS.estadoInactivo_terminal"
-                  :label="STRINGS.estadoInactivo_terminal"
+                  :val="STRINGS.inactive"
+                  :label="STRINGS.inactive"
                   @change="checkStatusInputs"
                 />
               </div>
@@ -76,8 +76,8 @@
                   v-model="TextEstado_terminal"
                   checked-icon="task_alt"
                   unchecked-icon="panorama_fish_eye"
-                  :val="STRINGS.estadoRoto_terminal"
-                  :label="STRINGS.estadoRoto_terminal"
+                  :val="STRINGS.terminalBroken"
+                  :label="STRINGS.terminalBroken"
                   @change="checkStatusInputs"
                 />
               </div>
@@ -91,7 +91,7 @@
                 :options="optionsCuenta"
                 type="text"
                 :rules="rulesNoEmpty"
-                :label="STRINGS.puntoDeVenta_terminal"
+                :label="STRINGS.terminalPointOfSale"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -104,7 +104,7 @@
                 color="blue-8"
                 type="datetime-local"
                 :rules="rulesNoEmpty"
-                :label="STRINGS.ultimaColecta_terminal"
+                :label="STRINGS.lastCollection"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -115,7 +115,7 @@
                 color="blue-8"
                 type="text"
                 :rules="rulesOnlyNumbers"
-                :label="STRINGS.diasSinColecta_terminal"
+                :label="STRINGS.daysWithoutCollection"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -126,7 +126,7 @@
                 color="blue-8"
                 type="text"
                 :rules="rulesOnlyNumbers"
-                :label="STRINGS.codigoAcceso_terminal"
+                :label="STRINGS.accessCode"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -134,7 +134,7 @@
 
           <div class="row">
             <div class="col-12 q-mt-md">
-              <p>{{ STRINGS.detalles_terminal }}:</p>
+              <p>{{ STRINGS.terminalDetails }}:</p>
               <div class="bg-grey-4">
                 <q-input v-model="TextDetalles_terminal" class="q-pa-md" color="blue-8" autogrow />
               </div>
@@ -173,7 +173,8 @@
 
 <script setup lang="ts">
 import { ref, onBeforeMount, watch } from 'vue';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
 import { CatalogoService } from 'src/services/nomenclador/catalogo.service';
 //import CheckBankAccount from 'utils/utilsAxios/entity/CheckBankAccount.js'
 import { expRegulares } from 'src/utils/expresionesRegulares';
@@ -184,7 +185,7 @@ import { useNotify } from 'src/utils/notify/notify';
 /* =================================================== */
 const { notify_success, notify_error } = useNotify();
 
-const list = STRINGS.OpacityDialog;
+const list = UI.dialogBackdrop;
 
 const refDialogoAdd = ref<any>(null);
 
@@ -238,7 +239,7 @@ const rulesNoEmpty = [(val) => val != '' || STRINGS.inputEmpty];
 /*Funcion de procesado de Datos*/
 const SendData = async () => {
   //TODO: Send Add
-  if (disabledBtnSave.value !== STRINGS.desabilitar) {
+  if (disabledBtnSave.value !== UI.disabledClass) {
     notify_success('Correcto!');
 
     //TODO: Ojo con el DATATIME forma de output 21-02-2025T12:04
@@ -294,7 +295,7 @@ const InputRegularExpressions = () => {
 
 const checkStatusInputs = () => {
   const isValid = InputEmpty() && InputRegularExpressions();
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  disabledBtnSave.value = isValid ? '' : UI.disabledClass;
   return disabledBtnSave.value;
 };
 
@@ -314,7 +315,7 @@ const TextDetalles_terminal = ref('');
 
 const textNumero_terminal = ref<any>(null);
 
-const disabledBtnSave = ref(STRINGS.desabilitar);
+const disabledBtnSave = ref(UI.disabledClass);
 const backdropFilter = ref<any>(null);
 
 //Casos Especiales

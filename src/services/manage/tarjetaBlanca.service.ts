@@ -1,4 +1,4 @@
-import { STRINGS } from 'src/utils/string';
+import { API_ENDPOINTS } from 'src/config/apiEndpoints';
 import { createCrudService } from 'src/services/createCrudService';
 import type {
   TarjetaBlanca,
@@ -7,7 +7,7 @@ import type {
 } from 'src/types/tarjetaBlanca';
 
 const crud = createCrudService<TarjetaBlanca, TarjetaBlancaPayload, TarjetaBlancaQuery>(
-  STRINGS.urlApiTarjetaBlanca,
+  API_ENDPOINTS.whiteCard,
 );
 
 /**

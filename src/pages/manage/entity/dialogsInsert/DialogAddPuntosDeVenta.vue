@@ -14,7 +14,7 @@
             <q-icon name="note_add" />
           </span>
           <span class="icon-text"
-            >{{ STRINGS.add.toUpperCase() }} {{ STRINGS.name_puntos_venta.toUpperCase() }}</span
+            >{{ STRINGS.add.toUpperCase() }} {{ STRINGS.pointOfSaleTitle.toUpperCase() }}</span
           >
         </q-card-section>
 
@@ -28,7 +28,7 @@
                 color="blue-8"
                 type="text"
                 :rules="validacionesGenerales.rulesOnlyNumbers"
-                :label="STRINGS.codigo_PDV"
+                :label="STRINGS.code"
                 lazy-rules
                 @keyup="checkStatusInputs"
               />
@@ -41,7 +41,7 @@
                 type="text"
                 :rules="validacionesGenerales.rulesFullTextAndNumber"
                 lazy-rules
-                :label="STRINGS.descripcion_PDV"
+                :label="STRINGS.description"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -50,7 +50,7 @@
           <div class="row flex justify-between q-mb-lg">
             <div class="col-3 row border-box-radio">
               <div class="col-6 text-center q-mt-md">
-                <p>{{ STRINGS.cabina_PDV }}:</p>
+                <p>{{ STRINGS.booth }}:</p>
               </div>
 
               <div class="col-6 text-center">
@@ -69,7 +69,7 @@
                 color="blue-8"
                 type="text"
                 :rules="validacionesGenerales.rulesIP"
-                :label="STRINGS.ipGaveta_PDV"
+                :label="STRINGS.dispenserIp"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -80,7 +80,7 @@
                 color="blue-8"
                 type="text"
                 :rules="validacionesGenerales.rulesIP"
-                :label="STRINGS.ipBarrera_PDV"
+                :label="STRINGS.barrierIp"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -88,7 +88,7 @@
 
           <div class="row q-mb-md">
             <div class="col-12">
-              <p>{{ STRINGS.parametros_PDV }}</p>
+              <p>{{ STRINGS.parameters }}</p>
             </div>
 
             <div class="col-12 row flex justify-between">
@@ -98,7 +98,7 @@
                   color="blue-8"
                   type="text"
                   :rules="validacionesGenerales.rulesOnlyNumbers"
-                  :label="STRINGS.maxDiasSinColectar_PDV"
+                  :label="STRINGS.maxDaysWithoutCollection"
                   @keyup="checkStatusInputs"
                 />
               </div>
@@ -109,7 +109,7 @@
                   color="blue-8"
                   type="time"
                   :rules="validacionesGenerales.rulesNoEmpty"
-                  :label="STRINGS.DuracionMaximaDelTurno_PDV"
+                  :label="STRINGS.maxShiftDuration"
                   @keyup="checkStatusInputs"
                 />
               </div>
@@ -148,7 +148,8 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
 //import api from 'src/axios.js'
 //import CheckBankAccount from 'utils/utilsAxios/entity/CheckBankAccount.js'
 import { expRegulares } from 'src/utils/expresionesRegulares';
@@ -163,7 +164,7 @@ const { notify_success /*, notify_warning, notify_error*/ } = useNotify();
 /*Funcion de procesado de Datos*/
 const SendData = async () => {
   //TODO: Send Add
-  if (disabledBtnSave.value !== STRINGS.desabilitar) {
+  if (disabledBtnSave.value !== UI.disabledClass) {
     notify_success('Correcto!');
     Reset();
   }
@@ -215,14 +216,14 @@ const InputRegularExpressions = () => {
 
 const checkStatusInputs = () => {
   const isValid = InputEmpty() && InputRegularExpressions();
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  disabledBtnSave.value = isValid ? '' : UI.disabledClass;
   return disabledBtnSave.value;
 };
 
 //Ref Dialog
 const dialog = ref(false);
 const backdropFilter = ref<any>(null);
-const list = STRINGS.OpacityDialog;
+const list = UI.dialogBackdrop;
 const refDialogoAdd = ref<any>(null);
 
 //Variables Banco
@@ -238,7 +239,7 @@ const TextDuracionMaximaDelTurno_PDV = ref('');
 const textCodigo_PDV = ref<any>(null);
 
 //REF Botón Send
-const disabledBtnSave = ref(STRINGS.desabilitar);
+const disabledBtnSave = ref(UI.disabledClass);
 
 //Cambios en Casos Especiales
 watch(TextCabina_PDV, () => {

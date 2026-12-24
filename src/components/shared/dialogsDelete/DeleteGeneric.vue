@@ -37,9 +37,9 @@
               <q-btn
                 icon="check"
                 @click="DeleteItem"
-                :label="STRINGS.access"
+                :label="STRINGS.accept"
                 color="blue-8"
-                :size="STRINGS.SizeBottom"
+                :size="UI.buttonSize"
               />
             </div>
 
@@ -49,7 +49,7 @@
                 icon="close"
                 :label="STRINGS.cancel"
                 color="dark"
-                :size="STRINGS.SizeBottom"
+                :size="UI.buttonSize"
                 @click="Reset()"
               />
             </div>
@@ -63,7 +63,8 @@
 <script setup lang="ts">
 //importaciones
 import { ref } from 'vue';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
 import imports from 'src/utils/imports';
 import { useNotify } from 'src/utils/notify/notify';
 import { UtilsDelete } from 'src/utils/utilsDelete';
@@ -124,8 +125,8 @@ const getUpDialogDelete = async (row: Record<string, any>, path: string[]) => {
   // Determinar artículo femenino o masculino para la pregunta de confirmación
   const gestFemale = imports.getGestFemale();
   titleContent.value = gestFemale.includes(CategoryItemDelete.value.toUpperCase())
-    ? STRINGS.PreguntaDeleteFemenino
-    : STRINGS.PreguntaDeleteMasculino;
+    ? STRINGS.deleteConfirmFeminine
+    : STRINGS.deleteConfirmMasculine;
 
   // Buscar elementos hijos relacionados que podrían verse afectados
   ShowIfChildNodesToDelete.value = await SearchChildNodesToDelete();
@@ -142,13 +143,13 @@ const getUpDialogDelete = async (row: Record<string, any>, path: string[]) => {
 const SearchChildNodesToDelete = async (): Promise<boolean> => {
   switch (AutenticCategoryItemDelete.value) {
     //Caso Provincia
-    case STRINGS.provinciaLowercase: {
+    case STRINGS.provinceKey: {
       try {
         const municipios = await CatalogoService.getMunicipios(idDelete.value);
         elementChildrenDelete.value = municipios.length !== 0;
       } catch (error) {
         console.error('Error al cargar municipios:', error);
-        notify_error(STRINGS.loadingTablesError);
+        notify_error(STRINGS.tablesLoadError);
         elementChildrenDelete.value = false;
       }
       return elementChildrenDelete.value;
@@ -171,7 +172,7 @@ const Reset = () => {
 /* =================================================== */
 
 /* Referencias del dialogo */
-const list = STRINGS.OpacityDialog;
+const list = UI.dialogBackdrop;
 const dialog = ref(false);
 const backdropFilter = ref<string | null>(null);
 

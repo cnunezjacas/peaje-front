@@ -111,7 +111,7 @@
  * comportamiento de cada módulo se definen en su archivo de configuración.
  */
 
-import { STRINGS } from 'src/utils/string.js';
+import { STRINGS } from 'src/utils/strings';
 import DialogDetails from 'src/components/shared/DialogDetails.vue';
 import DialogDeleteGeneric from 'src/components/shared/dialogsDelete/DeleteGeneric.vue';
 import { useTabsManager } from 'src/composables/useTabsManager';

@@ -1,6 +1,6 @@
 //Función para realizar el Capitalize del nombre del organismo
 
-import { STRINGS } from 'utils/string';
+import { STRINGS } from 'src/utils/strings';
 
 function capitalizeWords(str: string, capitalizeFirstWord = false): string {
   // Dividimos la cadena en palabras
@@ -41,13 +41,13 @@ const getNumberForPage = (): number[] => {
 
 const getGestFemale = (): string[] => {
   const gestFemale = [
-    STRINGS.provinciaLowercase.toUpperCase(),
-    STRINGS.monedasLowercase.toUpperCase(),
-    STRINGS.formaDePagoLowercase.toUpperCase(),
-    STRINGS.estacionesLowercase.toUpperCase(),
-    STRINGS.cuentaLowercase.toUpperCase(),
-    STRINGS.tarjeta_blancaLowercase.toUpperCase(),
-    STRINGS.tarjeta_producidaLowercase.toUpperCase(),
+    STRINGS.provinceKey.toUpperCase(),
+    STRINGS.currencyKey.toUpperCase(),
+    STRINGS.paymentMethodText.toUpperCase(),
+    STRINGS.stationKey.toUpperCase(),
+    STRINGS.accountKey.toUpperCase(),
+    STRINGS.whiteCardKey.toUpperCase(),
+    STRINGS.producedCardKey.toUpperCase(),
   ];
   return gestFemale;
 };

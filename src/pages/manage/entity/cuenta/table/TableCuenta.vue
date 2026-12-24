@@ -5,10 +5,10 @@
     :filteredRows="filteredRows"
     :columns="columns"
     row-key="id"
-    :no-data-label="STRINGS.no_data_available"
+    :no-data-label="STRINGS.noDataAvailable"
     :separator="separator"
     :rows-per-page-options="numberForPage"
-    :rows-per-page-label="STRINGS.number_of_page"
+    :rows-per-page-label="STRINGS.pageNumberLabel"
     :search-term="props.TextSearch"
     :server-side="true"
     :total="total"
@@ -31,7 +31,7 @@
 
 import { ref } from 'vue';
 import type { QTableColumn } from 'quasar';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
 import BaseTable from 'src/components/shared/table/TableGeneric.vue';
 import { CuentaService } from 'src/services/manage/cuenta.service';
 import type { Cuenta } from 'src/types/cuenta';
@@ -40,7 +40,7 @@ import { useServerTable } from 'src/composables/useServerTable';
 /* =================================================== */
 /*  ===== DECLARACIONES Y COMPOSABLES ===== */
 /* =================================================== */
-const title = ref(STRINGS.cuentaLowercase.toLowerCase());
+const title = ref(STRINGS.accountKey.toLowerCase());
 
 /**
  * Props del componente
@@ -78,7 +78,7 @@ const columns: QTableColumn<Cuenta>[] = [
   {
     name: 'titular',
     required: true,
-    label: STRINGS.titular,
+    label: STRINGS.holder,
     align: 'left',
     field: (row) => row.titular || '',
     sortable: true,
@@ -86,21 +86,21 @@ const columns: QTableColumn<Cuenta>[] = [
   {
     name: 'numero',
     align: 'left',
-    label: STRINGS.cuenta,
+    label: STRINGS.accountNumber,
     field: (row) => row.numero || '',
     sortable: true,
   },
   {
     name: 'banco',
     align: 'left',
-    label: STRINGS.bancoCuenta,
+    label: STRINGS.bank,
     field: (row) => row.banco?.codigo || '',
     sortable: true,
   },
   {
     name: 'tipo',
     align: 'left',
-    label: STRINGS.tipoCuenta,
+    label: STRINGS.accountType,
     field: (row) => row.tipo?.codigo || '',
     sortable: true,
   },

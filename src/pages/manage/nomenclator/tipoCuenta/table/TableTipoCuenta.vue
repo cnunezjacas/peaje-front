@@ -5,10 +5,10 @@
     :filteredRows="filteredRows"
     :columns="columns"
     row-key="id"
-    :no-data-label="STRINGS.no_data_available"
+    :no-data-label="STRINGS.noDataAvailable"
     :separator="separator"
     :rows-per-page-options="numberForPage"
-    :rows-per-page-label="STRINGS.number_of_page"
+    :rows-per-page-label="STRINGS.pageNumberLabel"
     :search-term="props.TextSearch"
     :server-side="true"
     :total="total"
@@ -24,7 +24,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import type { QTableColumn } from 'quasar';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
 import imports from 'src/utils/imports';
 import BaseTable from 'src/components/shared/table/TableGeneric.vue';
 import { TipoCuentaService } from 'src/services/manage/tipoCuenta.service';
@@ -32,7 +32,7 @@ import type { TipoCuenta } from 'src/types/tipoCuenta';
 import { useServerTable } from 'src/composables/useServerTable';
 
 // ******* Variables *******
-const title = ref(imports.JoinCamelCase(STRINGS.tipoCuentaLowercaseURL).toLowerCase());
+const title = ref(imports.JoinCamelCase(STRINGS.accountTypeKey).toLowerCase());
 
 // Props
 const props = defineProps<{

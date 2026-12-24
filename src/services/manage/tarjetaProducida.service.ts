@@ -1,4 +1,4 @@
-import { STRINGS } from 'src/utils/string';
+import { API_ENDPOINTS } from 'src/config/apiEndpoints';
 import { createCrudService } from 'src/services/createCrudService';
 import type {
   TarjetaProducida,
@@ -7,7 +7,7 @@ import type {
 } from 'src/types/tarjetaProducida';
 
 const crud = createCrudService<TarjetaProducida, TarjetaProducidaPayload, TarjetaProducidaQuery>(
-  STRINGS.urlApiTarjetaProducida,
+  API_ENDPOINTS.producedCard,
 );
 
 /**

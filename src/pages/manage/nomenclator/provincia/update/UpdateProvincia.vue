@@ -72,7 +72,8 @@
 <script setup lang="ts">
 /* Importaciones */
 import { ref, watch } from 'vue';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
 import { expRegulares } from 'src/utils/expresionesRegulares';
 import validaciones_generales from 'src/utils/validacionesGenerales';
 import { useNotify } from 'src/utils/notify/notify';
@@ -87,17 +88,17 @@ const emit = defineEmits(['ActualizarTabla']);
 
 /* función para verificar si un valor existe en la API */
 const CheckCode = async () => {
-  return await ProvinciaService.exists(STRINGS.codigoBD, Number(TextCodigo_prov.value));
+  return await ProvinciaService.exists(STRINGS.codeField, Number(TextCodigo_prov.value));
 };
 
 /* Comprueba que existan cambios y que el código key no sea repetido */
 const CheckData = async () => {
-  if (checkStatusInputs() != STRINGS.desabilitar) {
+  if (checkStatusInputs() != UI.disabledClass) {
     // Verificar si el código ya existe
     if (InputDifferent() && TextCodigo_prov.value !== TextCodigo_prov_copy.value) {
       if (await CheckCode()) {
         // Mostrar mensaje de error o alertar al usuario
-        notify_error(STRINGS.codigoRepetido);
+        notify_error(STRINGS.duplicateCode);
         return textCodigo_prov.value.focus();
       } else {
         SendData();
@@ -166,7 +167,7 @@ const InputRegularExpressions = () => {
 //Función para comprobar los campos y habilitar botón GUARDAR
 const checkStatusInputs = () => {
   const isValid = InputEmpty() && InputRegularExpressions() && InputDifferent();
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  disabledBtnSave.value = isValid ? '' : UI.disabledClass;
   return disabledBtnSave.value;
 };
 
@@ -178,13 +179,13 @@ const Reset = () => {
   TextCodigo_prov_copy.value = '';
   TextNombre_prov__copy.value = '';
   _id.value = '';
-  disabledBtnSave.value = STRINGS.desabilitar;
+  disabledBtnSave.value = UI.disabledClass;
 };
 
 /* Variables del dialogo */
 const dialog = ref(false);
 const backdropFilter = ref(null);
-const list = STRINGS.OpacityDialog;
+const list = UI.dialogBackdrop;
 
 /* Referencias de los modelos de los campos */
 const TextCodigo_prov = ref('');
@@ -199,7 +200,7 @@ const _id = ref('');
 const textCodigo_prov = ref<any>(null);
 
 /* Referencia del botón de enviar datos */
-const disabledBtnSave = ref(STRINGS.desabilitar);
+const disabledBtnSave = ref(UI.disabledClass);
 
 /* ("observador") que permite reaccionar a cambios en datos específicos del/los componente/s */
 watch([TextNombre_prov, TextCodigo_prov], () => {

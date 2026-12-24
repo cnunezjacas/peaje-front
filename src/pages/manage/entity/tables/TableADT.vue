@@ -3,14 +3,14 @@
     <div class="flex justify-between padding_minimo">
       <div class="text-center second-color rounded-borders my-cell">
         <p class="text-tittle-table">
-          {{ STRINGS.gestion }} {{ STRINGS.name_areas_trabajo.toLowerCase() }}
+          {{ STRINGS.management }} {{ STRINGS.workAreaTitle.toLowerCase() }}
         </p>
       </div>
 
       <div>
         <q-breadcrumbs>
           <q-breadcrumbs-el class="text-green-10" label="Inicio" icon="home" />
-          <q-breadcrumbs-el class="text-green-10" :label="STRINGS.gestion" icon="folder" />
+          <q-breadcrumbs-el class="text-green-10" :label="STRINGS.management" icon="folder" />
 
           <q-breadcrumbs-el :label="Titulo" icon="post_add" />
         </q-breadcrumbs>
@@ -27,11 +27,11 @@
       class="shadow-2 custom-horizontal-lines"
       table-header-class="second-color text-white"
       ref="tableAddProvincia"
-      :rows-per-page-label="STRINGS.record_page"
+      :rows-per-page-label="STRINGS.rowsPerPageLabel"
       :rows="row"
       :columns="columns"
       :rows-per-page-options="numberForPage"
-      :no-data-label="STRINGS.no_data_available"
+      :no-data-label="STRINGS.noDataAvailable"
       row-key="_id"
       :separator="separator"
       selection="single"
@@ -44,7 +44,7 @@
 <script setup lang="ts">
 import { ref, onBeforeMount } from 'vue';
 import type { QTableColumn } from 'quasar';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
 //import api from 'src/axios.js'
 import imports from 'src/utils/imports';
 
@@ -58,7 +58,7 @@ const columns: QTableColumn[] = [
   {
     name: 'nombre',
     required: true,
-    label: STRINGS.nombre_ADT,
+    label: STRINGS.name,
     align: 'left',
     field: (row) => row.nombre,
     format: (val) => `${val}`,
@@ -67,7 +67,7 @@ const columns: QTableColumn[] = [
   {
     name: 'codigo',
     align: 'left',
-    label: STRINGS.codigo_ADT,
+    label: STRINGS.code,
     field: 'codigo',
     sortable: true,
   },
@@ -84,7 +84,7 @@ const row = [
 onBeforeMount(() => {
   //InitDataTable()
   isLoading.value = false;
-  Titulo.value = imports.JoinCamelCase(STRINGS.areasDeTrabajoLowercase);
+  Titulo.value = imports.JoinCamelCase(STRINGS.workAreaKey);
 });
 
 //const rows = ref([])

@@ -5,10 +5,10 @@
     :filteredRows="filteredRows"
     :columns="columns"
     row-key="id"
-    :no-data-label="STRINGS.no_data_available"
+    :no-data-label="STRINGS.noDataAvailable"
     :separator="separator"
     :rows-per-page-options="numberForPage"
-    :rows-per-page-label="STRINGS.number_of_page"
+    :rows-per-page-label="STRINGS.pageNumberLabel"
     :search-term="props.TextSearch"
     :server-side="true"
     :total="total"
@@ -29,13 +29,13 @@
 
 import { ref } from 'vue';
 import type { QTableColumn } from 'quasar';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
 import BaseTable from 'src/components/shared/table/TableGeneric.vue';
 import { RecepcionTarjetaBlancaService } from 'src/services/manage/recepcionTarjetaBlanca.service';
 import type { RecepcionTarjetaBlanca } from 'src/types/recepcionTarjetaBlanca';
 import { useServerTable } from 'src/composables/useServerTable';
 
-const title = ref(STRINGS.name_recepcion_de_tarjeta_blanca.toUpperCase());
+const title = ref(STRINGS.whiteCardReceptionTitle.toUpperCase());
 
 const props = defineProps<{
   TextSearch?: string;
@@ -67,56 +67,56 @@ const {
 const columns: QTableColumn<RecepcionTarjetaBlanca>[] = [
   {
     name: 'numero',
-    label: STRINGS.numero_recepcion,
+    label: STRINGS.number,
     align: 'left',
     field: (row) => row.numero || '',
     sortable: true,
   },
   {
     name: 'fecha',
-    label: STRINGS.fecha,
+    label: STRINGS.date,
     align: 'left',
     field: (row) => (row.fecha ? new Date(row.fecha).toLocaleDateString() : '-'),
     sortable: true,
   },
   {
     name: 'producto',
-    label: STRINGS.producto,
+    label: STRINGS.product,
     align: 'left',
     field: (row) => row.producto?.codigo || '-',
     sortable: true,
   },
   {
     name: 'cantidad',
-    label: STRINGS.cantidad,
+    label: STRINGS.amount,
     align: 'left',
     field: (row) => row.cantidad ?? '',
     sortable: true,
   },
   {
     name: 'proveedor',
-    label: STRINGS.proveedor,
+    label: STRINGS.supplier,
     align: 'left',
     field: (row) => row.proveedor?.nombre || '-',
     sortable: true,
   },
   {
     name: 'existencias',
-    label: STRINGS.existencias,
+    label: STRINGS.inventory,
     align: 'left',
     field: (row) => row.existencias ?? '',
     sortable: true,
   },
   {
     name: 'no_factura',
-    label: STRINGS.no_factura,
+    label: STRINGS.invoiceNumber,
     align: 'left',
     field: (row) => row.no_factura || '-',
     sortable: true,
   },
   {
     name: 'registrado',
-    label: STRINGS.registrado,
+    label: STRINGS.registered,
     align: 'left',
     field: (row) => row.registrado || '-',
     sortable: true,

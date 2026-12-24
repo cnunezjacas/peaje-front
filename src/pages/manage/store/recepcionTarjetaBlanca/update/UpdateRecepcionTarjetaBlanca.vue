@@ -7,7 +7,7 @@
             <q-icon name="edit" />
           </span>
           <span class="icon-text">{{
-            imports.JoinCamelCase(STRINGS.recepcion_de_tarjeta_blancaLowercase).toUpperCase()
+            imports.JoinCamelCase(STRINGS.whiteCardReceptionKey).toUpperCase()
           }}</span>
         </q-card-section>
 
@@ -114,7 +114,7 @@
                 v-model="TextNoFactura"
                 color="blue-8"
                 type="text"
-                :label="STRINGS.NumFactura_RecTarjetaProducida"
+                :label="STRINGS.invoiceNumber"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -185,7 +185,7 @@
                 v-model="TextRegistrado"
                 color="blue-8"
                 type="text"
-                :label="STRINGS.nameOfRegister"
+                :label="STRINGS.authorizedRegistrarName"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -222,7 +222,8 @@
 
 <script setup lang="ts">
 import { ref, onBeforeMount } from 'vue';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
 import validaciones_generales from 'src/utils/validacionesGenerales';
 import { expRegulares } from 'src/utils/expresionesRegulares';
 import imports from 'src/utils/imports';
@@ -250,7 +251,7 @@ interface SelectOption {
 
 // Ref dialogo
 const dialog = ref(false);
-const list = STRINGS.OpacityDialog;
+const list = UI.dialogBackdrop;
 const refDialogoUpdate = ref<any>(null);
 const backdropFilter = ref<string | null>(null);
 
@@ -293,7 +294,7 @@ const allProductos = ref<SelectOption[]>([]);
 const allProveedores = ref<SelectOption[]>([]);
 
 // Ref BtnSave
-const disabledBtnSave = ref(STRINGS.desabilitar);
+const disabledBtnSave = ref(UI.disabledClass);
 
 /* =================================================== */
 /*  ===== CARGA DE DATOS ===== */
@@ -367,10 +368,10 @@ const CheckNumero = async () => {
 };
 
 const CheckData = async () => {
-  if (checkStatusInputs() != STRINGS.desabilitar) {
+  if (checkStatusInputs() != UI.disabledClass) {
     if (InputDifferent() && TextNumero.value !== TextNumero_copy.value) {
       if (await CheckNumero()) {
-        notify_error(STRINGS.codigoRepetido);
+        notify_error(STRINGS.duplicateCode);
         return textNumero.value?.focus();
       } else {
         SendData();
@@ -402,12 +403,12 @@ const SendData = async () => {
   try {
     await RecepcionTarjetaBlancaService.update(_id.value, updateItem);
 
-    notify_success(`${STRINGS.name_recepcion_de_tarjeta_blanca} ${STRINGS.successEdit}`);
+    notify_success(`${STRINGS.whiteCardReceptionTitle} ${STRINGS.successEdit}`);
     emit('ActualizarTabla', true);
     Reset();
   } catch (error) {
-    console.error(`Error al actualizar ${STRINGS.name_recepcion_de_tarjeta_blanca}:`, error);
-    notify_error(`${STRINGS.errorEdit} ${STRINGS.name_recepcion_de_tarjeta_blanca}`);
+    console.error(`Error al actualizar ${STRINGS.whiteCardReceptionTitle}:`, error);
+    notify_error(`${STRINGS.errorEdit} ${STRINGS.whiteCardReceptionTitle}`);
   }
 };
 
@@ -461,7 +462,7 @@ const Reset = () => {
   TextCostos.value = '';
   TextRegistrado.value = '';
   _id.value = '';
-  disabledBtnSave.value = STRINGS.desabilitar;
+  disabledBtnSave.value = UI.disabledClass;
 };
 
 const InputEmpty = () => {
@@ -497,7 +498,7 @@ const InputDifferent = () => {
 
 const checkStatusInputs = () => {
   const isValid = InputEmpty() && InputRegularExpressions() && InputDifferent();
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  disabledBtnSave.value = isValid ? '' : UI.disabledClass;
   return disabledBtnSave.value;
 };
 

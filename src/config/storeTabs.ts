@@ -1,4 +1,4 @@
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
 import type { TabsGroupConfig } from 'src/types/tabs';
 
 import AddTarjetaBlanca from 'src/pages/manage/store/tarjetaBlanca/add/AddTarjetaBlanca.vue';
@@ -23,25 +23,25 @@ export const STORE_TABS: TabsGroupConfig = {
   clearTableSelections: false,
   items: [
     {
-      routeKey: STRINGS.tarjeta_blancaLowercase,
+      routeKey: STRINGS.whiteCardKey,
       addComponent: AddTarjetaBlanca,
       updateComponent: UpdateTarjetaBlanca,
       tableComponent: TableTarjetaBlanca,
     },
     {
-      routeKey: STRINGS.tarjeta_producidaLowercase,
+      routeKey: STRINGS.producedCardKey,
       addComponent: AddTarjetaProducida,
       updateComponent: UpdateTarjetaProducida,
       tableComponent: TableTarjetaProducida,
     },
     {
-      routeKey: STRINGS.proveedorLowercase,
+      routeKey: STRINGS.supplierKey,
       addComponent: AddProveedor,
       updateComponent: UpdateProveedor,
       tableComponent: TableProveedor,
     },
     {
-      routeKey: STRINGS.recepcion_de_tarjeta_blancaLowercase,
+      routeKey: STRINGS.whiteCardReceptionKey,
       addComponent: AddRecepcionTarjetaBlanca,
       updateComponent: UpdateRecepcionTarjetaBlanca,
       tableComponent: TableRecepcionTarjetaBlanca,

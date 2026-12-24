@@ -5,10 +5,10 @@
     :filteredRows="filteredRows"
     :columns="columns"
     row-key="id"
-    :no-data-label="STRINGS.no_data_available"
+    :no-data-label="STRINGS.noDataAvailable"
     :separator="separator"
     :rows-per-page-options="numberForPage"
-    :rows-per-page-label="STRINGS.number_of_page"
+    :rows-per-page-label="STRINGS.pageNumberLabel"
     :search-term="props.TextSearch"
     :server-side="true"
     :total="total"
@@ -24,14 +24,14 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import type { QTableColumn } from 'quasar';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
 import BaseTable from 'src/components/shared/table/TableGeneric.vue';
 import { MonedaService } from 'src/services/manage/moneda.service';
 import type { Moneda } from 'src/types/moneda';
 import { useServerTable } from 'src/composables/useServerTable';
 
 // ******* Variables *******
-const title = ref(STRINGS.monedasLowercase.toLowerCase());
+const title = ref(STRINGS.currencyKey.toLowerCase());
 
 // Props
 const props = defineProps<{
@@ -83,7 +83,7 @@ const columns: QTableColumn<Moneda>[] = [
   {
     name: 'tasa',
     align: 'left',
-    label: STRINGS.tasa_de_Cambio,
+    label: STRINGS.exchangeRate,
     field: (row) => row.tasa,
     format: (val) => `${val} $`,
     sortable: true,
@@ -91,14 +91,14 @@ const columns: QTableColumn<Moneda>[] = [
   {
     name: 'condor',
     align: 'left',
-    label: STRINGS.id_condor,
+    label: STRINGS.condorId,
     field: (row) => row.condor,
     sortable: true,
   },
   {
     name: 'moneda',
     align: 'left',
-    label: STRINGS.moneda_base,
+    label: STRINGS.baseCurrency,
     field: (row) => row.moneda,
     sortable: true,
   },

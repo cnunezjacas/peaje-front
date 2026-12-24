@@ -26,7 +26,7 @@
                 color="blue-8"
                 :rules="rulesAddNombre_ADT"
                 type="text"
-                :label="STRINGS.nombre_ADT"
+                :label="STRINGS.name"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -37,7 +37,7 @@
                 color="blue-8"
                 type="text"
                 :rules="rulesAddCodigo_ADT"
-                :label="STRINGS.codigo_ADT"
+                :label="STRINGS.code"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -45,7 +45,7 @@
 
           <!-- Detalles -->
           <div class="text-start q-mt-md">
-            <p>{{ STRINGS.detalles_ADT }}</p>
+            <p>{{ STRINGS.details }}</p>
           </div>
           <div class="row flex justify-between border-box-bank" disabled>
             <div class="col-3">
@@ -56,7 +56,7 @@
                 type="text"
                 disabled
                 :rules="rulesAddNombre_ADT"
-                :label="STRINGS.codigo_ADT"
+                :label="STRINGS.code"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -68,7 +68,7 @@
                 type="text"
                 disabled
                 :rules="rulesAddNombre_ADT"
-                :label="STRINGS.tarjetas_producidas_ADT"
+                :label="STRINGS.producedCards"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -81,7 +81,7 @@
                 type="text"
                 disabled
                 :rules="rulesAddNombre_ADT"
-                :label="STRINGS.balance_ADT"
+                :label="STRINGS.balance"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -119,7 +119,8 @@
 
 <script setup lang="ts">
 import { ref, onBeforeMount } from 'vue';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
 //import api from 'src/axios.js'
 //import verificarCodigoExistente from '../../../../utils/utilsAxios/nomencladores/verificarCodigoExistenteProvincia.js'
 import { expRegulares } from 'src/utils/expresionesRegulares';
@@ -132,13 +133,13 @@ import { useNotify } from 'src/utils/notify/notify';
 const { notify_success /*, notify_warning, notify_error */ } = useNotify();
 
 import imports from 'src/utils/imports';
-const list = STRINGS.OpacityDialog;
+const list = UI.dialogBackdrop;
 
 const refDialogoAdd = ref<any>(null);
 const Titulo = ref('');
 
 const CambiarTitulo = () => {
-  Titulo.value = imports.JoinCamelCase(STRINGS.areasDeTrabajoLowercase);
+  Titulo.value = imports.JoinCamelCase(STRINGS.workAreaKey);
 };
 
 onBeforeMount(() => {
@@ -153,7 +154,7 @@ const rulesAddCodigo_ADT = [
 
 const rulesAddNombre_ADT = [
   (val) => val != '' || STRINGS.inputEmpty,
-  (val) => expRegulares.TextAndNumber.test(val) || STRINGS.TextAndNumber,
+  (val) => expRegulares.TextAndNumber.test(val) || STRINGS.lettersAndNumbers,
 ];
 
 /*Validaciones*/
@@ -199,7 +200,7 @@ const InputRegularExpressions = () => {
 
 const checkStatusInputs = () => {
   const isValid = InputEmpty() && InputRegularExpressions();
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  disabledBtnSave.value = isValid ? '' : UI.disabledClass;
   return disabledBtnSave.value;
 };
 
@@ -217,7 +218,7 @@ const textOtherCodigo_ADT = ref<any>(null);
 const textTarjetas_producidas_ADT = ref<any>(null);
 const textBalance_ADT = ref<any>(null);
 
-const disabledBtnSave = ref(STRINGS.desabilitar);
+const disabledBtnSave = ref(UI.disabledClass);
 const backdropFilter = ref<any>(null);
 
 defineExpose({

@@ -5,10 +5,10 @@
     :filteredRows="filteredRows"
     :columns="columns"
     row-key="id"
-    :no-data-label="STRINGS.no_data_available"
+    :no-data-label="STRINGS.noDataAvailable"
     :separator="separator"
     :rows-per-page-options="numberForPage"
-    :rows-per-page-label="STRINGS.number_of_page"
+    :rows-per-page-label="STRINGS.pageNumberLabel"
     :search-term="props.TextSearch"
     :server-side="true"
     :total="total"
@@ -24,7 +24,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import type { QTableColumn } from 'quasar';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
 import BaseTable from 'src/components/shared/table/TableGeneric.vue';
 import { ComprobanteService } from 'src/services/manage/comprobante.service';
 import type { Comprobante } from 'src/types/comprobante';
@@ -77,7 +77,7 @@ const columns: QTableColumn<Comprobante>[] = [
   {
     name: 'valor',
     required: true,
-    label: STRINGS.valor,
+    label: STRINGS.value,
     field: (row) => row.valor,
     align: 'left',
     format: (val) => `${val} $`,

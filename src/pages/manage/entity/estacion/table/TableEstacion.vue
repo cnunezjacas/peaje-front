@@ -5,10 +5,10 @@
     :filteredRows="filteredRows"
     :columns="columns"
     row-key="id"
-    :no-data-label="STRINGS.no_data_available"
+    :no-data-label="STRINGS.noDataAvailable"
     :separator="separator"
     :rows-per-page-options="numberForPage"
-    :rows-per-page-label="STRINGS.number_of_page"
+    :rows-per-page-label="STRINGS.pageNumberLabel"
     :search-term="props.TextSearch"
     :server-side="true"
     :total="total"
@@ -30,7 +30,7 @@
  */
 import { ref } from 'vue';
 import type { QTableColumn } from 'quasar';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
 import imports from 'src/utils/imports';
 import BaseTable from 'src/components/shared/table/TableGeneric.vue';
 import { EstacionService } from 'src/services/manage/estacion.service';
@@ -40,7 +40,7 @@ import { useServerTable } from 'src/composables/useServerTable';
 /* =================================================== */
 /*  ===== DECLARACIONES Y COMPOSABLES ===== */
 /* =================================================== */
-const title = ref(STRINGS.estacionesLowercase.toLowerCase());
+const title = ref(STRINGS.stationKey.toLowerCase());
 
 // Props
 const props = defineProps<{
@@ -90,21 +90,21 @@ const columns: QTableColumn<Estacion>[] = [
   {
     name: 'provincia',
     align: 'left',
-    label: STRINGS.name_provincia,
+    label: STRINGS.province,
     field: (row) => row.provincia?.nombre || '',
     sortable: true,
   },
   {
     name: 'municipio',
     align: 'left',
-    label: STRINGS.name_municipio,
+    label: STRINGS.municipality,
     field: (row) => row.municipio?.nombre || '',
     sortable: true,
   },
   /* {
     name: 'direccion',
     align: 'left',
-    label: STRINGS.direccion_estacion,
+    label: STRINGS.address,
     field: 'direccion',
     sortable: true,
   }, */
@@ -118,14 +118,14 @@ const columns: QTableColumn<Estacion>[] = [
   {
     name: 'cuentaCup',
     align: 'left',
-    label: imports.capitalizeWords(STRINGS.cuentaLowercase) + ' ' + STRINGS.CUP,
+    label: imports.capitalizeWords(STRINGS.accountKey) + ' ' + STRINGS.cup,
     field: (row) => row.cuentaCup?.numero || '',
     sortable: true,
   },
   {
     name: 'cuentaCuc',
     align: 'left',
-    label: imports.capitalizeWords(STRINGS.cuentaLowercase) + ' ' + STRINGS.CUC,
+    label: imports.capitalizeWords(STRINGS.accountKey) + ' ' + STRINGS.cuc,
     field: (row) => row.cuentaCuc?.numero || '',
     sortable: true,
   },

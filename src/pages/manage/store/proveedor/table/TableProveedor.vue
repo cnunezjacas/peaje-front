@@ -5,17 +5,17 @@
     :filteredRows="filteredRows"
     :columns="columns"
     row-key="id"
-    :no-data-label="STRINGS.no_data_available"
+    :no-data-label="STRINGS.noDataAvailable"
     :separator="separator"
     :rows-per-page-options="numberForPage"
-    :rows-per-page-label="STRINGS.number_of_page"
+    :rows-per-page-label="STRINGS.pageNumberLabel"
     :search-term="props.TextSearch"
     :server-side="true"
     :total="total"
     @request="onRequest"
     @onBlockTabs="BlockTabs"
     @seleccionado="DataSelected"
-    :icon="UtilsIcons(STRINGS.proveedorLowercase)"
+    :icon="UtilsIcons(STRINGS.supplierKey)"
     ref="tableGeneric"
   >
   </BaseTable>
@@ -29,7 +29,7 @@
 
 import { ref } from 'vue';
 import type { QTableColumn } from 'quasar';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
 import BaseTable from 'src/components/shared/table/TableGeneric.vue';
 import { ProveedorService } from 'src/services/manage/proveedor.service';
 import type { Proveedor } from 'src/types/proveedor';
@@ -71,7 +71,7 @@ const columns: QTableColumn<Proveedor>[] = [
   },
   {
     name: 'nombre',
-    label: STRINGS.nombre,
+    label: STRINGS.name,
     align: 'left',
     field: (row) => row.nombre ?? '',
     sortable: true,

@@ -1,6 +1,6 @@
 import { ref, computed, onBeforeMount, onBeforeUnmount, watch, type Ref } from 'vue';
 import imports from 'src/utils/imports';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
 import { useNotify } from 'src/utils/notify/notify';
 import type { PageQuery, PageResult } from 'src/types/table';
 
@@ -40,7 +40,7 @@ export function useServerTable<T extends { id?: string }>(
       return true;
     } catch (error) {
       console.error(STRINGS.errorFetch, error);
-      notify_error(STRINGS.loadingTablesError);
+      notify_error(STRINGS.tablesLoadError);
       rows.value = [];
       total.value = 0;
       return false;

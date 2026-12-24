@@ -7,7 +7,7 @@
             <q-icon name="note_add" />
           </span>
           <span class="icon-text">{{
-            imports.JoinCamelCase(STRINGS.tarjeta_blancaLowercase).toUpperCase()
+            imports.JoinCamelCase(STRINGS.whiteCardKey).toUpperCase()
           }}</span>
         </q-card-section>
 
@@ -56,7 +56,7 @@
 
           <div class="row">
             <div class="col-12 q-mt-md">
-              <p>{{ STRINGS.descripcion_tarjetaBanca }}:</p>
+              <p>{{ STRINGS.description }}:</p>
               <div class="bg-grey-4">
                 <q-input
                   v-model="TextDescripcion_TB"
@@ -145,7 +145,8 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
 import { expRegulares } from 'src/utils/expresionesRegulares';
 import validaciones_generales from 'src/utils/validacionesGenerales';
 import imports from 'src/utils/imports';
@@ -249,12 +250,12 @@ const CheckCode = async () => {
 
 /* Comprueba que existan cambios y que el código key no sea repetido */
 const CheckData = async () => {
-  if (checkStatusInputs() != STRINGS.desabilitar) {
+  if (checkStatusInputs() != UI.disabledClass) {
     // Verificar si el código ya existe
     if (InputDifferent() && TextCodigoProducto_TB.value !== TextCodigoProducto_TB_copy.value) {
       if (await CheckCode()) {
         // Mostrar mensaje de error o alertar al usuario
-        notify_error(STRINGS.codigoRepetido);
+        notify_error(STRINGS.duplicateCode);
         return textCodigoProducto_TB.value?.focus();
       } else {
         SendData();
@@ -280,13 +281,13 @@ const SendData = async () => {
   try {
     await TarjetaBlancaService.update(_id.value, updateItem);
 
-    notify_success(`${STRINGS.name_tarjeta_blanca} ${STRINGS.successEdit}`);
+    notify_success(`${STRINGS.whiteCardTitle} ${STRINGS.successEdit}`);
     emit('ActualizarTabla', true);
     Reset();
     // Emitir evento al padre para refrescar la tabla si aplica
   } catch (error) {
-    console.error(`Error al actualizar ${STRINGS.name_tarjeta_blanca}:`, error);
-    notify_error(`${STRINGS.errorEdit} ${STRINGS.name_tarjeta_blanca}`);
+    console.error(`Error al actualizar ${STRINGS.whiteCardTitle}:`, error);
+    notify_error(`${STRINGS.errorEdit} ${STRINGS.whiteCardTitle}`);
   }
 };
 
@@ -324,7 +325,7 @@ const Reset = () => {
   TextDescripcion_TB.value = '';
   TextCodigoProducto_TB.value = '';
   TextBalance.value = '';
-  disabledBtnSave.value = STRINGS.desabilitar;
+  disabledBtnSave.value = UI.disabledClass;
 
   // Resetear todos los costos a 0
   Object.keys(costosPorMoneda.value).forEach((key) => {
@@ -386,7 +387,7 @@ const InputRegularExpressions = () => {
  */
 const checkStatusInputs = () => {
   const isValid = InputEmpty() && InputRegularExpressions() && InputDifferent();
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  disabledBtnSave.value = isValid ? '' : UI.disabledClass;
   return disabledBtnSave.value;
 };
 
@@ -396,7 +397,7 @@ const checkStatusInputs = () => {
 
 // Ref dialogo
 const dialog = ref(false);
-const list = STRINGS.OpacityDialog;
+const list = UI.dialogBackdrop;
 const refDialogoAdd = ref<any>(null);
 const backdropFilter = ref<string | null>(null);
 
@@ -423,7 +424,7 @@ const optionsCoins = ref<CoinOption[]>([]);
 const costosPorMoneda = ref<Record<string, number>>({}); // { [moneda_id]: valor }
 
 // Ref BtnSave
-const disabledBtnSave = ref(STRINGS.desabilitar);
+const disabledBtnSave = ref(UI.disabledClass);
 
 /* =================================================== */
 /*  ===== CICLO DE VIDA ===== */

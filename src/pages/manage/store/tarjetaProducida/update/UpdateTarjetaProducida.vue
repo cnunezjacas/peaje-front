@@ -7,7 +7,7 @@
             <q-icon name="edit" />
           </span>
           <span class="icon-text">{{
-            imports.JoinCamelCase(STRINGS.tarjeta_producidaLowercase).toUpperCase()
+            imports.JoinCamelCase(STRINGS.producedCardKey).toUpperCase()
           }}</span>
         </q-card-section>
 
@@ -32,7 +32,7 @@
                 v-model="SelectModelo_TP"
                 :options="opcionesModelo"
                 color="blue-8"
-                :label="STRINGS.modelo"
+                :label="STRINGS.model"
                 emit-value
                 map-options
                 :rules="[(val) => !!val || 'Campo requerido']"
@@ -45,7 +45,7 @@
                 v-model="SelectCategoria_TP"
                 :options="opcionesCategoria"
                 color="blue-8"
-                :label="STRINGS.categoria"
+                :label="STRINGS.category"
                 emit-value
                 map-options
                 :rules="[(val) => !!val || 'Campo requerido']"
@@ -73,7 +73,7 @@
                 color="blue-8"
                 :rules="validaciones_generales.rulesExchangeRate"
                 type="text"
-                :label="STRINGS.precio_venta"
+                :label="STRINGS.salePrice"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -83,7 +83,7 @@
                 v-model="SelectMoneda_TP"
                 :options="optionsCoins"
                 color="blue-8"
-                :label="STRINGS.moneda"
+                :label="STRINGS.currency"
                 emit-value
                 map-options
                 :rules="[(val) => !!val || 'Campo requerido']"
@@ -95,7 +95,7 @@
           <!-- FILA 3: Descripción -->
           <div class="row q-mt-md">
             <div class="col-12">
-              <p>{{ STRINGS.descripcion_tarjetaProducida }}:</p>
+              <p>{{ STRINGS.description }}:</p>
               <div class="bg-grey-4">
                 <q-input
                   v-model="TextDescripcion_TP"
@@ -115,7 +115,7 @@
                 v-model="TextAnverso_TP"
                 color="blue-8"
                 type="text"
-                :label="STRINGS.anverso"
+                :label="STRINGS.cardFront"
                 hint="Ruta de la imagen (opcional)"
                 @keyup="checkStatusInputs"
               />
@@ -126,7 +126,7 @@
                 v-model="TextFicheroChip_TP"
                 color="blue-8"
                 type="text"
-                :label="STRINGS.fichero_chip"
+                :label="STRINGS.chipFile"
                 hint="Ruta del fichero chip (opcional)"
                 @keyup="checkStatusInputs"
               />
@@ -137,7 +137,7 @@
                 v-model="TextBIN_TP"
                 :options="opcionesBin"
                 color="blue-8"
-                :label="STRINGS.bin_tarjetaProducida"
+                :label="STRINGS.bin"
                 emit-value
                 map-options
                 :rules="validaciones_generales.rulesNoEmpty"
@@ -223,7 +223,8 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
 import { expRegulares } from 'src/utils/expresionesRegulares';
 import validaciones_generales from 'src/utils/validacionesGenerales';
 import imports from 'src/utils/imports';
@@ -284,10 +285,10 @@ const CheckCode = async () => {
 
 /* Comprueba que existan cambios y que el código key no sea repetido */
 const CheckData = async () => {
-  if (checkStatusInputs() != STRINGS.desabilitar) {
+  if (checkStatusInputs() != UI.disabledClass) {
     if (InputDifferent() && TextCodigo_TP.value !== TextCodigo_TP_copy.value) {
       if (await CheckCode()) {
-        notify_error(STRINGS.codigoRepetido);
+        notify_error(STRINGS.duplicateCode);
         return textCodigo_TP.value?.focus();
       } else {
         SendData();
@@ -324,12 +325,12 @@ const SendData = async () => {
   try {
     await TarjetaProducidaService.update(_id.value, updateItem);
 
-    notify_success(`${STRINGS.name_tarjeta_producida} ${STRINGS.successEdit}`);
+    notify_success(`${STRINGS.producedCardTitle} ${STRINGS.successEdit}`);
     emit('ActualizarTabla', true);
     Reset();
   } catch (error) {
-    console.error(`Error al actualizar ${STRINGS.name_tarjeta_producida}:`, error);
-    notify_error(`${STRINGS.errorEdit} ${STRINGS.name_tarjeta_producida}`);
+    console.error(`Error al actualizar ${STRINGS.producedCardTitle}:`, error);
+    notify_error(`${STRINGS.errorEdit} ${STRINGS.producedCardTitle}`);
   }
 };
 
@@ -396,7 +397,7 @@ const Reset = () => {
   CheckMostrarMoneda_TP.value = false;
   CheckImporte_TP.value = false;
   CheckSam_TP.value = false;
-  disabledBtnSave.value = STRINGS.desabilitar;
+  disabledBtnSave.value = UI.disabledClass;
 };
 
 /**
@@ -454,7 +455,7 @@ const InputRegularExpressions = () => {
  */
 const checkStatusInputs = () => {
   const isValid = InputEmpty() && InputRegularExpressions() && InputDifferent();
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  disabledBtnSave.value = isValid ? '' : UI.disabledClass;
   return disabledBtnSave.value;
 };
 
@@ -464,7 +465,7 @@ const checkStatusInputs = () => {
 
 // Ref dialogo
 const dialog = ref(false);
-const list = STRINGS.OpacityDialog;
+const list = UI.dialogBackdrop;
 const refDialogoEdit = ref<any>(null);
 const backdropFilter = ref<string | null>(null);
 
@@ -527,7 +528,7 @@ const opcionesBin: SelectOption[] = [
 ];
 
 // Ref BtnSave
-const disabledBtnSave = ref(STRINGS.desabilitar);
+const disabledBtnSave = ref(UI.disabledClass);
 
 /* =================================================== */
 /*  ===== CICLO DE VIDA ===== */

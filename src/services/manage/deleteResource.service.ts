@@ -1,4 +1,4 @@
-import { STRINGS } from 'src/utils/string';
+import { STRINGS } from 'src/utils/strings';
 import { ProvinciaService } from './provincia.service';
 import { MunicipioService } from './municipio.service';
 import { OrganismoService } from './organismo.service';
@@ -26,24 +26,24 @@ interface RemovableService {
  */
 export const DELETE_SERVICES: Record<string, RemovableService> = {
   // NOMENCLADORES
-  [STRINGS.provinciaLowercase]: ProvinciaService,
-  [STRINGS.municipioLowercase]: MunicipioService,
-  [STRINGS.organismoLowercase]: OrganismoService,
-  [STRINGS.bancoLowercase]: BancoService,
-  [STRINGS.monedasLowercase]: MonedaService,
-  [STRINGS.vehiculosLowercase]: VehiculoService,
-  [STRINGS.exentoLowercase]: ExentoService,
-  [STRINGS.comprobanteLowercase]: ComprobanteService,
-  [STRINGS.formaDePagoLowercaseURL]: FormaDePagoService,
-  [STRINGS.tipoCuentaLowercaseURL]: TipoCuentaService,
+  [STRINGS.provinceKey]: ProvinciaService,
+  [STRINGS.municipalityKey]: MunicipioService,
+  [STRINGS.organismKey]: OrganismoService,
+  [STRINGS.bankKey]: BancoService,
+  [STRINGS.currencyKey]: MonedaService,
+  [STRINGS.vehicleKey]: VehiculoService,
+  [STRINGS.exemptKey]: ExentoService,
+  [STRINGS.voucherKey]: ComprobanteService,
+  [STRINGS.paymentMethodKey]: FormaDePagoService,
+  [STRINGS.accountTypeKey]: TipoCuentaService,
   // ENTIDADES
-  [STRINGS.estacionesLowercase]: EstacionService,
-  [STRINGS.cuentaLowercase]: CuentaService,
+  [STRINGS.stationKey]: EstacionService,
+  [STRINGS.accountKey]: CuentaService,
   // ALMACÉN
-  [STRINGS.tarjeta_blancaLowercase]: TarjetaBlancaService,
-  [STRINGS.tarjeta_producidaLowercase]: TarjetaProducidaService,
-  [STRINGS.proveedorLowercase]: ProveedorService,
-  [STRINGS.recepcion_de_tarjeta_blancaLowercase]: RecepcionTarjetaBlancaService,
+  [STRINGS.whiteCardKey]: TarjetaBlancaService,
+  [STRINGS.producedCardKey]: TarjetaProducidaService,
+  [STRINGS.supplierKey]: ProveedorService,
+  [STRINGS.whiteCardReceptionKey]: RecepcionTarjetaBlancaService,
 };
 
 /**

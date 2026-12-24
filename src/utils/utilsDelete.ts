@@ -1,58 +1,58 @@
-import { STRINGS } from './string';
+import { STRINGS } from 'src/utils/strings';
 
 const UtilsDelete = (category: string, row: Record<string, any>): string => {
   switch (category) {
     /* ======================== // NOMENCLADORES // ======================== */
 
-    case STRINGS.provinciaLowercase:
+    case STRINGS.provinceKey:
       return row.nombre;
 
-    case STRINGS.municipioLowercase:
+    case STRINGS.municipalityKey:
       return row.nombre;
 
-    case STRINGS.organismoLowercase:
+    case STRINGS.organismKey:
       return row.siglas;
 
-    case STRINGS.tipoCuentaLowercaseURL:
+    case STRINGS.accountTypeKey:
       return row.codigo;
 
-    case STRINGS.bancoLowercase:
+    case STRINGS.bankKey:
       return row.codigo;
 
-    case STRINGS.monedasLowercase:
+    case STRINGS.currencyKey:
       return row.siglas;
 
-    case STRINGS.vehiculosLowercase:
+    case STRINGS.vehicleKey:
       return row.nombre;
 
-    case STRINGS.exentoLowercase:
+    case STRINGS.exemptKey:
       return row.nombre;
 
-    case STRINGS.comprobanteLowercase:
+    case STRINGS.voucherKey:
       return row.nombre;
 
-    case STRINGS.formaDePagoLowercaseURL:
+    case STRINGS.paymentMethodKey:
       return row.descripcion;
 
     /* ======================== // ENTIDADES // ======================== */
 
-    case STRINGS.cuentaLowercase:
+    case STRINGS.accountKey:
       return row.numero;
 
-    case STRINGS.estacionesLowercase:
+    case STRINGS.stationKey:
       return row.nombre;
 
     /* ======================== // STORE // ======================== */
-    case STRINGS.tarjeta_blancaLowercase:
+    case STRINGS.whiteCardKey:
       return row.codigo;
 
-    case STRINGS.tarjeta_producidaLowercase:
+    case STRINGS.producedCardKey:
       return row.codigo;
 
-    case STRINGS.proveedorLowercase:
+    case STRINGS.supplierKey:
       return row.nombre;
 
-    case STRINGS.recepcion_de_tarjeta_blancaLowercase:
+    case STRINGS.whiteCardReceptionKey:
       return row.numero;
 
     default:

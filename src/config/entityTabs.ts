@@ -1,4 +1,4 @@
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
 import type { TabsGroupConfig } from 'src/types/tabs';
 
 import AddCuenta from 'src/pages/manage/entity/cuenta/add/AddCuenta.vue';
@@ -22,39 +22,39 @@ export const ENTITY_TABS: TabsGroupConfig = {
   clearTableSelections: true,
   items: [
     {
-      routeKey: STRINGS.cuentaLowercase,
+      routeKey: STRINGS.accountKey,
       addComponent: AddCuenta,
       updateComponent: UpdateCuenta,
       tableComponent: TableCuenta,
     },
     {
-      routeKey: STRINGS.estacionesLowercase,
+      routeKey: STRINGS.stationKey,
       addComponent: AddEstacion,
       updateComponent: UpdateEstacion,
       tableComponent: TableEstacion,
     },
     {
-      routeKey: STRINGS.areasDeTrabajoLowercase,
+      routeKey: STRINGS.workAreaKey,
       addComponent: DialogAddAreaTrabajo,
     },
     {
-      routeKey: STRINGS.puntosDeVentasLowercase,
+      routeKey: STRINGS.pointOfSaleKey,
       addComponent: DialogAddPuntosDeVenta,
     },
     {
-      routeKey: STRINGS.terminalLowercase,
+      routeKey: STRINGS.terminalKey,
       addComponent: DialogAddTerminal,
     },
     {
-      routeKey: STRINGS.operadoresLowercase,
+      routeKey: STRINGS.operatorKey,
       addComponent: DialogAddOperador,
     },
     {
-      routeKey: STRINGS.clientesLowercase,
+      routeKey: STRINGS.clientKey,
       addComponent: DialogAddCliente,
     },
     {
-      routeKey: STRINGS.tramitadorLowercase,
+      routeKey: STRINGS.processorKey,
       addComponent: DialogAddTramitador,
     },
   ],

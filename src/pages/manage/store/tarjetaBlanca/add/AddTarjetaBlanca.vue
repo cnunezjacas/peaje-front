@@ -7,7 +7,7 @@
             <q-icon name="note_add" />
           </span>
           <span class="icon-text">{{
-            imports.JoinCamelCase(STRINGS.tarjeta_blancaLowercase).toUpperCase()
+            imports.JoinCamelCase(STRINGS.whiteCardKey).toUpperCase()
           }}</span>
         </q-card-section>
 
@@ -56,7 +56,7 @@
 
           <div class="row">
             <div class="col-12 q-mt-md">
-              <p>{{ STRINGS.descripcion_tarjetaBanca }}:</p>
+              <p>{{ STRINGS.description }}:</p>
               <div class="bg-grey-4">
                 <q-input
                   v-model="TextDescripcion_TB"
@@ -145,7 +145,8 @@
 
 <script setup lang="ts">
 import { ref, watch, onBeforeMount } from 'vue';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
 import { expRegulares } from 'src/utils/expresionesRegulares';
 import validaciones_generales from 'src/utils/validacionesGenerales';
 import imports from 'src/utils/imports';
@@ -172,7 +173,7 @@ interface CoinOption {
 
 // Ref dialogo
 const dialog = ref(false);
-const list = STRINGS.OpacityDialog;
+const list = UI.dialogBackdrop;
 const refDialogoAdd = ref<any>(null);
 const backdropFilter = ref<string | null>(null);
 
@@ -189,7 +190,7 @@ const optionsCoins = ref<CoinOption[]>([]);
 const costosPorMoneda = ref<Record<string, number>>({}); // { [moneda_id]: valor }
 
 // Ref BtnSave
-const disabledBtnSave = ref(STRINGS.desabilitar);
+const disabledBtnSave = ref(UI.disabledClass);
 
 /* =================================================== */
 /*  ===== FUNCIONES DE MONEDAS ===== */
@@ -269,10 +270,10 @@ const CheckCode = async () => {
  * Función de procesado de Datos - Envía al backend
  */
 const SendData = async () => {
-  if (checkStatusInputs() != STRINGS.desabilitar) {
+  if (checkStatusInputs() != UI.disabledClass) {
     if (await CheckCode()) {
       // Mostrar mensaje de error o alertar al usuario
-      notify_error(STRINGS.codigoRepetido);
+      notify_error(STRINGS.duplicateCode);
       textCodigoProducto_TB.value?.focus();
       return;
     } else {
@@ -287,13 +288,13 @@ const SendData = async () => {
       try {
         await TarjetaBlancaService.create(newItem);
 
-        notify_success(`${STRINGS.name_tarjeta_blanca} ${STRINGS.successAdd}`);
+        notify_success(`${STRINGS.whiteCardTitle} ${STRINGS.successAdd}`);
         emit('ActualizarTabla', true);
         Reset();
         // Emitir evento al padre para refrescar la tabla si aplica
       } catch (error) {
-        console.error(`Error al crear ${STRINGS.name_tarjeta_blanca}:`, error);
-        notify_error(`${STRINGS.errorAdd} ${STRINGS.name_tarjeta_blanca}`);
+        console.error(`Error al crear ${STRINGS.whiteCardTitle}:`, error);
+        notify_error(`${STRINGS.errorAdd} ${STRINGS.whiteCardTitle}`);
       }
     }
   }
@@ -316,7 +317,7 @@ const Reset = () => {
   TextDescripcion_TB.value = '';
   TextCodigoProducto_TB.value = '';
   TextBalance.value = '';
-  disabledBtnSave.value = STRINGS.desabilitar;
+  disabledBtnSave.value = UI.disabledClass;
 
   // Resetear todos los costos a 0
   Object.keys(costosPorMoneda.value).forEach((key) => {
@@ -357,7 +358,7 @@ const InputRegularExpressions = () => {
  */
 const checkStatusInputs = () => {
   const isValid = InputEmpty() && InputRegularExpressions();
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  disabledBtnSave.value = isValid ? '' : UI.disabledClass;
   return disabledBtnSave.value;
 };
 

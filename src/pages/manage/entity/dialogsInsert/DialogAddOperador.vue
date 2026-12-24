@@ -14,7 +14,7 @@
             <q-icon name="note_add" />
           </span>
           <span class="icon-text"
-            >{{ STRINGS.add.toUpperCase() }} {{ STRINGS.operadoresLowercase.toUpperCase() }}</span
+            >{{ STRINGS.add.toUpperCase() }} {{ STRINGS.operatorKey.toUpperCase() }}</span
           >
         </q-card-section>
 
@@ -27,7 +27,7 @@
                 color="blue-8"
                 type="text"
                 :rules="validacionesGenerales.rulesOnlyText"
-                :label="STRINGS.nombreApellidos_operador"
+                :label="STRINGS.operatorFullName"
                 lazy-rules
                 @keyup="checkStatusInputs"
               />
@@ -40,14 +40,14 @@
                 type="text"
                 :rules="validacionesGenerales.rulesNickName"
                 lazy-rules
-                :label="STRINGS.alias_operador"
+                :label="STRINGS.operatorAlias"
                 @keyup="checkStatusInputs"
               />
             </div>
           </div>
 
           <div class="text-start q-mt-md">
-            <p>{{ STRINGS.estado_operador.toUpperCase() }}</p>
+            <p>{{ STRINGS.operatorStatus.toUpperCase() }}</p>
           </div>
           <div class="row flex justify-between">
             <div class="col-6 row border-box-radio">
@@ -66,8 +66,8 @@
                   v-model="TextEstado_operador"
                   checked-icon="task_alt"
                   unchecked-icon="panorama_fish_eye"
-                  :val="STRINGS.noActive"
-                  :label="STRINGS.noActive"
+                  :val="STRINGS.inactive"
+                  :label="STRINGS.inactive"
                   @change="checkStatusInputs"
                 />
               </div>
@@ -80,7 +80,7 @@
                 color="blue-8"
                 type="text"
                 :rules="validacionesGenerales.rulesFullTextAndNumber"
-                :label="STRINGS.codigoAcceso_terminal"
+                :label="STRINGS.accessCode"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -88,7 +88,7 @@
 
           <div class="row">
             <div class="col-12 q-mt-md">
-              <p>{{ STRINGS.detalles_operador }}:</p>
+              <p>{{ STRINGS.details }}:</p>
               <div class="bg-grey-4">
                 <q-input
                   v-model="TextDetalles_operador"
@@ -133,7 +133,8 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
 //import api from 'src/axios.js'
 //import CheckBankAccount from 'utils/utilsAxios/entity/CheckBankAccount.js'
 import { expRegulares } from 'src/utils/expresionesRegulares';
@@ -144,7 +145,7 @@ import { useNotify } from 'src/utils/notify/notify';
 /*  ===== DECLARACIONES REF ===== */
 /* =================================================== */
 const { notify_success /*, notify_warning, notify_error*/ } = useNotify();
-const list = STRINGS.OpacityDialog;
+const list = UI.dialogBackdrop;
 
 const refDialogoAdd = ref<any>(null);
 
@@ -153,7 +154,7 @@ const refDialogoAdd = ref<any>(null);
 /*Funcion de procesado de Datos*/
 const SendData = async () => {
   //TODO: Send Add
-  if (disabledBtnSave.value !== STRINGS.desabilitar) {
+  if (disabledBtnSave.value !== UI.disabledClass) {
     notify_success('Correcto!');
     Reset();
   }
@@ -198,7 +199,7 @@ const InputRegularExpressions = () => {
 
 const checkStatusInputs = () => {
   const isValid = InputEmpty() && InputRegularExpressions();
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  disabledBtnSave.value = isValid ? '' : UI.disabledClass;
   return disabledBtnSave.value;
 };
 
@@ -215,7 +216,7 @@ const TextDetalles_operador = ref('');
 
 const textCodigo_operador = ref<any>(null);
 
-const disabledBtnSave = ref(STRINGS.desabilitar);
+const disabledBtnSave = ref(UI.disabledClass);
 const backdropFilter = ref<any>(null);
 
 //Casos Especiales

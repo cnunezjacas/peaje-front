@@ -1,5 +1,5 @@
 import type { ValidationRule } from 'quasar';
-import { STRINGS } from 'utils/string';
+import { STRINGS } from 'src/utils/strings';
 import { expRegulares } from 'utils/expresionesRegulares';
 
 /*Validaciones*/
@@ -10,7 +10,7 @@ const rulesOnlyNumbers: ValidationRule[] = [
 
 const rulesUppercaseAndNumber: ValidationRule[] = [
   (val) => val != '' || STRINGS.inputEmpty,
-  (val) => expRegulares.uppercaseAndNumber.test(val) || STRINGS.uppercaseAndNumber,
+  (val) => expRegulares.uppercaseAndNumber.test(val) || STRINGS.uppercaseAndNumbers,
 ];
 
 const rulesOnlyUppercase: ValidationRule[] = [
@@ -24,30 +24,30 @@ const rulesOnlyText: ValidationRule[] = [
 ];
 
 const rulesFullTextAndNumber: ValidationRule[] = [
-  (val) => val != '' || STRINGS.TextAndNumber,
-  (val) => expRegulares.TextAndNumber.test(val) || STRINGS.TextAndNumber,
+  (val) => val != '' || STRINGS.lettersAndNumbers,
+  (val) => expRegulares.TextAndNumber.test(val) || STRINGS.lettersAndNumbers,
 ];
 
 const rulesNoEmpty: ValidationRule[] = [(val) => val != '' || STRINGS.inputEmpty];
 
 const rulesNickName: ValidationRule[] = [
   (val) => val != '' || STRINGS.inputEmpty,
-  (val) => expRegulares.nickName.test(val) || STRINGS.nickName,
+  (val) => expRegulares.nickName.test(val) || STRINGS.nickname,
 ];
 
 const rulesIP: ValidationRule[] = [
   (val) => val != '' || STRINGS.inputEmpty,
-  (val) => expRegulares.ip.test(val) || STRINGS.ip,
+  (val) => expRegulares.ip.test(val) || STRINGS.ipFormat,
 ];
 
 const rulesCardOfBank: ValidationRule[] = [
   (val) => val != '' || STRINGS.inputEmpty,
-  (val) => expRegulares.cardOfBank.test(val) || STRINGS.cardOfBank,
+  (val) => expRegulares.cardOfBank.test(val) || STRINGS.bankCardFormat,
 ];
 
 const rulesPhone: ValidationRule[] = [
   (val) => val != '' || STRINGS.inputEmpty,
-  (val) => expRegulares.numberPhone.test(val) || STRINGS.numberPhone,
+  (val) => expRegulares.numberPhone.test(val) || STRINGS.phoneFormat,
 ];
 
 const rulesAddress: ValidationRule[] = [
@@ -57,18 +57,18 @@ const rulesAddress: ValidationRule[] = [
 
 const rulesEmail: ValidationRule[] = [
   (val) => val != '' || STRINGS.inputEmpty,
-  (val) => expRegulares.email.test(val) || STRINGS.email_alert,
+  (val) => expRegulares.email.test(val) || STRINGS.emailFormat,
 ];
 
 const rulesNumberAndHyphen: ValidationRule[] = [
   (val) => val != '' || STRINGS.inputEmpty,
-  (val) => expRegulares.numberAndHyphen.test(val) || STRINGS.numberAndHyphen,
+  (val) => expRegulares.numberAndHyphen.test(val) || STRINGS.numbersAndHyphen,
 ];
 
 const rulesCodeThreeLettersHyphenNumbers: ValidationRule[] = [
   (val) => val != '' || STRINGS.inputEmpty,
   (val) =>
-    expRegulares.codeThreeLettersHyphenNumbers.test(val) || STRINGS.codeThreeLettersHyphenNumbers,
+    expRegulares.codeThreeLettersHyphenNumbers.test(val) || STRINGS.codeFormat,
 ];
 
 const rulesExchangeRate: ValidationRule[] = [
@@ -77,13 +77,13 @@ const rulesExchangeRate: ValidationRule[] = [
     const normalizedVal = val.trim().replace(',', '.');
     const isNumeric = /^\d+(?:.\d+)?$/.test(normalizedVal);
 
-    return (isNumeric && Number(normalizedVal) >= 0) || STRINGS.decimalPositive;
+    return (isNumeric && Number(normalizedVal) >= 0) || STRINGS.positiveDecimal;
   },
 ];
 
 const rulesCondorTextID: ValidationRule[] = [
   (val) => val != '' || STRINGS.inputEmpty,
-  (val) => expRegulares.condorTextID.test(val) || STRINGS.condorTextID,
+  (val) => expRegulares.condorTextID.test(val) || STRINGS.condorIdFormat,
 ];
 
 /*Validaciones*/

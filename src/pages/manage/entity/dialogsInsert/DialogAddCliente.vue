@@ -13,7 +13,7 @@
             <q-icon name="note_add" />
           </span>
           <span class="icon-text"
-            >{{ STRINGS.add.toUpperCase() }} {{ STRINGS.clientesLowercase.toUpperCase() }}</span
+            >{{ STRINGS.add.toUpperCase() }} {{ STRINGS.clientKey.toUpperCase() }}</span
           >
         </q-card-section>
 
@@ -27,7 +27,7 @@
                 type="text"
                 :rules="validacionesGenerales.rulesOnlyText"
                 lazy-rules
-                :label="STRINGS.nombre_cliente"
+                :label="STRINGS.name"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -38,7 +38,7 @@
                 color="blue-8"
                 type="text"
                 :rules="validacionesGenerales.rulesNumberAndHyphen"
-                :label="STRINGS.codigo_cliente"
+                :label="STRINGS.code"
                 lazy-rules
                 @keyup="checkStatusInputs"
               />
@@ -51,7 +51,7 @@
                 :options="options"
                 :rules="validacionesGenerales.rulesNoEmpty"
                 lazy-rules
-                :label="STRINGS.categoria_cliente"
+                :label="STRINGS.category"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -63,7 +63,7 @@
                 type="text"
                 :rules="validacionesGenerales.rulesOnlyUppercase"
                 lazy-rules
-                :label="STRINGS.siglas_cliente"
+                :label="STRINGS.acronym"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -76,7 +76,7 @@
                 disable
                 :rules="validacionesGenerales.rulesNoEmpty"
                 lazy-rules
-                :label="STRINGS.estacion_cliente"
+                :label="STRINGS.station"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -97,7 +97,7 @@
                     :options="optionsOrganismo"
                     :rules="validacionesGenerales.rulesNoEmpty"
                     lazy-rules
-                    :label="STRINGS.organismo_cliente"
+                    :label="STRINGS.organismLabel"
                     @keyup="checkStatusInputs"
                   />
                 </div>
@@ -109,7 +109,7 @@
                     type="text"
                     :rules="validacionesGenerales.rulesOnlyNumbers"
                     lazy-rules
-                    :label="STRINGS.idTributaria_cliente"
+                    :label="STRINGS.taxId"
                     @keyup="checkStatusInputs"
                   />
                 </div>
@@ -121,7 +121,7 @@
                     type="text"
                     :rules="validacionesGenerales.rulesFullTextAndNumber"
                     lazy-rules
-                    :label="STRINGS.registroComercial_cliente"
+                    :label="STRINGS.commercialRegistry"
                     @keyup="checkStatusInputs"
                   />
                 </div>
@@ -133,7 +133,7 @@
                     type="text"
                     :rules="validacionesGenerales.rulesFullTextAndNumber"
                     lazy-rules
-                    :label="STRINGS.registroMercantil_cliente"
+                    :label="STRINGS.mercantileRegistry"
                     @keyup="checkStatusInputs"
                   />
                 </div>
@@ -147,7 +147,7 @@
                     :options="optionsProvincia"
                     :rules="validacionesGenerales.rulesNoEmpty"
                     lazy-rules
-                    :label="imports.capitalizeWords(STRINGS.provinciaLowercase)"
+                    :label="imports.capitalizeWords(STRINGS.provinceKey)"
                     @keyup="checkStatusInputs"
                   />
                 </div>
@@ -160,7 +160,7 @@
                     :disable="optionsMunicipio.length === 0 ? true : disabledSelectMun"
                     :rules="validacionesGenerales.rulesNoEmpty"
                     lazy-rules
-                    :label="imports.capitalizeWords(STRINGS.municipioLowercase)"
+                    :label="imports.capitalizeWords(STRINGS.municipalityKey)"
                     @keyup="checkStatusInputs"
                   />
                 </div>
@@ -172,7 +172,7 @@
                     type="text"
                     :rules="validacionesGenerales.rulesAddress"
                     lazy-rules
-                    :label="STRINGS.direccion_cliente"
+                    :label="STRINGS.address"
                     @keyup="checkStatusInputs"
                   />
                 </div>
@@ -183,11 +183,11 @@
                   <!-- Banco CUC & Banco CUP-->
                   <div class="row flex justify-between">
                     <div class="col-5">
-                      <p>{{ STRINGS.cuentaCUC.toUpperCase() }}</p>
+                      <p>{{ STRINGS.accountCUC.toUpperCase() }}</p>
                     </div>
 
                     <div class="col-5">
-                      <p>{{ STRINGS.cuentaCUP.toUpperCase() }}</p>
+                      <p>{{ STRINGS.accountCUP.toUpperCase() }}</p>
                     </div>
                   </div>
                   <div class="row flex justify-between border-box-bank-box-small">
@@ -199,7 +199,7 @@
                         maxlength="19"
                         type="text"
                         :rules="validacionesGenerales.rulesCardOfBank"
-                        :label="STRINGS.cuenta"
+                        :label="STRINGS.accountNumber"
                         @keyup="checkStatusInputs"
                       />
                     </div>
@@ -211,7 +211,7 @@
                         color="blue-8"
                         type="text"
                         :rules="validacionesGenerales.rulesCardOfBank"
-                        :label="STRINGS.cuenta"
+                        :label="STRINGS.accountNumber"
                         @keyup="checkStatusInputs"
                       />
                     </div>
@@ -253,7 +253,8 @@
 
 <script setup lang="ts">
 import { ref, watch, onBeforeMount } from 'vue';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
 //import api from 'src/axios.js'
 //import CheckBankAccount from 'utils/utilsAxios/entity/CheckBankAccount.js'
 import { expRegulares } from 'src/utils/expresionesRegulares';
@@ -311,7 +312,7 @@ options.value = ['Empresa', 'Persona'];
 /*Funcion de procesado de Datos*/
 const SendData = async () => {
   //TODO: Send Add
-  if (disabledBtnSave.value !== STRINGS.desabilitar) {
+  if (disabledBtnSave.value !== UI.disabledClass) {
     notify_success('Correcto!');
     Reset();
   }
@@ -381,7 +382,7 @@ const InputRegularExpressions = () => {
 
 const checkStatusInputs = () => {
   const isValid = InputEmpty() && InputRegularExpressions();
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  disabledBtnSave.value = isValid ? '' : UI.disabledClass;
   return disabledBtnSave.value;
 };
 
@@ -408,12 +409,12 @@ const disabledSelectMun = ref(true);
 
 //REF Banco
 
-const disabledBtnSave = ref(STRINGS.desabilitar);
+const disabledBtnSave = ref(UI.disabledClass);
 
 //Ref Dialog
 const dialog = ref(false);
 const refDialogoAdd = ref<any>(null);
-const list = STRINGS.OpacityDialog;
+const list = UI.dialogBackdrop;
 const backdropFilter = ref<any>(null);
 
 //Casos Especiales

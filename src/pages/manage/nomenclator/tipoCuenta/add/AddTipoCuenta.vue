@@ -14,7 +14,7 @@
             <q-icon name="note_add" />
           </span>
           <span class="icon-text"
-            >{{ STRINGS.add.toUpperCase() }} {{ STRINGS.tipoCuentaLowercase.toUpperCase() }}</span
+            >{{ STRINGS.add.toUpperCase() }} {{ STRINGS.accountTypeText.toUpperCase() }}</span
           >
         </q-card-section>
 
@@ -27,7 +27,7 @@
                 color="blue-8"
                 :rules="validaciones_generales.rulesOnlyText"
                 type="text"
-                :label="STRINGS.nombre_tipoCuenta"
+                :label="STRINGS.name"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -38,7 +38,7 @@
                 color="blue-8"
                 type="text"
                 :rules="validaciones_generales.rulesOnlyUppercase"
-                :label="STRINGS.codigo_tipoCuenta"
+                :label="STRINGS.code"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -75,7 +75,8 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
 import { expRegulares } from 'src/utils/expresionesRegulares';
 import { useNotify } from 'src/utils/notify/notify';
 import validaciones_generales from 'src/utils/validacionesGenerales';
@@ -94,7 +95,7 @@ const emit = defineEmits(['ActualizarTabla']);
  * @returns {Promise<boolean>} true si el código existe, false si está disponible
  */
 const CheckCode = async () => {
-  return await TipoCuentaService.exists(STRINGS.codigoBD, String(TextCodigo_tipoCuenta.value));
+  return await TipoCuentaService.exists(STRINGS.codeField, String(TextCodigo_tipoCuenta.value));
 };
 
 /**
@@ -103,10 +104,10 @@ const CheckCode = async () => {
  * Emite evento 'ActualizarTabla' para refrescar la lista tras operación exitosa
  */
 const SendData = async () => {
-  if (checkStatusInputs() != STRINGS.desabilitar) {
+  if (checkStatusInputs() != UI.disabledClass) {
     // Verificar si el código ya existe antes de crear
     if (await CheckCode()) {
-      notify_error(STRINGS.codigoRepetido);
+      notify_error(STRINGS.duplicateCode);
       textCodigo_tipoCuenta.value.focus();
       return;
     }
@@ -119,12 +120,12 @@ const SendData = async () => {
     try {
       await TipoCuentaService.create(newItem);
 
-      notify_success(`${STRINGS.type_of_account} ${STRINGS.successAdd}`);
+      notify_success(`${STRINGS.accountType} ${STRINGS.successAdd}`);
       emit('ActualizarTabla', true);
       Reset();
     } catch (error) {
-      console.error(`Error al crear item ${STRINGS.type_of_account}:`, error);
-      notify_error(`${STRINGS.errorAdd} ${STRINGS.type_of_account}`);
+      console.error(`Error al crear item ${STRINGS.accountType}:`, error);
+      notify_error(`${STRINGS.errorAdd} ${STRINGS.accountType}`);
     }
   }
 };
@@ -146,7 +147,7 @@ const Reset = () => {
   dialog.value = false;
   TextNombre_tipoCuenta.value = '';
   TextCodigo_tipoCuenta.value = '';
-  disabledBtnSave.value = STRINGS.desabilitar;
+  disabledBtnSave.value = UI.disabledClass;
 };
 
 /**
@@ -172,11 +173,11 @@ const InputRegularExpressions = () => {
 /**
  * Verifica el estado completo del formulario y habilita/deshabilita el botón guardar
  * El botón se habilita solo cuando: campos no vacíos + regex válidas
- * @returns {string} cadena vacía si es válido, o STRINGS.desabilitar si no lo es
+ * @returns {string} cadena vacía si es válido, o UI.disabledClass si no lo es
  */
 const checkStatusInputs = () => {
   const isValid = InputEmpty() && InputRegularExpressions();
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  disabledBtnSave.value = isValid ? '' : UI.disabledClass;
   return disabledBtnSave.value;
 };
 
@@ -187,7 +188,7 @@ const checkStatusInputs = () => {
 // Configuración del diálogo
 const dialog = ref(false);
 const backdropFilter = ref(null);
-const list = STRINGS.OpacityDialog;
+const list = UI.dialogBackdrop;
 const refDialogoAdd = ref(null);
 
 // Campos del formulario (v-model)
@@ -199,7 +200,7 @@ const textNombre_tipoCuenta = ref<any>(null);
 const textCodigo_tipoCuenta = ref<any>(null);
 
 // Estado del botón guardar
-const disabledBtnSave = ref(STRINGS.desabilitar);
+const disabledBtnSave = ref(UI.disabledClass);
 
 /* Método para exponer funciones al componente Padre */
 defineExpose({
