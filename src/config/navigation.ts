@@ -1,57 +1,59 @@
 import type { RouteRecordRaw } from 'vue-router';
 import { STRINGS } from 'src/utils/strings';
+import { UtilsIcons } from 'src/utils/utilsIcons';
 import type { MenuItem } from 'src/types/menu';
 import type { NavigationNode } from 'src/types/navigation';
 
 /**
  * Configuración única de navegación.
  * De aquí salen el menú (drawer/dropdown) y las rutas de los módulos de gestión.
+ * Los iconos salen de `src/utils/utilsIcons.ts`.
  * Para añadir un módulo: agrega un nodo con `id`, `label`, `icon` y `view`.
  */
 export const NAVIGATION: NavigationNode[] = [
   {
     id: STRINGS.nomenclatorGroupKey,
     label: STRINGS.nomenclator,
-    icon: 'bi-boxes',
+    icon: UtilsIcons(STRINGS.nomenclatorGroupKey),
     children: [
       {
         label: STRINGS.components,
-        icon: 'bi-box',
+        icon: UtilsIcons(STRINGS.components),
         children: [
           {
             id: STRINGS.provinceKey,
             label: STRINGS.province,
-            icon: 'bi-geo-alt-fill',
+            icon: UtilsIcons(STRINGS.provinceKey),
             view: 'nomenclator',
           },
           {
             id: STRINGS.municipalityKey,
             label: STRINGS.municipality,
-            icon: 'bi-geo-alt',
+            icon: UtilsIcons(STRINGS.municipalityKey),
             view: 'nomenclator',
           },
           {
             id: STRINGS.organismKey,
             label: STRINGS.organismKey,
-            icon: 'bi-building',
+            icon: UtilsIcons(STRINGS.organismKey),
             view: 'nomenclator',
           },
           {
             id: STRINGS.bankGroupKey,
             label: STRINGS.bankManagement,
-            icon: 'folder',
+            icon: UtilsIcons(STRINGS.bankGroupKey),
             children: [
               {
                 id: STRINGS.accountTypeKey,
                 label: STRINGS.accountTypeKey,
-                icon: 'bi-credit-card',
+                icon: UtilsIcons(STRINGS.accountTypeKey),
                 view: 'nomenclator',
                 breadcrumb: 'Tipo de Cuenta',
               },
               {
                 id: STRINGS.bankKey,
                 label: STRINGS.bankKey,
-                icon: 'bi-bank',
+                icon: UtilsIcons(STRINGS.bankKey),
                 view: 'nomenclator',
               },
             ],
@@ -59,31 +61,31 @@ export const NAVIGATION: NavigationNode[] = [
           {
             id: STRINGS.currencyKey,
             label: STRINGS.currency.toLowerCase(),
-            icon: 'bi-coin',
+            icon: UtilsIcons(STRINGS.currencyKey),
             view: 'nomenclator',
           },
           {
             id: STRINGS.vehicleKey,
             label: STRINGS.vehicleKey,
-            icon: 'bi-car-front',
+            icon: UtilsIcons(STRINGS.vehicleKey),
             view: 'nomenclator',
           },
           {
             id: STRINGS.exemptKey,
             label: STRINGS.exempt.toLowerCase(),
-            icon: 'bi-collection',
+            icon: UtilsIcons(STRINGS.exemptKey),
             view: 'nomenclator',
           },
           {
             id: STRINGS.voucherKey,
             label: STRINGS.voucher.toLowerCase(),
-            icon: 'bi-receipt-cutoff',
+            icon: UtilsIcons(STRINGS.voucherKey),
             view: 'nomenclator',
           },
           {
             id: STRINGS.paymentMethodKey,
             label: STRINGS.paymentMethodText,
-            icon: 'bi-cash-coin',
+            icon: UtilsIcons(STRINGS.paymentMethodKey),
             view: 'nomenclator',
             breadcrumb: 'Forma de Pago',
           },
@@ -91,71 +93,71 @@ export const NAVIGATION: NavigationNode[] = [
       },
       {
         label: STRINGS.reports,
-        icon: 'bi-file-earmark-pdf',
+        icon: UtilsIcons(STRINGS.reports),
       },
     ],
   },
   {
     id: STRINGS.entityGroupKey,
     label: STRINGS.entity,
-    icon: 'bi-house-gear',
+    icon: UtilsIcons(STRINGS.entityGroupKey),
     children: [
       {
         label: STRINGS.components,
-        icon: 'bi-box',
+        icon: UtilsIcons(STRINGS.components),
         children: [
           {
             id: STRINGS.accountKey,
             label: STRINGS.account.toLowerCase(),
-            icon: 'bi-person-lines-fill',
+            icon: UtilsIcons(STRINGS.accountKey),
             view: 'entity',
           },
           {
             id: STRINGS.stationKey,
             label: STRINGS.station,
-            icon: 'bi-cloud-sun',
+            icon: UtilsIcons(STRINGS.stationKey),
             view: 'entity',
             breadcrumb: STRINGS.stationKey,
           },
           {
             id: STRINGS.workAreaKey,
             label: STRINGS.workAreaTitle,
-            icon: 'bi-cone-striped',
+            icon: UtilsIcons(STRINGS.workAreaKey),
             view: 'entity',
             breadcrumb: 'Áreas de Trabajo',
           },
           {
             id: STRINGS.pointOfSaleKey,
             label: STRINGS.pointOfSaleTitle,
-            icon: 'bi-shop-window',
+            icon: UtilsIcons(STRINGS.pointOfSaleKey),
             view: 'entity',
             breadcrumb: 'Puntos de Venta',
           },
           {
             id: STRINGS.terminalKey,
             label: STRINGS.terminalTitle,
-            icon: 'bi-buildings',
+            icon: UtilsIcons(STRINGS.terminalKey),
             view: 'entity',
             breadcrumb: STRINGS.terminalKey,
           },
           {
             id: STRINGS.operatorKey,
             label: STRINGS.operatorTitle,
-            icon: 'bi-person-video3',
+            icon: UtilsIcons(STRINGS.operatorKey),
             view: 'entity',
             breadcrumb: STRINGS.operatorKey,
           },
           {
             id: STRINGS.clientKey,
             label: STRINGS.clientTitle,
-            icon: 'bi-people-fill',
+            icon: UtilsIcons(STRINGS.clientKey),
             view: 'entity',
             breadcrumb: STRINGS.clientKey,
           },
           {
             id: STRINGS.processorKey,
             label: STRINGS.processorTitle,
-            icon: 'bi-person-raised-hand',
+            icon: UtilsIcons(STRINGS.processorKey),
             view: 'entity',
             breadcrumb: STRINGS.processorKey,
           },
@@ -163,61 +165,73 @@ export const NAVIGATION: NavigationNode[] = [
       },
       {
         label: STRINGS.reports,
-        icon: 'bi-file-earmark-pdf',
+        icon: UtilsIcons(STRINGS.reports),
       },
     ],
   },
   {
     id: STRINGS.storeGroupKey,
     label: STRINGS.store,
-    icon: 'bi-shop',
+    icon: UtilsIcons(STRINGS.storeGroupKey),
     children: [
       {
         label: STRINGS.components,
-        icon: 'bi-box',
+        icon: UtilsIcons(STRINGS.components),
         children: [
           {
             id: STRINGS.whiteCardKey,
             label: STRINGS.whiteCardTitle,
-            icon: 'bi-credit-card-2-front',
+            icon: UtilsIcons(STRINGS.whiteCardKey),
             view: 'store',
           },
           {
             id: STRINGS.producedCardKey,
             label: STRINGS.producedCardTitle,
-            icon: 'bi-card-heading',
+            icon: UtilsIcons(STRINGS.producedCardKey),
             view: 'store',
           },
           {
             id: STRINGS.supplierKey,
             label: STRINGS.supplier,
-            icon: 'add_business',
+            icon: UtilsIcons(STRINGS.supplierKey),
             view: 'store',
           },
           {
             id: STRINGS.whiteCardReceptionKey,
             label: STRINGS.whiteCardReceptionTitle,
-            icon: 'bi-postcard',
+            icon: UtilsIcons(STRINGS.whiteCardReceptionKey),
             view: 'store',
           },
         ],
       },
       {
         label: STRINGS.reports,
-        icon: 'bi-file-earmark-pdf',
+        icon: UtilsIcons(STRINGS.reports),
       },
     ],
   },
   { type: 'separator', id: 'separator-1' },
-  { id: 'orden_de_trabajo', label: 'Orden de Trabajo', icon: 'bi-card-checklist' },
-  { id: 'tarjeta', label: 'Tarjeta', icon: 'bi-card-heading' },
-  { id: 'transaccion', label: 'Transacción', icon: 'bi-minecart-loaded' },
-  { id: 'facturación', label: 'Facturación', icon: 'bi-currency-exchange' },
-  { id: 'contabilizacion', label: 'Contabilización', icon: 'bi-ui-checks' },
-  { id: 'colecta', label: 'Colecta', icon: 'bi-safe' },
+  {
+    id: 'orden_de_trabajo',
+    label: 'Orden de Trabajo',
+    icon: UtilsIcons('orden_de_trabajo'),
+  },
+  { id: 'tarjeta', label: 'Tarjeta', icon: UtilsIcons('tarjeta') },
+  { id: 'transaccion', label: 'Transacción', icon: UtilsIcons('transaccion') },
+  {
+    id: 'facturación',
+    label: 'Facturación',
+    icon: UtilsIcons('facturación'),
+  },
+  {
+    id: 'contabilizacion',
+    label: 'Contabilización',
+    icon: UtilsIcons('contabilizacion'),
+  },
+  { id: 'colecta', label: 'Colecta', icon: UtilsIcons('colecta') },
   {
     label: STRINGS.report,
-    icon: 'bi-file-earmark-pdf',
+    icon: UtilsIcons(STRINGS.report),
   },
 ];
 
@@ -257,7 +271,7 @@ const createModuleRoute = (node: NavigationNode): RouteRecordRaw | null => {
     name: node.id,
     meta: {
       breadcrumb: node.breadcrumb ?? node.label ?? node.id,
-      icon: 'post_add',
+      icon: node.icon ?? 'post_add',
       requiresAuth: true,
     },
   };

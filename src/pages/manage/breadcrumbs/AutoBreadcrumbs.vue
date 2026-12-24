@@ -22,6 +22,7 @@
 import { ref, watch, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import imports from 'src/utils/imports';
+import { UtilsIcons } from 'src/utils/utilsIcons';
 
 interface Breadcrumb {
   label: string;
@@ -57,9 +58,10 @@ const route = useRoute();
 /**
  * Genera el array de breadcrumbs basado en la ruta actual
  * Prioridad de iconos:
- * 1. Icono de la prop (si se proporciona)
- * 2. Icono específico del segmento (meta.icon)
- * 3. Fallback por defecto ('folder')
+ * 1. Icono del módulo en `utilsIcons.ts` (según el nombre de la ruta)
+ * 2. Icono de la prop (si se proporciona)
+ * 3. Icono específico del segmento (meta.icon)
+ * 4. Fallback por defecto ('folder')
  *
  * El primer elemento siempre es "Inicio" con link a '/'
  */
@@ -71,10 +73,11 @@ function generateBreadcrumbs() {
       const label = breadcrumb
         ? imports.capitalizeWords(breadcrumb, true)
         : String(segment.name ?? '');
+      const moduleIcon = UtilsIcons(String(segment.name ?? ''));
       return {
         label,
         to: segment.path,
-        icon: props.icon || segment.meta.icon || 'folder',
+        icon: moduleIcon || props.icon || segment.meta.icon || 'folder',
       };
     }),
   ];

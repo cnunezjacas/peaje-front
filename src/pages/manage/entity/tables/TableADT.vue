@@ -12,7 +12,7 @@
           <q-breadcrumbs-el class="text-green-10" label="Inicio" icon="home" />
           <q-breadcrumbs-el class="text-green-10" :label="STRINGS.management" icon="folder" />
 
-          <q-breadcrumbs-el :label="Titulo" icon="post_add" />
+          <q-breadcrumbs-el :label="Titulo" :icon="UtilsIcons(STRINGS.workAreaKey)" />
         </q-breadcrumbs>
       </div>
     </div>
@@ -23,7 +23,7 @@
     <q-table
       v-else
       class="shadow-2 custom-horizontal-lines"
-      table-header-class="second-color text-white"
+      table-header-class="app-table-header"
       ref="tableAddProvincia"
       :rows-per-page-label="STRINGS.rowsPerPageLabel"
       :rows="row"
@@ -46,6 +46,7 @@ import { STRINGS } from 'src/utils/strings';
 import SkeletonTable from 'src/components/shared/skeleton/SkeletonTable.vue';
 //import api from 'src/axios.js'
 import imports from 'src/utils/imports';
+import { UtilsIcons } from 'src/utils/utilsIcons';
 
 // Datos
 const numberForPage = imports.getNumberForPage();
