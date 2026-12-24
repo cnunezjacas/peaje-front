@@ -134,7 +134,9 @@ body.body--dark {
   background-color: var(--app-menu-bg) !important;
   color: var(--app-menu-text);
 
-  .q-drawer__content {
+  // QDrawer aplica las clases del componente al div .q-drawer__content,
+  // no al <aside> raíz. Por eso el layout flex va sobre el propio elemento.
+  &.q-drawer__content {
     display: flex;
     flex-direction: column;
     overflow: hidden;
