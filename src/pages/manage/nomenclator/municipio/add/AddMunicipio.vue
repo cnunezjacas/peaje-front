@@ -77,26 +77,35 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /* Importaciones */
 import { ref, watch, onBeforeMount } from 'vue';
-import { STRINGS } from 'utils/string.js';
-import { expRegulares } from 'src/utils/expresiones_regulares.js';
-import getNomenclator from 'utils/utils_axios/nomencladores/getNomenclator.js';
-import validaciones_generales from 'src/utils/validaciones_generales';
-import CheckField from 'src/utils/utils_axios/nomencladores/CheckField.js';
-import { useNotify } from 'src/utils/notify/notify.js';
-import { useApi } from 'src/composables/useApi';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
+import { expRegulares } from 'src/utils/expresionesRegulares';
+import validaciones_generales from 'src/utils/validacionesGenerales';
+import { useNotify } from 'src/utils/notify/notify';
+import { MunicipioService } from 'src/services/manage/municipio.service';
+import { CatalogoService } from 'src/services/nomenclador/catalogo.service';
 
 /* =================================================== */
 /*  ===== DECLARACIONES ===== */
 /* =================================================== */
 const { notify_success, notify_error } = useNotify();
-const { postData, fetchData } = useApi();
 
 /* Función encargada de realizar la petición y retornar el listado de provincias */
 const loadProvincias = async () => {
-  options.value = await getNomenclator.loadProvincias();
+  try {
+    const provincias = await CatalogoService.getProvincias();
+    options.value = provincias.map((provincia) => ({
+      label: provincia.nombre,
+      value: provincia.id,
+    }));
+  } catch (error) {
+    console.error('Error al cargar provincias:', error);
+    notify_error(STRINGS.tablesLoadError);
+    options.value = [];
+  }
 };
 
 /* onBeforeMount: se ejecuta justo antes de que el componente se monte en el DOM. */
@@ -109,18 +118,16 @@ const emit = defineEmits(['ActualizarTabla']);
 
 /* función para verificar si un valor existe en la API */
 const CheckCode = async () => {
-  const url = STRINGS.urlApiMunicipio;
-  const result = await CheckField(url, STRINGS.codigoBD, Number(TextCodigo_mun.value), fetchData);
-  return result;
+  return await MunicipioService.exists(STRINGS.codeField, Number(TextCodigo_mun.value));
 };
 
 /*Funcion de procesado de Datos*/
 const SendData = async () => {
-  if (checkStatusInputs() != STRINGS.desabilitar) {
+  if (checkStatusInputs() != UI.disabledClass) {
     // Verificar si el código ya existe
     if (await CheckCode()) {
       // Mostrar mensaje de error o alertar al usuario
-      notify_error(STRINGS.codigoRepetido);
+      notify_error(STRINGS.duplicateCode);
       //Focus del campo Código
       return textCodigo_Mun.value.focus();
     } else {
@@ -131,9 +138,7 @@ const SendData = async () => {
       };
 
       try {
-        const { data, error } = await postData(STRINGS.urlApiMunicipio, newItem); // POST /items
-
-        if (!data && error) return notify_error(`${STRINGS.errorAdd} ${STRINGS.municipality}`);
+        await MunicipioService.create(newItem);
 
         notify_success(`${STRINGS.municipality} ${STRINGS.successAdd}`);
         emit('ActualizarTabla', true);
@@ -170,7 +175,7 @@ const InputRegularExpressions = () => {
 //Función para comprobar los campos y habilitar botón GUARDAR
 const checkStatusInputs = () => {
   const isValid = InputEmpty() && InputRegularExpressions();
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  disabledBtnSave.value = isValid ? '' : UI.disabledClass;
   return disabledBtnSave.value;
 };
 
@@ -187,27 +192,25 @@ const Reset = () => {
   TextCodigo_mun.value = '';
   TextNombre_mun.value = '';
   SelectNombre_prov.value = '';
-  disabledBtnSave.value = STRINGS.desabilitar;
+  disabledBtnSave.value = UI.disabledClass;
 };
 
 //Ref dialogo
 const dialog = ref(false);
-const list = STRINGS.OpacityDialog;
-const backdropFilter = ref(null);
-const refDialogoAdd = ref(null);
+const list = UI.dialogBackdrop;
+const backdropFilter = ref<string | undefined>();
 
 //Ref Variables
-const TextCodigo_mun = ref('');
-const TextNombre_mun = ref('');
-const SelectNombre_prov = ref('');
-const selectProv = ref(null);
-const options = ref([]);
+const TextCodigo_mun = ref<any>('');
+const TextNombre_mun = ref<any>('');
+const SelectNombre_prov = ref<any>('');
+const options = ref<any[]>([]);
 
 //Ref key
-const textCodigo_Mun = ref(null);
+const textCodigo_Mun = ref<any>(null);
 
 //Ref BtnSave
-const disabledBtnSave = ref(STRINGS.desabilitar);
+const disabledBtnSave = ref(UI.disabledClass);
 
 //Casos Especiales
 watch(SelectNombre_prov, () => {

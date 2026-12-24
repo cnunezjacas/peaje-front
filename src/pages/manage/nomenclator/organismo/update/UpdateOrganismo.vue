@@ -7,7 +7,7 @@
             <q-icon name="edit" />
           </span>
           <span class="icon-text"
-            >{{ STRINGS.edit.toUpperCase() }} - {{ STRINGS.body.toUpperCase() }}</span
+            >{{ STRINGS.edit.toUpperCase() }} - {{ STRINGS.organism.toUpperCase() }}</span
           >
         </q-card-section>
 
@@ -20,7 +20,7 @@
                 color="blue-8"
                 :rules="validaciones_generales.rulesOnlyUppercase"
                 type="text"
-                :label="STRINGS.nombre_abreviado"
+                :label="STRINGS.abbreviation"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -66,45 +66,38 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue';
-import { STRINGS } from 'utils/string.js';
-import { useApi } from 'composables/useApi';
-import { expRegulares } from 'src/utils/expresiones_regulares.js';
-import CheckField from 'src/utils/utils_axios/nomencladores/CheckField';
-import validaciones_generales from 'src/utils/validaciones_generales';
-import { useNotify } from 'src/utils/notify/notify.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
+import { expRegulares } from 'src/utils/expresionesRegulares';
+import validaciones_generales from 'src/utils/validacionesGenerales';
+import { useNotify } from 'src/utils/notify/notify';
+import { OrganismoService } from 'src/services/manage/organismo.service';
 
 /* =================================================== */
 /*  ===== DECLARACIONES ===== */
 /* =================================================== */
 const { notify_success, notify_error } = useNotify();
 
-//  Inicializar el composable
-const { patchData, fetchData } = useApi();
-
 const emit = defineEmits(['ActualizarTabla']);
 
 /* función para verificar si un valor existe en la API */
 const CheckCode = async () => {
-  const url = STRINGS.urlApiOrganismo;
-  const result = await CheckField(
-    url,
+  return await OrganismoService.exists(
     STRINGS.acronym.toLocaleLowerCase(),
     String(TextNombreAbrOrg.value),
-    fetchData,
   );
-  return result;
 };
 
 /* Comprueba que existan cambios y que el código key no sea repetido */
 const CheckData = async () => {
-  if (checkStatusInputs() != STRINGS.desabilitar) {
+  if (checkStatusInputs() != UI.disabledClass) {
     // Verificar si el código ya existe
     if (InputDifferent() && TextNombreAbrOrg.value !== TextNombreAbrOrg_copy.value) {
       if (await CheckCode()) {
         // Mostrar mensaje de error o alertar al usuario
-        notify_error(STRINGS.codigoRepetido);
+        notify_error(STRINGS.duplicateCode);
         return textNombre_AbrOrg.value.focus();
       } else {
         SendData();
@@ -123,21 +116,19 @@ const SendData = async () => {
   };
 
   try {
-    const { data, error } = await patchData(`${STRINGS.urlApiOrganismo}/${_id.value}`, newItem); // POST /items
-
-    if (!data && error) return notify_error(`${STRINGS.errorEdit} ${STRINGS.body}`);
+    await OrganismoService.update(_id.value, newItem);
 
     emit('ActualizarTabla', true);
-    notify_success(`${STRINGS.body} ${STRINGS.successEdit}`);
+    notify_success(`${STRINGS.organism} ${STRINGS.successEdit}`);
     Reset();
   } catch (error) {
-    console.error(`Error al actualizar item ${STRINGS.body}:`, error);
-    notify_error(`${STRINGS.errorEdit} ${STRINGS.body}`);
+    console.error(`Error al actualizar item ${STRINGS.organism}:`, error);
+    notify_error(`${STRINGS.errorEdit} ${STRINGS.organism}`);
   }
 };
 
 /*Función que levanta el dialogo*/
-const getUpDialogEdit = (row) => {
+const getUpDialogEdit = (row: any) => {
   backdropFilter.value = list;
   dialog.value = true;
 
@@ -176,7 +167,7 @@ const InputRegularExpressions = () => {
 //Función para comprobar los campos y habilitar botón GUARDAR
 const checkStatusInputs = () => {
   const isValid = InputEmpty() && InputRegularExpressions() && InputDifferent();
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  disabledBtnSave.value = isValid ? '' : UI.disabledClass;
   return disabledBtnSave.value;
 };
 
@@ -185,13 +176,13 @@ const Reset = () => {
   dialog.value = false;
   TextNombreOrg.value = '';
   TextNombreAbrOrg.value = '';
-  disabledBtnSave.value = STRINGS.desabilitar;
+  disabledBtnSave.value = UI.disabledClass;
 };
 
 /* Variables del dialogo */
 const dialog = ref(false);
-const list = STRINGS.OpacityDialog;
-const backdropFilter = ref(null);
+const list = UI.dialogBackdrop;
+const backdropFilter = ref<string | undefined>();
 
 //Campos Originales
 const TextNombreOrg = ref('');
@@ -203,10 +194,10 @@ const TextNombreOrg_copy = ref('');
 const TextNombreAbrOrg_copy = ref('');
 
 /* Referencia del campo key */
-const textNombre_AbrOrg = ref(null);
+const textNombre_AbrOrg = ref<any>(null);
 
 /* Referencia del botón de enviar datos */
-const disabledBtnSave = ref(STRINGS.desabilitar);
+const disabledBtnSave = ref(UI.disabledClass);
 
 /* Método para exponer funciones al componente Padre */
 defineExpose({

@@ -7,7 +7,7 @@
             <q-icon name="note_add" />
           </span>
           <span class="icon-text"
-            >{{ STRINGS.add.toUpperCase() }} - {{ STRINGS.body.toUpperCase() }}</span
+            >{{ STRINGS.add.toUpperCase() }} - {{ STRINGS.organism.toUpperCase() }}</span
           >
         </q-card-section>
 
@@ -20,7 +20,7 @@
                 color="blue-8"
                 :rules="validaciones_generales.rulesOnlyUppercase"
                 type="text"
-                :label="STRINGS.nombre_abreviado"
+                :label="STRINGS.abbreviation"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -66,44 +66,38 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /* Importaciones */
 import { ref } from 'vue';
-import { STRINGS } from 'utils/string.js';
-import CheckField from 'src/utils/utils_axios/nomencladores/CheckField';
-import { expRegulares } from 'src/utils/expresiones_regulares.js';
-import validaciones_generales from 'src/utils/validaciones_generales';
-import { useApi } from 'composables/useApi';
-import { useNotify } from 'src/utils/notify/notify.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
+import { expRegulares } from 'src/utils/expresionesRegulares';
+import validaciones_generales from 'src/utils/validacionesGenerales';
+import { useNotify } from 'src/utils/notify/notify';
+import { OrganismoService } from 'src/services/manage/organismo.service';
 
 /* =================================================== */
 /*  ===== DECLARACIONES ===== */
 /* =================================================== */
 const { notify_success, notify_error } = useNotify();
-//  Inicializar el composable
-const { postData, fetchData } = useApi();
 
 /* Inicialización del Emit */
 const emit = defineEmits(['ActualizarTabla']);
 
 /* función para verificar si un valor existe en la API */
 const CheckCode = async () => {
-  const url = STRINGS.urlApiOrganismo;
-  const result = await CheckField(
-    url,
+  return await OrganismoService.exists(
     STRINGS.acronym.toLocaleLowerCase(),
     String(TextNombreAbrOrg.value),
-    fetchData,
   );
-  return result;
 };
 
 /*Funcion de procesado de Datos*/
 const SendData = async () => {
-  if (checkStatusInputs() != STRINGS.desabilitar) {
+  if (checkStatusInputs() != UI.disabledClass) {
     if (await CheckCode()) {
       // Key  repetida Mostrar mensaje de error o alertar al usuario
-      notify_error(STRINGS.siglasRepetidas);
+      notify_error(STRINGS.duplicateAcronym);
       return textNombre_AbrOrg.value.focus();
     } else {
       const newItem = {
@@ -111,16 +105,14 @@ const SendData = async () => {
         siglas: TextNombreAbrOrg.value,
       };
       try {
-        const { data, error } = await postData(STRINGS.urlApiOrganismo, newItem);
-
-        if (!data && error) return notify_error(`${STRINGS.errorAdd} ${STRINGS.body}`);
+        await OrganismoService.create(newItem);
 
         emit('ActualizarTabla', true);
-        notify_success(`${STRINGS.body} ${STRINGS.successAdd}`);
+        notify_success(`${STRINGS.organism} ${STRINGS.successAdd}`);
         Reset();
       } catch (error) {
-        console.error(`Error al crear item ${STRINGS.body}:`, error);
-        notify_error(`${STRINGS.errorAdd} ${STRINGS.body}`);
+        console.error(`Error al crear item ${STRINGS.organism}:`, error);
+        notify_error(`${STRINGS.errorAdd} ${STRINGS.organism}`);
       }
     }
   }
@@ -145,7 +137,7 @@ const InputRegularExpressions = () => {
 //Función para comprobar los campos y habilitar botón GUARDAR
 const checkStatusInputs = () => {
   const isValid = InputEmpty() && InputRegularExpressions();
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  disabledBtnSave.value = isValid ? '' : UI.disabledClass;
   return disabledBtnSave.value;
 };
 
@@ -160,23 +152,23 @@ const Reset = () => {
   dialog.value = false;
   TextNombreOrg.value = '';
   TextNombreAbrOrg.value = '';
-  disabledBtnSave.value = STRINGS.desabilitar;
+  disabledBtnSave.value = UI.disabledClass;
 };
 
 //Ref dialogo
 const dialog = ref(false);
-const list = STRINGS.OpacityDialog;
-const backdropFilter = ref(null);
+const list = UI.dialogBackdrop;
+const backdropFilter = ref<string | undefined>();
 
 //Ref Variables
 const TextNombreOrg = ref('');
 const TextNombreAbrOrg = ref('');
 
 //Ref key
-const textNombre_AbrOrg = ref(null);
+const textNombre_AbrOrg = ref<any>(null);
 
 //Ref BtnSave
-const disabledBtnSave = ref(STRINGS.desabilitar);
+const disabledBtnSave = ref(UI.disabledClass);
 
 /* Exponer variables o funciones al fichero padre */
 defineExpose({

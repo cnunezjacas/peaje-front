@@ -100,7 +100,11 @@ const onSubmit = () => {
 
 <style scoped>
 .bg-gradient {
-  background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+  background: linear-gradient(
+    135deg,
+    var(--app-login-gradient-start) 0%,
+    var(--app-login-gradient-end) 100%
+  );
 }
 
 .login-card {
@@ -108,7 +112,7 @@ const onSubmit = () => {
   max-width: 450px;
   border-radius: 24px;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.95);
+  background: var(--app-login-card-bg);
   backdrop-filter: blur(10px);
 }
 

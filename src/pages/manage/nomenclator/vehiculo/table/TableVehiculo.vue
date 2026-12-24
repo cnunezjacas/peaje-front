@@ -5,11 +5,14 @@
     :filteredRows="filteredRows"
     :columns="columns"
     row-key="id"
-    :no-data-label="STRINGS.no_data_available"
+    :no-data-label="STRINGS.noDataAvailable"
     :separator="separator"
     :rows-per-page-options="numberForPage"
-    :rows-per-page-label="STRINGS.number_of_page"
-    searchTerm="props.TextSearch"
+    :rows-per-page-label="STRINGS.pageNumberLabel"
+    :search-term="props.TextSearch"
+    :server-side="true"
+    :total="total"
+    @request="onRequest"
     @onBlockTabs="BlockTabs"
     @seleccionado="DataSelected"
     icon="bi-car-front"
@@ -18,153 +21,85 @@
   </BaseTable>
 </template>
 
-<script setup>
-//******* Importaciones *******
-import { ref, computed, onBeforeMount } from 'vue';
-import { STRINGS } from 'utils/string.js';
-import { useApi } from 'src/composables/useApi';
-import imports from 'src/utils/imports.js';
+<script setup lang="ts">
+import { ref } from 'vue';
+import type { QTableColumn } from 'quasar';
+import { STRINGS } from 'src/utils/strings';
 import BaseTable from 'src/components/shared/table/TableGeneric.vue';
-import { useNotify } from 'src/utils/notify/notify.js';
-
-/* =================================================== */
-/*  ===== DECLARACIONES REF ===== */
-/* =================================================== */
-const { /*notify_success, notify_warning,*/ notify_error } = useNotify();
+import { VehiculoService } from 'src/services/manage/vehiculo.service';
+import type { Vehiculo } from 'src/types/vehiculo';
+import { useServerTable } from 'src/composables/useServerTable';
 
 // ******* Variables *******
-const title = ref(STRINGS.vehiculosLowercase.toLowerCase());
-const rows = ref([]);
-const separator = ref('vertical');
-const numberForPage = imports.getNumberForPage();
-const tableGeneric = ref([]);
-const isLoading = ref(true);
-// 🔥 Inicializar el composable
-const { fetchData } = useApi();
+const title = ref(STRINGS.vehicleKey.toLowerCase());
 
 // Props
-const props = defineProps({
-  TextSearch: String,
-});
+const props = defineProps<{
+  TextSearch?: string;
+}>();
 
-/* Detalles de las columnas de la tabla, referencias de los nombres de las columnas de la tabla en BD */
-const columns = [
+const emit = defineEmits(['onBlockTabs', 'onSelected']);
+
+const {
+  numberForPage,
+  rows,
+  tableGeneric,
+  isLoading,
+  separator,
+  total,
+  filteredRows,
+  BlockTabs,
+  DataSelected,
+  onRequest,
+  UpdateTable,
+  EmptySelected,
+  getAllRows,
+  init,
+} = useServerTable<Vehiculo>(VehiculoService.list, () => props.TextSearch, emit);
+
+const columns: QTableColumn<Vehiculo>[] = [
   {
     name: 'nombre',
     required: true,
     label: STRINGS.name,
     align: 'left',
-    field: (rows) => rows.nombre,
+    field: (row) => row.nombre,
     format: (val) => `${val}`,
     sortable: true,
   },
   {
     name: 'codigo',
-    align: STRINGS.TableAlign,
+    align: 'left',
     label: STRINGS.code,
-    field: (rows) => rows.codigo,
+    field: (row) => row.codigo,
     sortable: true,
   },
   {
     name: 'tasa',
-    align: STRINGS.TableAlign,
-    label: STRINGS.tasa_de_peajes,
-    field: (rows) => rows.tasa,
+    align: 'left',
+    label: STRINGS.tollRate,
+    field: (row) => row.tasa,
     format: (val) => `${val} $`,
     sortable: true,
   },
   {
     name: 'nomenclador',
-    align: STRINGS.TableAlign,
+    align: 'left',
     label: STRINGS.nomenclator,
-    field: (rows) => rows.nomenclador,
+    field: (row) => row.nomenclador,
     sortable: true,
   },
 ];
-
-//******* Funciones *******
-
-/**
- * Función encargada de cargar los datos de la tabla
- */
-const InitDataTable = async () => {
-  isLoading.value = true;
-  const { data, error } = await fetchData(STRINGS.urlApiVehiculo);
-
-  if (error) {
-    console.error(STRINGS.errorFetch, error);
-    notify_error(STRINGS.loadingTablesError);
-    return false;
-  } else {
-    rows.value = data.data || [];
-  }
-
-  isLoading.value = false;
-  return true;
-};
-
-// Reacción a cambios en TextSearch
-const filteredRows = computed(() => {
-  if (!props.TextSearch) {
-    return rows.value;
-  }
-  const searchTerm = props.TextSearch.toLowerCase();
-  return rows.value.filter((row) => {
-    return (
-      row.nombre.toLowerCase().includes(searchTerm) ||
-      String(row.codigo).toLowerCase().includes(searchTerm)
-    );
-  });
-});
-
-const emit = defineEmits(['onBlockTabs', 'onSelected']);
-
-/* Función destinada a emit un evento que hablita/desabilita los tabs [Add,Editar,Delete ... ect] */
-const BlockTabs = (value) => {
-  if (value) {
-    emit('onBlockTabs', true);
-  } else {
-    emit('onBlockTabs', false);
-  }
-};
-
-/* Función destinada a recibir de template BaseTable los valores de la fila seleccionada en la tabla */
-const DataSelected = (row) => {
-  // Puede ser null si se deseleccionó
-  if (row && row._id) {
-    // ✅ Emitir el objeto completo hacia el padre
-    emit('onSelected', row);
-  } else {
-    // Opcional: emitir null para que el padre sepa que no hay selección
-    emit('onSelected', null);
-  }
-};
-/**
- * Función encargada actualizar los datos de la tabla
- */
-const UpdateTable = async () => {
-  tableGeneric.value.selectedRows = [];
-  BlockTabs(true);
-  return await InitDataTable();
-};
-/**
- * Función encargada de limpiar los datos capturados en la selección
- */
-const EmptySelected = () => {
-  tableGeneric.value.selectedRows = [];
-};
-
-//******* Métodos *******
-/**
- * Método encargado de realizar operaciones, previo de que el componente sea montado en el DOM
- */
-onBeforeMount(() => {
-  InitDataTable();
-});
 
 //Exponer Funciones y Métodos a Template Padre
 defineExpose({
   UpdateTable,
   EmptySelected,
+  rows,
+  filteredRows,
+  columns,
+  init,
+  getAllRows,
 });
+void tableGeneric;
 </script>

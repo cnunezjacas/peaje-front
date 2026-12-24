@@ -69,39 +69,36 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /* Importaciones */
 import { ref, watch } from 'vue';
-import { STRINGS } from 'utils/string.js';
-import { useApi } from 'src/composables/useApi';
-import { expRegulares } from 'src/utils/expresiones_regulares.js';
-import CheckField from 'src/utils/utils_axios/nomencladores/CheckField.js';
-import validaciones_generales from 'src/utils/validaciones_generales.js';
-import { useNotify } from 'src/utils/notify/notify.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
+import { expRegulares } from 'src/utils/expresionesRegulares';
+import validaciones_generales from 'src/utils/validacionesGenerales';
+import { useNotify } from 'src/utils/notify/notify';
+import { ProvinciaService } from 'src/services/manage/provincia.service';
 
 /* =================================================== */
 /*  ===== DECLARACIONES ===== */
 /* =================================================== */
 const { notify_success, notify_error } = useNotify();
-const { fetchData, patchData } = useApi();
 
 const emit = defineEmits(['ActualizarTabla']);
 
 /* función para verificar si un valor existe en la API */
 const CheckCode = async () => {
-  const url = STRINGS.urlApiProvincia;
-  const result = await CheckField(url, STRINGS.codigoBD, Number(TextCodigo_prov.value), fetchData);
-  return result;
+  return await ProvinciaService.exists(STRINGS.codeField, Number(TextCodigo_prov.value));
 };
 
 /* Comprueba que existan cambios y que el código key no sea repetido */
 const CheckData = async () => {
-  if (checkStatusInputs() != STRINGS.desabilitar) {
+  if (checkStatusInputs() != UI.disabledClass) {
     // Verificar si el código ya existe
     if (InputDifferent() && TextCodigo_prov.value !== TextCodigo_prov_copy.value) {
       if (await CheckCode()) {
         // Mostrar mensaje de error o alertar al usuario
-        notify_error(STRINGS.codigoRepetido);
+        notify_error(STRINGS.duplicateCode);
         return textCodigo_prov.value.focus();
       } else {
         SendData();
@@ -117,9 +114,7 @@ const SendData = async () => {
   const updateItem = { nombre: TextNombre_prov.value, codigo: Number(TextCodigo_prov.value) };
 
   try {
-    const { data, error } = await patchData(`${STRINGS.urlApiProvincia}/${_id.value}`, updateItem); // POST /items
-
-    if (!data && error) return notify_error(`${STRINGS.errorEdit} ${STRINGS.province}`);
+    await ProvinciaService.update(_id.value, updateItem);
 
     notify_success(`${STRINGS.province} ${STRINGS.successEdit}`);
     emit('ActualizarTabla', true);
@@ -131,7 +126,7 @@ const SendData = async () => {
 };
 
 /*Función que levanta el dialogo*/
-const getUpDialogEdit = (row) => {
+const getUpDialogEdit = (row: any) => {
   /* Se levanta el dialogo */
   backdropFilter.value = list;
   dialog.value = true;
@@ -172,7 +167,7 @@ const InputRegularExpressions = () => {
 //Función para comprobar los campos y habilitar botón GUARDAR
 const checkStatusInputs = () => {
   const isValid = InputEmpty() && InputRegularExpressions() && InputDifferent();
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  disabledBtnSave.value = isValid ? '' : UI.disabledClass;
   return disabledBtnSave.value;
 };
 
@@ -184,13 +179,13 @@ const Reset = () => {
   TextCodigo_prov_copy.value = '';
   TextNombre_prov__copy.value = '';
   _id.value = '';
-  disabledBtnSave.value = STRINGS.desabilitar;
+  disabledBtnSave.value = UI.disabledClass;
 };
 
 /* Variables del dialogo */
 const dialog = ref(false);
-const backdropFilter = ref(null);
-const list = STRINGS.OpacityDialog;
+const backdropFilter = ref<string | undefined>();
+const list = UI.dialogBackdrop;
 
 /* Referencias de los modelos de los campos */
 const TextCodigo_prov = ref('');
@@ -202,10 +197,10 @@ const TextNombre_prov__copy = ref('');
 const _id = ref('');
 
 /* Referencia del campo key */
-const textCodigo_prov = ref(null);
+const textCodigo_prov = ref<any>(null);
 
 /* Referencia del botón de enviar datos */
-const disabledBtnSave = ref(STRINGS.desabilitar);
+const disabledBtnSave = ref(UI.disabledClass);
 
 /* ("observador") que permite reaccionar a cambios en datos específicos del/los componente/s */
 watch([TextNombre_prov, TextCodigo_prov], () => {

@@ -1,8 +1,8 @@
 # CUBAPEAJE — Sistema de Gestión de Peajes (`vialidad-peaje`)
 
-Aplicación web de gestión administrativa para el control de peajes. Permite administrar **nomencladores** (provincia, municipio, organismo, banco, tipo de cuenta, moneda, vehículo, exento, comprobante, forma de pago), **entidades** (cuenta, estación, área de trabajo, punto de venta, terminal, operador, cliente, tramitador) y **almacén** (tarjetas blanca y producida, proveedor, recepciones y salidas). Incluye autenticación con JWT (access + refresh token), tablas con búsqueda, exportación a Excel/CSV/PDF, diálogos de alta/edición/eliminación/detalle y menú jerárquico dinámico.
+Aplicación web de gestión administrativa para el control de peajes. Permite administrar **nomencladores** (provincia, municipio, organismo, banco, tipo de cuenta, moneda, vehículo, exento, comprobante, forma de pago), **entidades** (cuenta, estación, área de trabajo, punto de venta, terminal, operador, cliente, tramitador) y **almacén** (tarjeta blanca, tarjeta producida, proveedor y recepción de tarjeta blanca). Incluye autenticación JWT, tablas con selección múltiple, búsqueda y paginación en servidor, borrado múltiple, exportación a Excel/CSV/PDF, diálogos de alta/edición/baja/detalle, tema claro/oscuro y menú jerárquico dinámico.
 
-> Estado actual: **migración parcial a TypeScript**. La app funciona en JavaScript (Vue 3 `<script setup>` sin `lang="ts"`) con TypeScript ya habilitado en la infraestructura (Quasar CLI, ESLint, Pinia y router).
+> Estado: **migración a TypeScript completada (Fases 0–10)**. Todo `src/` está en TypeScript estricto, con tests unitarios, CI, roles/permisos, selección múltiple y documentación actualizada.
 
 ---
 
@@ -17,111 +17,56 @@ Aplicación web de gestión administrativa para el control de peajes. Permite ad
 | Router | Vue Router (modo `hash`) | `^5.0.0` |
 | HTTP | Axios | `^1.2.1` |
 | Exportación | `xlsx`, `jspdf`, `jspdf-autotable` | `^0.18.5`, `^4.2.1`, `^5.0.8` |
-| Lenguaje | JavaScript (mayoría) + TypeScript parcial | TS `^5.9.2` |
+| Lenguaje | TypeScript estricto | `^5.9.2` |
 | Lint / Formato | ESLint 9 (flat config) + Prettier 3 | `^9.14.0`, `^3.3.3` |
 | Tipado Vue | `vue-tsc` | `^3.0.7` |
+| Tests | Vitest + Vue Test Utils + jsdom | `^4.1.12`, `^2.6.0`, `^31.3.0` |
 | Entorno | Node `^20`–`^28` (probado en `v24.18.0`), npm `>= 6.13.4` | — |
 
 **Iconos:** Material Icons, Bootstrap Icons, Roboto Font.
-**Plugins Quasar activos:** `Notify`.
+**Plugins Quasar activos:** `Dark`, `Notify`.
 **Boot files:** `axios`, `notify`.
 **Modo de historial:** `hash` (`vueRouterMode: 'hash'` en `quasar.config.ts`).
 
 ---
 
-## 2. Estructura de directorios
+## 2. Estructura principal
 
 ```
 .
-├── quasar.config.ts        # Configuración Quasar (boot, css, aliases, plugins, build, devServer)
-├── tsconfig.json           # Extiende .quasar/tsconfig.json; strict desactivado, allowJs activo
-├── eslint.config.js        # ESLint flat config (JS, TS, Vue, Prettier)
-├── .eslintrc.js            # LEGADO: configuración antigua, no usada por ESLint 9
-├── .prettierrc.json        # singleQuote: true, printWidth: 100
-├── .env / .env.example     # Variables de entorno (VITE_API_URL)
-├── public/                 # Recursos estáticos servidos tal cual (logo.svg, favicon, etc.)
+├── quasar.config.ts            # Configuración Quasar (boot, css, alias, build, ts strict)
+├── vitest.config.ts            # Vitest + plugin-vue, entorno jsdom, alias
+├── tsconfig.json               # Extiende .quasar/tsconfig.json; strict y noUnused* activos
+├── eslint.config.js            # ESLint flat config (JS, TS, Vue, Prettier)
+├── .github/workflows/ci.yml    # CI: lint, typecheck, test y build
+├── .env.example                # Variables de entorno de ejemplo
+├── public/
 └── src/
-    ├── App.vue                      # Componente raíz
-    ├── boot/
-    │   ├── axios.ts                 # Instancia Axios CON interceptor de token y refresh (principal)
-    │   ├── api.js                   # Instancia Axios antigua SIN interceptores (solo usada por utils/imports.js)
-    │   └── notify.js                # Registra $notify global
+    ├── App.vue
+    ├── boot/               # axios.ts (instancia única con token/refresh), notify.ts
     ├── components/
-    │   ├── PrincipalNavLeft.vue     # Lista de navegación lateral (usa MenuItems)
-    │   ├── EssentialLink.vue        # Ejemplo plantilla Quasar (no usado en producción)
-    │   ├── ExampleComponent.vue     # Ejemplo plantilla Quasar (no usado en producción)
+    │   ├── PrincipalNavLeft.vue
     │   └── shared/
-    │       ├── table/TableGeneric.vue            # Tabla genérica (q-table + breadcrumbs + selección)
-    │       ├── DialogDetails.vue                 # Diálogo de detalle con config dinámica
-    │       └── dialogs_delete/DeleteGeneric.vue  # Diálogo y lógica de eliminación genérica
-    ├── composables/
-    │   ├── useApi.js                # Envoltorio de Axios: fetch/post/put/patch/delete con { data, error }
-    │   └── useTableExport.js        # Exportación de tablas a Excel, CSV y PDF
-    ├── config/
-    │   └── detailsConfig.js         # Configuración de campos por entidad para DialogDetails
-    ├── css/
-    │   ├── app.scss                 # Estilos globales Quasar
-    │   ├── custom.css               # Estilos personalizados (colores, clases utilitarias)
-    │   └── quasar.variables.scss    # Variables SCSS de Quasar (tema)
-    ├── layouts/
-    │   ├── MainLayout.vue           # Layout autenticado: header, drawer, menú jerárquico, footer
-    │   ├── AuthLayout.vue           # Layout público (login)
-    │   ├── MenuItems.vue            # Item recursivo de menú (lateral)
-    │   ├── treeItems.vue            # Árbol recursivo para dropdown superior
-    │   └── PrincipalNavLeft.vue (en components/) # Ítem de navegación reutilizable
-    ├── pages/
-    │   ├── LoginPage.vue            # Login (authService + authStore)
-    │   ├── IndexPage.vue            # Página de inicio
-    │   ├── PageAyuda.vue            # Ayuda
-    │   ├── PageConfiguracion.vue    # Configuración
-    │   ├── ErrorNotFound.vue        # 404
-    │   ├── utils/PhoneNumberInput.vue
-    │   └── manage/                  # Dominio de gestión
-    │       ├── breadcrumbs/autoBreadcrumbs.vue
-    │       ├── tabs/                # Contenedores por módulo
-    │       │   ├── TabsNomenclator.vue  # ~950 líneas: tabs + diálogos + acciones de nomencladores
-    │       │   ├── TabsEntity.vue       # ~630 líneas: tabs + diálogos + acciones de entidades
-    │       │   └── tabs_store.vue       # ~487 líneas: tabs + diálogos + acciones de almacén
-    │       ├── nomenclator/
-    │       │   ├── view/content_page.vue        # Página contenedora (tabs + spinner)
-    │       │   └── <entidad>/{add,table,update}/ # provincia, municipio, organismo, banco,
-    │       │                                       tipo_cuenta, moneda, vehiculo, exento,
-    │       │                                       comprobante, fdp
-    │       ├── entity/
-    │       │   ├── view/content_page.vue
-    │       │   ├── cuenta/{add,table,update}/
-    │       │   ├── estacion/{add,table,update}/
-    │       │   ├── tables/table_ADT.vue
-    │       │   └── dialogs_insert/               # Diálogos de alta de entidades relacionadas
-    │       └── store/
-    │           ├── view/content_page.vue
-    │           ├── tarjeta-blanca/{add,table,update}/
-    │           ├── tarjeta-producida/{add,table,update}/
-    │           ├── recepcion-tarjeta-blanca/{add,table}/
-    │           ├── proveedor/{add,table,update}/
-    │           └── dialogs_insert/
-    ├── router/
-    │   ├── index.ts                 # Creación del router + guard global de autenticación
-    │   └── routes.ts                # Definición de rutas (públicas, protegidas, 404)
+    │       ├── table/TableGeneric.vue
+    │       ├── skeleton/SkeletonTable.vue
+    │       ├── DialogDetails.vue
+    │       └── dialogsDelete/DeleteGeneric.vue
+    ├── composables/        # useServerTable, useTabsManager, useTableExport, useTheme
+    ├── config/             # navigation.ts, apiEndpoints.ts, ui.ts, detailsConfig.ts, *Tabs.ts
+    ├── css/                # app.scss (tokens --app-*), custom.css, quasar.variables.scss
+    ├── layouts/            # MainLayout.vue, AuthLayout.vue, MenuItems.vue, TreeItems.vue
+    ├── pages/              # LoginPage, IndexPage, PageAyuda, PageConfiguracion, ErrorNotFound
+    │   └── manage/         # nomenclator/, entity/, store/, tabs/TabsManager.vue, breadcrumbs/
+    ├── router/             # index.ts (guard de auth y roles), routes.ts, routeLoading.ts
     ├── services/
-    │   ├── auth.service.ts          # login, userInfo, changePassword, refreshToken
-    │   └── manage/provincia.service.ts # Servicio TS de ejemplo (aún no usado por componentes)
-    ├── stores/
-    │   ├── index.ts                 # Creación de Pinia
-    │   ├── auth.ts                  # Store de autenticación (token, user, login/logout/checkAuth)
-    │   └── example-store.ts         # Store de ejemplo de la plantilla
-    └── utils/
-        ├── string.js                # ~400 líneas: TODOS los textos de UI, URLs de API y constantes
-        ├── imports.js               # Helpers de datos (monedas, bancos, tipos de cuenta, texto)
-        ├── UtilsDelete.js           # Campo visible por categoría para el diálogo de borrado
-        ├── UtilsIcons.js            # Icono por categoría
-        ├── FilesEntity.js           # Reexportación de componentes de entidad
-        ├── import_files_nomenclador.js / import_files_store.js # Agrupadores de imports
-        ├── validaciones_generales.js # Reglas `:rules` para q-input
-        ├── expresiones_regulares.js  # Regex de validación
-        ├── notify/notify.js         # notify_success / notify_error / notify_warning
-        ├── utils_routs/utils_routs.js
-        └── utils_axios/             # Helpers de API (CheckField, getNomenclator, etc.)
+    │   ├── auth.service.ts
+    │   ├── createCrudService.ts
+    │   ├── manage/         # servicios CRUD por entidad y deleteResource.service.ts
+    │   └── nomenclador/    # catalogo.service.ts
+    ├── stores/             # auth.ts (sesión y roles), index.ts
+    ├── types/              # tipos de dominio, auth, navigation, menu, tabs, table
+    └── utils/              # strings.ts, imports.ts, utilsIcons.ts, permissions.ts,
+                            # validaciones, notificaciones, utilsRoutes, tokenStorage, etc.
 ```
 
 ### Aliases configurados (`quasar.config.ts`)
@@ -135,111 +80,83 @@ Aplicación web de gestión administrativa para el control de peajes. Permite ad
 | `components` | `src/components/` |
 | `viewsManage` | `src/pages/manage/` |
 
-> Nota: el proyecto mezcla imports con alias (`utils/string.js`, `composables/useApi`) y con `src/...`. Mantén el estilo del archivo que edites.
-
 ---
 
-## 3. Instalación y entorno
+## 3. Instalación, scripts y calidad
 
 ### Requisitos
 
 - Node.js 20 o superior (probado con `v24.18.0`).
 - npm 6.13.4+ (o pnpm 10+, yarn 1.21+ según `engines`).
 
-### 1) Instalar dependencias
+### Puesta en marcha
 
 ```bash
 npm install
-```
-
-### 2) Configurar variables de entorno
-
-Copia `.env.example` a `.env` y define la URL base de la API:
-
-```bash
-cp .env.example .env
-```
-
-### 3) Entorno de desarrollo
-
-```bash
+cp .env.example .env   # define VITE_API_URL
 npm run dev
-# equivalente a: quasar dev
 ```
 
-Abre el navegador automáticamente (`devServer.open: true`). El router usa modo `hash` (`/#/`).
+### Scripts (`package.json`)
 
-### 4) Lint
-
-```bash
-npm run lint
-# eslint --ext .js,.ts,.vue ./src
-```
-
-### 5) Build de producción
-
-```bash
-npm run build
-# equivalente a: quasar build
-```
-
-El resultado queda en `dist/`.
-
-### Scripts disponibles (`package.json`)
-
-| Script | Comando | Estado |
+| Script | Comando | Uso |
 |---|---|---|
-| `dev` | `quasar dev` | OK |
-| `build` | `quasar build` | OK |
-| `lint` | `eslint --ext .js,.ts,.vue ./src` | Ejecutado en la auditoría: sale con código 0 y sin avisos. `--ext` se ignora en flat config; el patrón explícito `eslint "src/**/*.{js,ts,vue}"` también pasa sin errores |
-| `format` | — | **No existe** aunque el README anterior lo mencionaba; usar `npx prettier --write .` |
-| `type-check` | — | **No existe**; usar `npx vue-tsc --noEmit` |
+| `dev` | `quasar dev` | Servidor de desarrollo |
+| `build` | `quasar build` | Build de producción en `dist/` |
+| `lint` | `eslint "src/**/*.{js,ts,vue}"` | ESLint; 0 errores. `no-explicit-any` queda como aviso |
+| `typecheck` | `vue-tsc --noEmit` | TypeScript estricto |
+| `test` | `vitest run` | Pruebas unitarias con Vitest |
 
----
+### Tests y CI
 
-## 4. Variables de entorno
+- `vitest.config.ts` configura `@vitejs/plugin-vue`, alias y entorno `jsdom`.
+- Specs junto al módulo (`*.spec.ts`): `createCrudService`, `useServerTable`, `deleteResource`, store `auth`, `hasAnyRole` y estado de selección de pestañas.
+- CI (`.github/workflows/ci.yml`): en push a `main`/`master`/`develop` y en pull requests ejecuta `npm ci`, lint, typecheck, tests y build.
+
+### Variables de entorno
 
 | Variable | Obligatoria | Descripción | Ejemplo |
 |---|---|---|---|
 | `VITE_API_URL` | Sí | URL base de la API REST (Axios `baseURL`) | `https://api.ejemplo.com` |
 
-Se lee en `src/boot/axios.ts` y `src/boot/api.js` con `import.meta.env.VITE_API_URL`.
-
-> `src/env.d.ts` solo declara `NODE_ENV`, `VUE_ROUTER_MODE` y `VUE_ROUTER_BASE`. No hay tipado de `ImportMetaEnv`. Añadirlo en la migración a TS.
+Se lee en `src/boot/axios.ts`. `.env` está en `.gitignore` y no se versiona; usa `.env.example` como plantilla.
 
 ---
 
-## 5. Convenciones de código actuales
+## 4. Convenciones y arquitectura
 
-- **Vue 3 Composition API con `<script setup>`** en todos los componentes nuevos. Los `.vue` existentes usan JS (`<script setup>`), salvo 8 archivos ya en TS (`MainLayout.vue`, `AuthLayout.vue`, `LoginPage.vue`, `TableGeneric.vue`, `DialogDetails.vue`, `DeleteGeneric.vue`, `autoBreadcrumbs.vue`, etc.).
-- **Indentación:** 2 espacios; comillas simples en JS/TS y en atributos HTML; ancho de línea 100 (Prettier).
-- **Componentes:** PascalCase para archivos nuevos; algunos históricos usan snake_case (`dialog_add_cliente.vue`, `tabs_store.vue`, `table_ADT.vue`, `content_page.vue`). No renombrar sin actualizar imports.
-- **Utilidades y composables:** `camelCase.js` / `useXxx.js`. Funciones auxiliares en `src/utils` se exportan como `default`, como objeto o como funciones nombradas; revisa cada archivo antes de importar.
-- **Textos de UI:** centralizados en `STRINGS` (`src/utils/string.js`). No escribir literales nuevos si existe una clave; añade la clave a `STRINGS` si falta.
-- **URLs de API:** también viven en `STRINGS` (`urlApiProvincia`, `urlApiMunicipio`, …).
-- **Peticiones HTTP desde componentes:** usan `useApi()` (`src/composables/useApi.js`), que devuelve `{ data, error }` y no lanza excepciones. `data` suele ser la respuesta completa; los listados se leen como `data?.data || []`.
-- **Notificaciones:** `useNotify()` (`notify_success`, `notify_error`, `notify_warning`) o `$q.notify` en componentes TS.
-- **Diálogos de alta/edición:** exponen `getUpDialogAdd` / `getUpDialogEdit` con `defineExpose` y emiten `ActualizarTabla`.
-- **Tablas:** cada entidad tiene su `TableXxx.vue` que envuelve `TableGeneric.vue`, filtra en un `computed` y expone `UpdateTable`, `EmptySelected`, `rows`, `filteredRows`, `columns`, `init`.
-- **Tablas de datos:** usan `TableGeneric` (selección única, scroll virtual, spinner).
-- **Formularios:** `q-input` con `:rules` desde `validaciones_generales`.
-- **Tipados TS existentes:** interfaces `IProvincia` en `provincia.service.ts`; `auth.ts` usa `as` para tokens y usuario. `strict` está desactivado.
-- **Comentarios:** en español, con bloques `/* ===== ... ===== */` y JSDoc en componentes compartidos.
+- **TypeScript estricto:** `strict`, `noUnusedLocals` y `noUnusedParameters` activos. Componentes con `<script setup lang="ts">` y Composition API.
+- **Nombres:** componentes y vistas `.vue` en PascalCase; módulos `.ts` y carpetas en camelCase. Prettier: comillas simples, ancho 100, 2 espacios.
+- **HTTP:** una sola instancia `api` en `src/boot/axios.ts` (token y refresh automáticos). Los componentes no llaman a `api` directo: usan servicios en `src/services/<dominio>/`.
+- **CRUD:** `createCrudService<T, P, Q>` centraliza `list` (paginado con `search`, `page`, `limit`), `create`, `update` (PATCH), `remove` y `exists`.
+- **Tablas:** `TableGeneric.vue` + `useServerTable` (selección múltiple, búsqueda con debounce, paginación en servidor, `getAllRows` para exportar); `SkeletonTable` durante la carga. Sin selección se bloquean Editar, Eliminar y Detalles; con una fila se habilitan; con dos o más solo Eliminar (y Exportar, que descarga todos los registros del filtro). El borrado múltiple se confirma en `DeleteGeneric` y se ejecuta con `deleteManyResources`.
+- **Pestañas:** `TabsManager.vue` + configuración en `src/config/nomenclatorTabs.ts`, `entityTabs.ts` y `storeTabs.ts`; la lógica común vive en `useTabsManager`.
+- **Navegación:** `src/config/navigation.ts` es la fuente única del menú y de las rutas de gestión (`getMenuItems`, `getModuleRoutes`). Añadir un módulo = nodo en `navigation.ts` + entrada en el `*Tabs.ts` del dominio.
+- **Roles:** `AuthUser.roles?: string[]`, `NavigationNode.roles`, `RouteMeta.roles`, `hasAnyRole` (`src/utils/permissions.ts`) y getters `roles`, `hasRole`, `hasAnyRole` en el store `auth`. El guard carga `userInfo` una vez y bloquea rutas sin rol; `getMenuItems(authStore.roles)` filtra el menú. Sin roles configurados no cambia el comportamiento; el backend debe enviar `roles` en `userInfo`.
+- **Textos y configuración:** `STRINGS` (`src/utils/strings.ts`), URLs en `API_ENDPOINTS` (`src/config/apiEndpoints.ts`), constantes en `UI` (`src/config/ui.ts`). No escribas literales nuevos si existe una clave.
+- **Colores y tema:** tokens CSS en `src/css/app.scss` (`--app-primary`, `--app-secondary`, superficies, texto, menú, tablas, barras, skeleton, login) y clases `.first-color`, `.second-color`, `.app-toolbar`, `.app-table-header`, `.app-surface-alt`, `.app-drawer`. Cambia un color editando solo los tokens.
+- **Iconos de módulos:** fuente única en `src/utils/utilsIcons.ts` (`MODULE_ICONS`, `UI_ICONS`, `UtilsIcons()`); alimenta menú, rutas y breadcrumbs.
+- **Notificaciones:** `useNotify()` (`notify_error`, `notify_success`, `notify_warning`).
+- **Formularios:** `q-input` con `:rules` desde `validacionesGenerales` / `expRegulares`; los diálogos exponen `getUpDialogAdd` / `getUpDialogEdit` y emiten `ActualizarTabla`.
+- **Tests:** `*.spec.ts` junto al módulo; importa de `vitest`; mockea `src/boot/axios` y notificaciones; no hay plugin de Quasar en Vitest.
 
 ---
 
-## 6. Flujo de autenticación y navegación
+## 5. Flujo de autenticación y navegación
 
 1. `LoginPage.vue` llama a `AuthService.login(username, password)`.
 2. `useAuthStore().login(access_token, refresh_token)` guarda tokens en `localStorage`.
-3. `MainLayout.vue` pide `AuthService.userInfo()` al montar y guarda el usuario con `setUser`.
-4. El interceptor de `src/boot/axios.ts` añade `Authorization: Bearer <access_token>`; ante un `401` intenta `AuthService.refreshToken()` una vez y repite la petición; si falla, hace `logout()`.
-5. `router/index.ts` ejecuta `checkAuth()` en cada navegación y protege rutas con `meta.requiresAuth` / `meta.requiresGuest`.
-6. Al cerrar sesión se limpian tokens y usuario y se redirige a `/login`.
+3. En cada navegación, el guard de `router/index.ts` ejecuta `checkAuth()`; si la ruta exige auth, redirige a `/login` sin sesión. Si falta el usuario, llama a `AuthService.userInfo()` y guarda `roles`.
+4. El guard comprueba `meta.roles` con `authStore.hasAnyRole`; sin rol redirige a `/`.
+5. El interceptor de `src/boot/axios.ts` añade `Authorization: Bearer <access_token>`; ante `401` intenta `AuthService.refreshToken()` una vez y repite la petición; si falla, hace `logout()`.
+6. `MainLayout.vue` pide `userInfo` como respaldo si el guard no lo cargó y genera el menú con `getMenuItems(authStore.roles)`.
+7. Al cerrar sesión se limpian tokens y usuario y se redirige a `/login`.
 
 ---
 
-## 7. Documentación relacionada
+## 6. Documentación relacionada
 
-- `AGENT_CONTEXT.md`: estado del proyecto, bitácora de cambios y reglas para agentes/desarrolladores.
-- `BEST_PRACTICES_AND_TS_MIGRATION.md`: guía de escalabilidad y plan de migración a TypeScript.
+- `AGENT_CONTEXT.md`: estado actual, bitácora, reglas de oro y deuda técnica.
+- `FASES_MIGRACION.md`: fases 0–9 y próximos pasos sugeridos.
+- `ONBOARDING.md`: protocolo de incorporación para agentes y desarrolladores.
+- `BEST_PRACTICES_AND_TS_MIGRATION.md`: guía de escalabilidad y patrones.

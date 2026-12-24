@@ -50,7 +50,7 @@ export default defineConfig((/* ctx */) => {
       },
 
       typescript: {
-        strict: false,
+        strict: true,
         vueShim: true,
         // extendTsConfig (tsConfig) {}
       },
@@ -110,7 +110,7 @@ export default defineConfig((/* ctx */) => {
       // directives: [],
 
       // Quasar plugins
-      plugins: ['Notify'],
+      plugins: ['Notify', 'Dark'],
     },
 
     // animations: 'all', // --- includes all animations

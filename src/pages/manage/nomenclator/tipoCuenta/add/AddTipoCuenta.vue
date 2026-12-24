@@ -1,0 +1,207 @@
+<template>
+  <div class="">
+    <q-dialog
+      v-model="dialog"
+      persistent
+      ref="refDialogoAdd"
+      :backdrop-filter="backdropFilter"
+      content-class="dialog-xl"
+      :style="{ '--q-dialog-max-width': '800px' }"
+    >
+      <q-card class="my-dialog-card">
+        <q-card-section class="row items-center text-white q-pb-none text-h6 first-color q-pa-md">
+          <span class="icon-text q-mx-sm">
+            <q-icon name="note_add" />
+          </span>
+          <span class="icon-text"
+            >{{ STRINGS.add.toUpperCase() }} {{ STRINGS.accountTypeText.toUpperCase() }}</span
+          >
+        </q-card-section>
+
+        <q-card-section>
+          <div class="row flex justify-between">
+            <div class="col-8">
+              <q-input
+                v-model="TextNombre_tipoCuenta"
+                ref="textNombre_tipoCuenta"
+                color="blue-8"
+                :rules="validaciones_generales.rulesOnlyText"
+                type="text"
+                :label="STRINGS.name"
+                @keyup="checkStatusInputs"
+              />
+            </div>
+            <div class="col-3">
+              <q-input
+                v-model="TextCodigo_tipoCuenta"
+                ref="textCodigo_tipoCuenta"
+                color="blue-8"
+                type="text"
+                :rules="validaciones_generales.rulesOnlyUppercase"
+                :label="STRINGS.code"
+                @keyup="checkStatusInputs"
+              />
+            </div>
+          </div>
+        </q-card-section>
+        <q-card-section>
+          <div class="flex justify-between">
+            <div class="">
+              <q-btn
+                icon="check"
+                :class="disabledBtnSave"
+                @click="SendData()"
+                :label="STRINGS.save"
+                color="blue-8"
+              />
+            </div>
+
+            <div class="">
+              <q-btn
+                flat
+                icon="close"
+                :label="STRINGS.close"
+                v-on:click="Reset"
+                color="dark"
+                v-close-popup
+              />
+            </div>
+          </div>
+        </q-card-section>
+      </q-card>
+    </q-dialog>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
+import { expRegulares } from 'src/utils/expresionesRegulares';
+import { useNotify } from 'src/utils/notify/notify';
+import validaciones_generales from 'src/utils/validacionesGenerales';
+import { TipoCuentaService } from 'src/services/manage/tipoCuenta.service';
+
+/* =================================================== */
+/*  ===== DECLARACIONES Y COMPOSABLES ===== */
+/* =================================================== */
+const { notify_success, notify_error } = useNotify();
+
+const emit = defineEmits(['ActualizarTabla']);
+
+/**
+ * Verifica si el código del tipo de cuenta ya existe en la base de datos
+ * @async
+ * @returns {Promise<boolean>} true si el código existe, false si está disponible
+ */
+const CheckCode = async () => {
+  return await TipoCuentaService.exists(STRINGS.codeField, String(TextCodigo_tipoCuenta.value));
+};
+
+/**
+ * Procesa y envía los datos del formulario al backend para crear un nuevo tipo de cuenta
+ * Valida duplicados antes de enviar y notifica al usuario del resultado
+ * Emite evento 'ActualizarTabla' para refrescar la lista tras operación exitosa
+ */
+const SendData = async () => {
+  if (checkStatusInputs() != UI.disabledClass) {
+    // Verificar si el código ya existe antes de crear
+    if (await CheckCode()) {
+      notify_error(STRINGS.duplicateCode);
+      textCodigo_tipoCuenta.value.focus();
+      return;
+    }
+
+    const newItem = {
+      nombre: TextNombre_tipoCuenta.value.toUpperCase(),
+      codigo: TextCodigo_tipoCuenta.value.toUpperCase(),
+    };
+
+    try {
+      await TipoCuentaService.create(newItem);
+
+      notify_success(`${STRINGS.accountType} ${STRINGS.successAdd}`);
+      emit('ActualizarTabla', true);
+      Reset();
+    } catch (error) {
+      console.error(`Error al crear item ${STRINGS.accountType}:`, error);
+      notify_error(`${STRINGS.errorAdd} ${STRINGS.accountType}`);
+    }
+  }
+};
+
+/**
+ * Abre el diálogo de agregar tipo de cuenta
+ * Configura el filtro de fondo y muestra el formulario
+ */
+const getUpDialogAdd = () => {
+  backdropFilter.value = list;
+  dialog.value = true;
+};
+
+/**
+ * Limpia todos los campos del formulario y cierra el diálogo
+ * Restablece el estado del botón guardar a deshabilitado
+ */
+const Reset = () => {
+  dialog.value = false;
+  TextNombre_tipoCuenta.value = '';
+  TextCodigo_tipoCuenta.value = '';
+  disabledBtnSave.value = UI.disabledClass;
+};
+
+/**
+ * Valida que todos los campos obligatorios no estén vacíos
+ * @returns {boolean} true si ambos campos tienen contenido, false si alguno está vacío
+ */
+const InputEmpty = () => {
+  return TextNombre_tipoCuenta.value.trim() !== '' && TextCodigo_tipoCuenta.value.trim() !== '';
+};
+
+/**
+ * Valida que los campos cumplan con las expresiones regulares
+ * Código: solo mayúsculas | Nombre: solo texto
+ * @returns {boolean} true si ambos campos cumplen las regex, false en caso contrario
+ */
+const InputRegularExpressions = () => {
+  return (
+    expRegulares.onlyUppercase.test(TextCodigo_tipoCuenta.value) &&
+    expRegulares.onlyText.test(TextNombre_tipoCuenta.value)
+  );
+};
+
+/**
+ * Verifica el estado completo del formulario y habilita/deshabilita el botón guardar
+ * El botón se habilita solo cuando: campos no vacíos + regex válidas
+ * @returns {string} cadena vacía si es válido, o UI.disabledClass si no lo es
+ */
+const checkStatusInputs = () => {
+  const isValid = InputEmpty() && InputRegularExpressions();
+  disabledBtnSave.value = isValid ? '' : UI.disabledClass;
+  return disabledBtnSave.value;
+};
+
+/* =================================================== */
+/*  ===== VARIABLES REACTIVAS (REFS) ===== */
+/* =================================================== */
+
+// Configuración del diálogo
+const dialog = ref(false);
+const backdropFilter = ref<string | undefined>();
+const list = UI.dialogBackdrop;
+
+// Campos del formulario (v-model)
+const TextNombre_tipoCuenta = ref('');
+const TextCodigo_tipoCuenta = ref('');
+
+// Referencias a los inputs para focus programático
+const textCodigo_tipoCuenta = ref<any>(null);
+
+// Estado del botón guardar
+const disabledBtnSave = ref(UI.disabledClass);
+
+/* Método para exponer funciones al componente Padre */
+defineExpose({
+  getUpDialogAdd,
+});
+</script>

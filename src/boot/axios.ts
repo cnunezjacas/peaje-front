@@ -1,5 +1,6 @@
 import { defineBoot } from '#q-app/wrappers';
 import axios, { type AxiosInstance } from 'axios';
+import { tokenStorage } from 'src/utils/tokenStorage';
 
 declare module 'vue' {
   interface ComponentCustomProperties {
@@ -21,7 +22,9 @@ const api = axios.create({
 api.interceptors.request.use(
   (config) => {
     const isRefreshRequest = config.url === '/auth/refresh';
-    const token = localStorage.getItem(isRefreshRequest ? 'refresh_token' : 'access_token');
+    const token = isRefreshRequest
+      ? tokenStorage.getRefreshToken()
+      : tokenStorage.getAccessToken();
 
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;

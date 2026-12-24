@@ -66,47 +66,42 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue';
-import { STRINGS } from 'utils/string.js';
-import { expRegulares } from 'src/utils/expresiones_regulares.js';
-import validaciones_generales from 'src/utils/validaciones_generales';
-import CheckField from 'src/utils/utils_axios/nomencladores/CheckField.js';
-import { useNotify } from 'src/utils/notify/notify.js';
-import { useApi } from 'src/composables/useApi';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
+import { expRegulares } from 'src/utils/expresionesRegulares';
+import validaciones_generales from 'src/utils/validacionesGenerales';
+import { useNotify } from 'src/utils/notify/notify';
+import { ProvinciaService } from 'src/services/manage/provincia.service';
 
 /* =================================================== */
 /*  ===== DECLARACIONES ===== */
 /* =================================================== */
 const { notify_success, notify_error } = useNotify();
-const { postData, fetchData } = useApi();
 
 const emit = defineEmits(['ActualizarTabla']);
 
 /* función para verificar si un valor existe en la API */
 const CheckCode = async () => {
-  const url = STRINGS.urlApiProvincia;
-  const result = await CheckField(url, STRINGS.codigoBD, Number(Text_codigo.value), fetchData);
-  return result;
+  return await ProvinciaService.exists(STRINGS.codeField, Number(Text_codigo.value));
 };
 
 /*Funcion de procesado de Datos*/
 const SendData = async () => {
-  if (checkStatusInputs() != STRINGS.desabilitar) {
+  if (checkStatusInputs() != UI.disabledClass) {
     if (await CheckCode()) {
       // Mostrar mensaje de error o alertar al usuario
-      notify_error(STRINGS.codigoRepetido);
+      notify_error(STRINGS.duplicateCode);
       textCodigo_prov.value.focus();
       return;
     } else {
       const newItem = { nombre: Text_Nombre.value, codigo: Number(Text_codigo.value) };
 
       try {
-        const { data, error } = await postData(STRINGS.urlApiProvincia, newItem); // POST /items
+        await ProvinciaService.create(newItem);
 
         // Mostrar alerta positiva de éxito
-        if (!data && error) return notify_error(`${STRINGS.errorAdd} ${STRINGS.province}`);
-
         emit('ActualizarTabla', true);
         notify_success(`${STRINGS.province} ${STRINGS.successAdd}`);
         Reset();
@@ -129,7 +124,7 @@ const Reset = () => {
   dialog.value = false;
   Text_codigo.value = '';
   Text_Nombre.value = '';
-  disabledBtnSave.value = STRINGS.desabilitar;
+  disabledBtnSave.value = UI.disabledClass;
 };
 
 //Función para comprobar que los campos no estén vacíos
@@ -151,25 +146,24 @@ const InputRegularExpressions = () => {
 //Función para comprobar los campos y habilitar botón GUARDAR
 const checkStatusInputs = () => {
   const isValid = InputEmpty() && InputRegularExpressions();
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  disabledBtnSave.value = isValid ? '' : UI.disabledClass;
   return disabledBtnSave.value;
 };
 
 //Ref dialogo
 const dialog = ref(false);
-const list = STRINGS.OpacityDialog;
-const refDialogoAdd = ref(null);
-const backdropFilter = ref(null);
+const list = UI.dialogBackdrop;
+const backdropFilter = ref<string | undefined>();
 
 //Ref Variables
 const Text_codigo = ref('');
 const Text_Nombre = ref('');
 
 //Ref key
-const textCodigo_prov = ref(null);
+const textCodigo_prov = ref<any>(null);
 
 //Ref BtnSave
-const disabledBtnSave = ref(STRINGS.desabilitar);
+const disabledBtnSave = ref(UI.disabledClass);
 
 defineExpose({
   getUpDialogAdd,

@@ -24,37 +24,27 @@
   </div>
 </template>
 
-<script setup>
-import { ref, computed } from 'vue';
-import { useRouter } from 'vue-router';
+<script setup lang="ts">
+import { computed } from 'vue';
 import MenuItems from 'layouts/MenuItems.vue'; // componente recursivo
+import type { MenuItem } from 'src/types/menu';
 
 // Props
-const props = defineProps({
-  menuItems: {
-    type: Array,
-    required: true,
+const props = withDefaults(
+  defineProps<{
+    menuItems: MenuItem[];
+    classColorText?: string;
+    navLinkOn?: boolean;
+  }>(),
+  {
+    classColorText: 'text-dark',
+    navLinkOn: false,
   },
-  classColorText: {
-    // 👈 camelCase en JS (se usa kebab-case en template: class-color-text)
-    type: String,
-    default: 'text-dark', // 👈 Valor por defecto
-  },
-  navLinkOn: {
-    type: Boolean,
-    default: false,
-  },
-});
-
-// Refs y hooks
-const router = useRouter();
-//const route = useRoute()
-
-const ItemTab = ref({});
+);
 
 // 🔥 Computed para mapear el prop a clase de Quasar
 const textColorClass = computed(() => {
-  const map = {
+  const map: Record<string, string> = {
     dark: 'text-dark',
     white: 'text-white',
     red: 'text-red',
@@ -67,7 +57,7 @@ const textColorClass = computed(() => {
 
 // 🔥 Color del separador (más sutil)
 const separatorColorClass = computed(() => {
-  const map = {
+  const map: Record<string, string> = {
     'text-white': 'bg-white',
     'text-dark': 'bg-grey-3',
     'text-primary': 'bg-primary',
@@ -77,20 +67,11 @@ const separatorColorClass = computed(() => {
   return map[textColorClass.value] || 'bg-grey-3';
 });
 
-// Estado de items expandidos (si quieres mantenerlo en la raíz)
-
-const emit = defineEmits(['nav-clicked']);
+const emit = defineEmits<{ 'nav-clicked': [item: MenuItem] }>();
 
 // Función para manejar clic en item
-const handleItemClick = async (item) => {
+// La navegación la decide el padre con el evento `nav-clicked`
+const handleItemClick = (item: MenuItem) => {
   emit('nav-clicked', item);
-  if (item.children && item.children.length) {
-    /*console.log('Soy Padre')
-    gestGlobalRef.value.CheckItemFather(item)
-    //toggleExpand(item)*/
-  } else {
-    ItemTab.value = item;
-    router.push('/' + item.id);
-  }
 };
 </script>

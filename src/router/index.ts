@@ -7,6 +7,8 @@ import {
 } from 'vue-router';
 import routes from './routes';
 import { useAuthStore } from 'src/stores/auth';
+import { AuthService } from 'src/services/auth.service';
+import { isRouteLoading } from './routeLoading';
 
 /*
  * If not building with SSR mode, you can
@@ -34,16 +36,34 @@ export default defineRouter(function (/* { store, ssrContext } */) {
     history: createHistory(process.env.VUE_ROUTER_BASE),
   });
 
-  Router.beforeEach((to, from, next) => {
+  Router.beforeEach(async (to, _from, next) => {
+    isRouteLoading.value = true;
     const authStore = useAuthStore();
     authStore.checkAuth();
 
     if (to.matched.some((record) => record.meta.requiresAuth)) {
       if (!authStore.isAuthenticated) {
         next('/login');
-      } else {
-        next();
+        return;
       }
+
+      // Carga el usuario una sola vez para conocer sus roles antes de entrar.
+      if (!authStore.user) {
+        try {
+          const user = await AuthService.userInfo();
+          authStore.setUser(user);
+        } catch (error) {
+          console.error('Error cargando información del usuario:', error);
+        }
+      }
+
+      const denied = to.matched.some((record) => !authStore.hasAnyRole(record.meta.roles));
+      if (denied) {
+        next('/');
+        return;
+      }
+
+      next();
     } else if (to.matched.some((record) => record.meta.requiresGuest)) {
       if (authStore.isAuthenticated) {
         next('/');
@@ -53,6 +73,14 @@ export default defineRouter(function (/* { store, ssrContext } */) {
     } else {
       next();
     }
+  });
+
+  Router.afterEach(() => {
+    isRouteLoading.value = false;
+  });
+
+  Router.onError(() => {
+    isRouteLoading.value = false;
   });
 
   return Router;

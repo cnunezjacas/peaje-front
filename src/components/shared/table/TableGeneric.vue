@@ -3,14 +3,16 @@
     <!-- Breadcrumbs automáticos basados en la ruta -->
     <div class="flex justify-end padding_minimo">
       <div>
-        <autoBreadcrumbs :icon="props.icon" />
+        <AutoBreadcrumbs :icon="props.icon" />
       </div>
     </div>
 
-    <!-- Spinner de carga mientras se obtienen los datos -->
-    <div v-if="props.Loading" class="flex justify-center items-center" style="height: 300px">
-      <q-spinner size="50px" color="blue" />
-    </div>
+    <!-- Esqueleto de carga mientras se obtienen los datos -->
+    <SkeletonTable
+      v-if="props.Loading"
+      :columns="Math.min(Math.max(props.columns.length, 2), 5)"
+      :rows="6"
+    />
 
     <!-- Tabla principal con scroll virtual y selección única -->
     <q-table
@@ -22,14 +24,15 @@
       :no-data-label="props.noDataLabel"
       :row-key="props.rowKey"
       :separator="props.separator"
-      selection="single"
+      selection="multiple"
       :selected-rows-label="customSelectedLabel"
       v-model:selected="selectedRows"
       @update:selected="onSelectedRowsChange"
+      v-model:pagination="pagination"
+      @request="onRequest"
       class="shadow-2 custom-horizontal-lines my-sticky-virtscroll-table"
-      virtual-scroll
-      table-header-class="second-color text-white"
-      ref="tableRef"
+      :virtual-scroll="!props.serverSide"
+      table-header-class="app-table-header"
       flat
       bordered
       :title="props.title"
@@ -38,66 +41,141 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /**
  * @module TableGeneric
  * @description Componente genérico reutilizable para mostrar tablas de datos
  * basado en q-table de Quasar. Incluye:
  * - Breadcrumbs automáticos basados en la ruta
- * - Spinner de carga
- * - Selección única de filas con emisión de eventos
+ * - Esqueleto de carga
+ * - Selección múltiple de filas con emisión de eventos
  * - Scroll virtual para grandes volúmenes de datos
  * - Encabezado sticky con diseño personalizado
  */
 
-import { ref } from 'vue';
-import autoBreadcrumbs from 'viewsManage/breadcrumbs/autoBreadcrumbs.vue';
+import { ref, watch } from 'vue';
+import AutoBreadcrumbs from 'viewsManage/breadcrumbs/AutoBreadcrumbs.vue';
+import SkeletonTable from 'src/components/shared/skeleton/SkeletonTable.vue';
 
-/**
- * Props del componente
- * @property {string} title - Título mostrado en la parte superior de la tabla
- * @property {boolean} Loading - Indica si se muestra el spinner de carga
- * @property {Array} columns - Definición de columnas de la tabla (formato q-table)
- * @property {string} rowKey - Campo único identificador de cada fila (ej: '_id')
- * @property {string} noDataLabel - Mensaje a mostrar cuando no hay datos
- * @property {Array} rowsPerPageOptions - Opciones de filas por página (ej: [5, 10, 25])
- * @property {string} rowsPerPageLabel - Etiqueta del selector de filas por página
- * @property {string} separator - Tipo de separador de celdas ('horizontal', 'vertical', etc.)
- * @property {boolean} breadcrumbsSlot - Habilita slot personalizado para breadcrumbs
- * @property {string} searchTerm - Término de búsqueda para el filtrado externo
- * @property {string} icon - Icono personalizado para los breadcrumbs
- * @property {Array} filteredRows - Array de filas ya filtradas (responsabilidad del padre)
- */
-const props = defineProps({
-  title: String,
-  Loading: Boolean,
-  columns: Array,
-  rowKey: String,
-  noDataLabel: String,
-  rowsPerPageOptions: Array,
-  rowsPerPageLabel: String,
-  separator: String,
-  breadcrumbsSlot: Boolean,
-  searchTerm: String,
-  icon: String,
-  filteredRows: {
-    type: Array,
-    default: () => [],
-  },
+interface TablePagination {
+  page: number;
+  rowsPerPage: number;
+  rowsNumber?: number;
+}
+
+interface TableRequest {
+  pagination: TablePagination;
+}
+
+interface Props {
+  title?: string;
+  Loading?: boolean;
+  columns?: any[];
+  rowKey?: string;
+  noDataLabel?: string;
+  rowsPerPageOptions?: number[];
+  rowsPerPageLabel?: string;
+  separator?: any;
+  breadcrumbsSlot?: boolean;
+  searchTerm?: string;
+  icon?: string;
+  filteredRows?: any[];
+  serverSide?: boolean;
+  total?: number;
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  title: '',
+  Loading: false,
+  columns: () => [],
+  rowKey: 'id',
+  noDataLabel: '',
+  rowsPerPageOptions: () => [10, 15, 20, 50, 0],
+  rowsPerPageLabel: '',
+  separator: 'vertical',
+  breadcrumbsSlot: false,
+  searchTerm: '',
+  icon: '',
+  filteredRows: () => [],
+  serverSide: false,
+  total: 0,
 });
 
 /**
  * Eventos emitidos al componente padre
- * - seleccionado: envía la fila seleccionada o null
+ * - seleccionado: envía las filas seleccionadas (arreglo vacío si no hay)
  * - onBlockTabs: indica si deben bloquearse/desbloquearse los tabs de acción
+ * - request: solicita una página al padre en modo servidor
  */
-const emit = defineEmits(['seleccionado', 'onBlockTabs']);
+const emit = defineEmits<{
+  seleccionado: [rows: any[]];
+  onBlockTabs: [blocked: boolean];
+  request: [request: { page: number; rowsPerPage: number }];
+}>();
 
 /**
  * Refs del componente
  */
-const selectedRows = ref([]);
-const tableRef = ref(null);
+const selectedRows = ref<any[]>([]);
+
+/**
+ * Estado de paginación de la tabla.
+ * En modo servidor (serverSide=true) incluye rowsNumber para que QTable
+ * solicite los datos por página mediante el evento request.
+ */
+const pagination = ref<TablePagination>({
+  page: 1,
+  rowsPerPage:
+    Array.isArray(props.rowsPerPageOptions) && props.rowsPerPageOptions.length > 0
+      ? (props.rowsPerPageOptions[0] ?? 10)
+      : 10,
+  rowsNumber: props.serverSide ? props.total : undefined,
+});
+
+watch(
+  () => props.total,
+  (total) => {
+    if (props.serverSide) {
+      pagination.value = { ...pagination.value, rowsNumber: total };
+    }
+  },
+);
+
+/**
+ * Maneja el evento request de QTable en modo servidor.
+ * Actualiza la página y emite la nueva consulta al componente padre.
+ */
+const onRequest = (requestProp: TableRequest) => {
+  if (!props.serverSide) return;
+
+  const nextPagination = requestProp.pagination;
+  const changed =
+    nextPagination.page !== pagination.value.page ||
+    nextPagination.rowsPerPage !== pagination.value.rowsPerPage;
+
+  pagination.value = { ...nextPagination, rowsNumber: props.total };
+
+  if (changed) {
+    selectedRows.value = [];
+    EnableItemsTabs.value = true;
+    emit('seleccionado', []);
+    emit('onBlockTabs', true);
+  }
+
+  emit('request', {
+    page: nextPagination.page,
+    rowsPerPage: nextPagination.rowsPerPage,
+  });
+};
+
+/**
+ * Reinicia la página actual a 1 (usado, por ejemplo, al cambiar la búsqueda).
+ */
+const resetPagination = () => {
+  if (props.serverSide && pagination.value.page !== 1) {
+    pagination.value = { ...pagination.value, page: 1 };
+  }
+};
 
 /**
  * Estado local para rastrear si los tabs deben estar habilitados
@@ -108,28 +186,22 @@ const EnableItemsTabs = ref(true);
 
 /**
  * Genera el texto personalizado del contador de filas seleccionadas
- * @param {number} count - Número de filas seleccionadas
- * @returns {string} Texto formateado con plurales correctos en español
+ * @param count - Número de filas seleccionadas
+ * @returns Texto formateado con plurales correctos en español
  */
-const customSelectedLabel = (count) => {
+const customSelectedLabel = (count: number): string => {
   return `${count} fila${count > 1 ? 's' : ''} seleccionada${count > 1 ? 's' : ''}`;
 };
 
 /**
  * Manejador del evento de cambio de selección en la tabla
  * Emite la fila seleccionada al padre y actualiza el estado de los tabs
- * @param {Array} newSelected - Array con las filas actualmente seleccionadas
+ * @param newSelected - Array con las filas actualmente seleccionadas
  */
-const onSelectedRowsChange = (newSelected) => {
-  if (newSelected.length > 0) {
-    emit('seleccionado', newSelected[0]);
-    EnableItemsTabs.value = false;
-    emit('onBlockTabs', EnableItemsTabs.value);
-  } else {
-    emit('seleccionado', null);
-    EnableItemsTabs.value = true;
-    emit('onBlockTabs', EnableItemsTabs.value);
-  }
+const onSelectedRowsChange = (newSelected: readonly any[]) => {
+  EnableItemsTabs.value = newSelected.length === 0;
+  emit('seleccionado', [...newSelected]);
+  emit('onBlockTabs', EnableItemsTabs.value);
 };
 
 /**
@@ -137,11 +209,13 @@ const onSelectedRowsChange = (newSelected) => {
  * - selectedRows: array reactivo de filas seleccionadas
  * - getRows(): función para obtener las filas filtradas actuales
  * - getColumns(): función para obtener la configuración de columnas
+ * - resetPagination(): reinicia la página a 1
  */
 defineExpose({
   selectedRows,
   getRows: () => props.filteredRows,
   getColumns: () => props.columns,
+  resetPagination,
 });
 </script>
 
@@ -158,7 +232,7 @@ defineExpose({
 
   .q-table__top,
   thead tr:first-child th /* bg color is important for th; just specify one */
-    background-color: #04499c
+    background-color: var(--app-table-header-bg)
 
   thead tr th
     position: sticky

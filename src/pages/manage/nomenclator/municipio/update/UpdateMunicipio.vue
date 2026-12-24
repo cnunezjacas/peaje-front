@@ -76,30 +76,39 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /* Importaciones */
 import { ref, watch, onBeforeMount } from 'vue';
-import { STRINGS } from 'utils/string.js';
-import { useApi } from 'src/composables/useApi';
-import { expRegulares } from 'src/utils/expresiones_regulares.js';
-import CheckField from 'src/utils/utils_axios/nomencladores/CheckField.js';
-import getNomenclator from 'src/utils/utils_axios/nomencladores/getNomenclator';
-import validaciones_generales from 'src/utils/validaciones_generales';
-import { useNotify } from 'src/utils/notify/notify.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
+import { expRegulares } from 'src/utils/expresionesRegulares';
+import validaciones_generales from 'src/utils/validacionesGenerales';
+import { useNotify } from 'src/utils/notify/notify';
+import { MunicipioService } from 'src/services/manage/municipio.service';
+import { CatalogoService } from 'src/services/nomenclador/catalogo.service';
 
 /* =================================================== */
 /*  ===== DECLARACIONES ===== */
 /* =================================================== */
 const { notify_success, notify_error } = useNotify();
-const { fetchData, patchData } = useApi();
 
 /* Función que realiza la carga de todas las provincias del sistema */
 const loadProvincias = async () => {
-  options.value = await getNomenclator.loadProvincias();
+  try {
+    const provincias = await CatalogoService.getProvincias();
+    options.value = provincias.map((provincia) => ({
+      label: provincia.nombre,
+      value: provincia.id,
+    }));
+  } catch (error) {
+    console.error('Error al cargar provincias:', error);
+    notify_error(STRINGS.tablesLoadError);
+    options.value = [];
+  }
 };
 
 /* Funcion encargada de asignar label y value de la provincia traida de BD al Select de Provincias */
-const loadProvinciaSelected = async (provincia) => {
+const loadProvinciaSelected = async (provincia: string) => {
   options.value.forEach((element) => {
     if (element.label == provincia)
       SelectNombre_prov.value = { label: element.label, value: element.value };
@@ -119,19 +128,17 @@ const emit = defineEmits(['ActualizarTabla']);
 
 /* función para verificar si un valor existe en la API */
 const CheckCode = async () => {
-  const url = STRINGS.urlApiMunicipio;
-  const result = await CheckField(url, STRINGS.codigoBD, Number(TextCodigo_mun.value), fetchData);
-  return result;
+  return await MunicipioService.exists(STRINGS.codeField, Number(TextCodigo_mun.value));
 };
 
 /* Comprueba que existan cambios y que el código key no sea repetido */
 const CheckData = async () => {
-  if (checkStatusInputs() != STRINGS.desabilitar) {
+  if (checkStatusInputs() != UI.disabledClass) {
     // Verificar si el código ya existe
     if (InputDifferent() && TextCodigo_mun.value !== TextCodigo_mun_copy.value) {
       if (await CheckCode()) {
         // Mostrar mensaje de error o alertar al usuario
-        notify_error(STRINGS.codigoRepetido);
+        notify_error(STRINGS.duplicateCode);
         return textCodigo_Mun.value.focus();
       } else {
         SendData();
@@ -151,9 +158,7 @@ const SendData = async () => {
   };
 
   try {
-    const { data, error } = await patchData(`${STRINGS.urlApiMunicipio}/${_id.value}`, updateItem); // POST /items
-
-    if (!data && error) return notify_error(`${STRINGS.errorEdit} ${STRINGS.municipality}`);
+    await MunicipioService.update(_id.value, updateItem);
 
     notify_success(`${STRINGS.municipality} ${STRINGS.successEdit}`);
     emit('ActualizarTabla', true);
@@ -165,7 +170,7 @@ const SendData = async () => {
 };
 
 /*Función que levanta el dialogo*/
-const getUpDialogEdit = async (row) => {
+const getUpDialogEdit = async (row: any) => {
   /* Se levanta el dialogo */
   backdropFilter.value = list;
   dialog.value = true;
@@ -216,7 +221,7 @@ const InputRegularExpressions = () => {
 //Función para comprobar los campos y habilitar botón GUARDAR
 const checkStatusInputs = () => {
   const isValid = InputEmpty() && InputRegularExpressions() && InputDifferent();
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  disabledBtnSave.value = isValid ? '' : UI.disabledClass;
   return disabledBtnSave.value;
 };
 
@@ -230,31 +235,31 @@ const Reset = () => {
   TextCodigo_mun_copy.value = '';
   TextNombre_mun_copy.value = '';
   SelectNombre_prov_copy.value = '';
-  disabledBtnSave.value = STRINGS.desabilitar;
+  disabledBtnSave.value = UI.disabledClass;
 };
 
 /* Variables del dialogo */
 const dialog = ref(false);
-const backdropFilter = ref(null);
-const list = STRINGS.OpacityDialog;
+const backdropFilter = ref<string | undefined>();
+const list = UI.dialogBackdrop;
 
 //Campos Originales
-const TextCodigo_mun = ref('');
-const TextNombre_mun = ref('');
-const SelectNombre_prov = ref('');
-const options = ref([]);
+const TextCodigo_mun = ref<any>('');
+const TextNombre_mun = ref<any>('');
+const SelectNombre_prov = ref<any>('');
+const options = ref<any[]>([]);
 const _id = ref('');
 
 //Campos Copias
-const TextCodigo_mun_copy = ref('');
-const TextNombre_mun_copy = ref('');
-const SelectNombre_prov_copy = ref('');
+const TextCodigo_mun_copy = ref<any>('');
+const TextNombre_mun_copy = ref<any>('');
+const SelectNombre_prov_copy = ref<any>('');
 
 /* Referencia del campo key */
-const textCodigo_Mun = ref(null);
+const textCodigo_Mun = ref<any>(null);
 
 /* Referencia del botón de enviar datos */
-const disabledBtnSave = ref(STRINGS.desabilitar);
+const disabledBtnSave = ref(UI.disabledClass);
 
 /* ("observador") que permite reaccionar a cambios en datos específicos del/los componente/s */
 watch(SelectNombre_prov, () => {

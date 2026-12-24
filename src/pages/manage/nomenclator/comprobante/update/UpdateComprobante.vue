@@ -65,7 +65,7 @@
                 color="blue-8"
                 type="text"
                 :rules="validaciones_generales.rulesExchangeRate"
-                :label="STRINGS.valor"
+                :label="STRINGS.value"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -113,30 +113,40 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /* Importaciones */
 import { ref, onBeforeMount, watch } from 'vue';
-import { STRINGS } from 'utils/string.js';
-import { useApi } from 'src/composables/useApi';
-import { expRegulares } from 'src/utils/expresiones_regulares.js';
-import getNomenclator from 'src/utils/utils_axios/nomencladores/getNomenclator';
-import CheckField from 'src/utils/utils_axios/nomencladores/CheckField.js';
-import validaciones_generales from 'src/utils/validaciones_generales';
-import { useNotify } from 'src/utils/notify/notify.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
+import { expRegulares } from 'src/utils/expresionesRegulares';
+import validaciones_generales from 'src/utils/validacionesGenerales';
+import { useNotify } from 'src/utils/notify/notify';
+import { ComprobanteService } from 'src/services/manage/comprobante.service';
+import { CatalogoService } from 'src/services/nomenclador/catalogo.service';
 
 /* =================================================== */
 /*  ===== DECLARACIONES REF ===== */
 /* =================================================== */
-const { notify_success, notify_error } = useNotify();
-const { fetchData, patchData } = useApi();
+const { notify_success, notify_error, notify_warning } = useNotify();
 
 /* Carga todas las monedas de la BD */
 const loadCoins = async () => {
-  optionsMoneda.value = await getNomenclator.loadCoins();
+  try {
+    const monedas = await CatalogoService.getMonedas();
+    optionsMoneda.value = monedas.map((moneda) => ({
+      label: moneda.siglas,
+      value: moneda.id,
+      tasa: moneda.tasa,
+    }));
+  } catch (error) {
+    console.error('Error al cargar monedas:', error);
+    notify_error(STRINGS.tablesLoadError);
+    optionsMoneda.value = [];
+  }
 };
 
 /* Funcion encargada de asignar label y value de la moneda traida de BD */
-const loadCoinsSelected = async (moneda) => {
+const loadCoinsSelected = async (moneda: string) => {
   optionsMoneda.value.forEach((element) => {
     if (element.label === moneda)
       TextMoneda_comprobante.value = { label: element.label, value: element.value };
@@ -153,24 +163,17 @@ onBeforeMount(() => {
 
 /* función para verificar si un valor existe en la API */
 const CheckCode = async () => {
-  const url = STRINGS.urlApiComprobante;
-  const result = await CheckField(
-    url,
-    STRINGS.codigoBD,
-    String(TextCodigo_comprobante.value),
-    fetchData,
-  );
-  return result;
+  return await ComprobanteService.exists(STRINGS.codeField, String(TextCodigo_comprobante.value));
 };
 
 /* Comprueba que existan cambios y que el código key no sea repetido */
 const CheckData = async () => {
-  if (checkStatusInputs() != STRINGS.desabilitar) {
+  if (checkStatusInputs() != UI.disabledClass) {
     // Verificar si el código ya existe
     if (InputDifferent() && TextCodigo_comprobante.value !== TextCodigo_comprobante_copy.value) {
       if (await CheckCode()) {
         // Mostrar mensaje de error o alertar al usuario
-        notify_error(STRINGS.codigoRepetido);
+        notify_error(STRINGS.duplicateCode);
         return textCodigo_comprobante.value.focus();
       } else {
         SendData();
@@ -182,6 +185,13 @@ const CheckData = async () => {
 };
 
 const emit = defineEmits(['ActualizarTabla']);
+
+const openModal = () => {
+  notify_warning('Implementar');
+};
+
+const rulesNomenclador_comprobante = validaciones_generales.rulesNoEmpty;
+const options = [1, 2, 3, 4];
 
 /*Funcion de procesado de Datos*/
 const SendData = async () => {
@@ -195,10 +205,8 @@ const SendData = async () => {
   };
 
   try {
-    const { data, error } = await patchData(STRINGS.urlApiComprobante + '/' + _id.value, newItem); // POST /items
+    await ComprobanteService.update(_id.value, newItem);
     // Mostrar alerta positiva de éxito
-
-    if (!data && error) notify_error(`${STRINGS.errorEdit} ${STRINGS.voucher}`);
 
     emit('ActualizarTabla', true);
     notify_success(`${STRINGS.voucher} ${STRINGS.successEdit}`);
@@ -210,7 +218,7 @@ const SendData = async () => {
 };
 
 /*Función que levanta el dialogo*/
-const getUpDialogEdit = async (row) => {
+const getUpDialogEdit = async (row: any) => {
   backdropFilter.value = list;
   dialog.value = true;
 
@@ -267,7 +275,7 @@ const InputDifferent = () => {
 //Función para comprobar los campos y habilitar botón GUARDAR
 const checkStatusInputs = () => {
   const isValid = InputEmpty() && InputRegularExpressions() && InputDifferent();
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  disabledBtnSave.value = isValid ? '' : UI.disabledClass;
   return disabledBtnSave.value;
 };
 
@@ -279,37 +287,37 @@ const Reset = () => {
   TextMoneda_comprobante.value = '';
   TextValor_comprobante.value = '';
   TextNomenclador_comprobante.value = '';
-  disabledBtnSave.value = STRINGS.desabilitar;
+  disabledBtnSave.value = UI.disabledClass;
 };
 
 /* Variables del dialogo */
 const dialog = ref(false);
-const backdropFilter = ref(null);
+const backdropFilter = ref<string | undefined>();
 const _id = ref('');
-const list = STRINGS.OpacityDialog;
+const list = UI.dialogBackdrop;
 
 //v-model
-const TextCodigo_comprobante = ref('');
-const TextNombre_Comprobante = ref('');
-const TextNomenclador_comprobante = ref('');
+const TextCodigo_comprobante = ref<any>('');
+const TextNombre_Comprobante = ref<any>('');
+const TextNomenclador_comprobante = ref<any>('');
 //const TextValueNomenclador_comprobante = ref('')
 //const TextDetalles_exento = ref('')
-const TextValor_comprobante = ref('');
-const TextMoneda_comprobante = ref({});
-const TextValueMoneda_comprobante = ref('');
-const optionsMoneda = ref([]);
+const TextValor_comprobante = ref<any>('');
+const TextMoneda_comprobante = ref<any>({});
+const TextValueMoneda_comprobante = ref<any>('');
+const optionsMoneda = ref<any[]>([]);
 
 //v-model copy
-const TextCodigo_comprobante_copy = ref('');
-const TextNombre_Comprobante_copy = ref('');
+const TextCodigo_comprobante_copy = ref<any>('');
+const TextNombre_Comprobante_copy = ref<any>('');
 //const TextNomenclador_comprobante_copy = ref('')
 
 //const TextDetalles_exento = ref('')
-const TextValor_comprobante_copy = ref('');
-const TextMoneda_comprobante_copy = ref({});
+const TextValor_comprobante_copy = ref<any>('');
+const TextMoneda_comprobante_copy = ref<any>({});
 
 /* Referencia del campo key */
-const textCodigo_comprobante = ref(null);
+const textCodigo_comprobante = ref<any>(null);
 
 /* ("observador") que permite reaccionar a cambios en datos específicos del/los componente/s */
 watch(TextMoneda_comprobante, (newVal) => {
@@ -318,7 +326,7 @@ watch(TextMoneda_comprobante, (newVal) => {
 });
 
 /* Referencia del botón de enviar datos */
-const disabledBtnSave = ref(STRINGS.desabilitar);
+const disabledBtnSave = ref(UI.disabledClass);
 
 /* Método para exponer funciones al componente Padre */
 defineExpose({

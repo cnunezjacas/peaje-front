@@ -36,7 +36,7 @@
 
             <div class="col-12 q-mt-md">
               <p>{{ STRINGS.details }}:</p>
-              <div class="bg-grey-4">
+              <div class="app-surface-alt">
                 <q-input
                   ref="textDetalles_banco"
                   v-model="TextDetalles_banco"
@@ -78,29 +78,24 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /* Importaciones */
 import { ref, watch } from 'vue';
-import { STRINGS } from 'utils/string.js';
-import { expRegulares } from 'src/utils/expresiones_regulares.js';
-import { useApi } from 'composables/useApi';
-import validaciones_generales from 'src/utils/validaciones_generales.js';
-import CheckField from 'src/utils/utils_axios/nomencladores/CheckField.js';
-import { useNotify } from 'src/utils/notify/notify.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
+import { expRegulares } from 'src/utils/expresionesRegulares';
+import validaciones_generales from 'src/utils/validacionesGenerales';
+import { useNotify } from 'src/utils/notify/notify';
+import { BancoService } from 'src/services/manage/banco.service';
 
 /* =================================================== */
 /*  ===== DECLARACIONES ===== */
 /* =================================================== */
 const { notify_success, notify_error } = useNotify();
 
-// Inicializar el composable
-const { postData, fetchData } = useApi();
-
 /* función para verificar si un valor existe en la API */
 const CheckCode = async () => {
-  const url = STRINGS.urlApiBanco;
-  const result = await CheckField(url, STRINGS.codigoBD, String(TextCodigo_banco.value), fetchData);
-  return result;
+  return await BancoService.exists(STRINGS.codeField, String(TextCodigo_banco.value));
 };
 
 /* Emisor */
@@ -108,10 +103,10 @@ const emit = defineEmits(['ActualizarTabla']);
 
 /*Funcion de procesado de Datos*/
 const SendData = async () => {
-  if (checkStatusInputs() != STRINGS.desabilitar) {
+  if (checkStatusInputs() != UI.disabledClass) {
     if (await CheckCode()) {
       // Mostrar mensaje de error o alertar al usuario
-      notify_error(STRINGS.codigoRepetido);
+      notify_error(STRINGS.duplicateCode);
       return textCodigo_banco.value.focus();
     } else {
       const newItem = {
@@ -121,9 +116,7 @@ const SendData = async () => {
       };
 
       try {
-        const { data, error } = await postData(STRINGS.urlApiBanco, newItem); // POST /items
-
-        if (!data && error) return notify_error(`${STRINGS.errorAdd} ${STRINGS.bank}`);
+        await BancoService.create(newItem);
 
         // Mostrar alerta positiva de éxito
         notify_success(`${STRINGS.bank} ${STRINGS.successAdd}`);
@@ -170,14 +163,14 @@ const InputRegularExpressions = () => {
 //Función para comprobar los campos y habilitar botón GUARDAR
 const checkStatusInputs = () => {
   const isValid = InputEmpty() && InputRegularExpressions();
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  disabledBtnSave.value = isValid ? '' : UI.disabledClass;
   return disabledBtnSave.value;
 };
 
 /* Referencias del dialogo */
 const dialog = ref(false);
-const list = STRINGS.OpacityDialog;
-const backdropFilter = ref(null);
+const list = UI.dialogBackdrop;
+const backdropFilter = ref<string | undefined>();
 
 /* Referencias de los modelos de los campos */
 const TextNombre_banco = ref('');
@@ -185,10 +178,10 @@ const TextCodigo_banco = ref('');
 const TextDetalles_banco = ref('');
 
 /* Referencia del campo key */
-const textCodigo_banco = ref(null);
+const textCodigo_banco = ref<any>(null);
 
 /* Referencia del botón de enviar datos */
-const disabledBtnSave = ref(STRINGS.desabilitar);
+const disabledBtnSave = ref(UI.disabledClass);
 
 /* ("observador") que permite reaccionar a cambios en datos específicos del/los componente/s */
 watch([TextCodigo_banco, TextNombre_banco, TextDetalles_banco], () => {

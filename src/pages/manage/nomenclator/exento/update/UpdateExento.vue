@@ -58,7 +58,7 @@
 
             <div class="col-12 q-mt-md">
               <p>{{ STRINGS.details }}:</p>
-              <div class="bg-grey-4 q-pb-lg">
+              <div class="app-surface-alt q-pb-lg">
                 <q-input
                   ref="textDetalles_exento"
                   v-model="TextDetalles_exento"
@@ -102,36 +102,32 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, watch } from 'vue';
-import { STRINGS } from 'utils/string.js';
-import { useApi } from 'src/composables/useApi';
-import CheckField from 'src/utils/utils_axios/nomencladores/CheckField.js';
-import { expRegulares } from 'src/utils/expresiones_regulares.js';
-import { useNotify } from 'src/utils/notify/notify.js';
-import validaciones_generales from 'src/utils/validaciones_generales';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
+import { expRegulares } from 'src/utils/expresionesRegulares';
+import { useNotify } from 'src/utils/notify/notify';
+import validaciones_generales from 'src/utils/validacionesGenerales';
+import { ExentoService } from 'src/services/manage/exento.service';
 
 /* =================================================== */
 /*  ===== DECLARACIONES ===== */
 /* =================================================== */
-const { notify_success, notify_error } = useNotify();
-const { fetchData, patchData } = useApi();
+const { notify_success, notify_error, notify_warning } = useNotify();
 
 const emit = defineEmits(['ActualizarTabla']);
+
+const openModal = () => {
+  notify_warning('Implementar');
+};
 
 /**
  * Verifica si el código del exento ya existe en la base de datos
  * @returns {Promise<boolean>} true si el código existe, false si está disponible
  */
 const CheckCode = async () => {
-  const url = STRINGS.urlApiExento;
-  const result = await CheckField(
-    url,
-    STRINGS.codigoBD,
-    String(TextCodigo_exento.value),
-    fetchData,
-  );
-  return result;
+  return await ExentoService.exists(STRINGS.codeField, String(TextCodigo_exento.value));
 };
 
 /**
@@ -140,11 +136,11 @@ const CheckCode = async () => {
  * Si el código cambió, valida que no exista en BD antes de enviar
  */
 const CheckData = async () => {
-  if (checkStatusInputs() != STRINGS.desabilitar) {
+  if (checkStatusInputs() != UI.disabledClass) {
     // Solo verificar código duplicado si el código cambió
     if (InputDifferent() && TextCodigo_exento.value !== TextCodigo_exento_copy.value) {
       if (await CheckCode()) {
-        notify_error(STRINGS.codigoRepetido);
+        notify_error(STRINGS.duplicateCode);
         return textCodigo_exento.value.focus();
       } else {
         SendData();
@@ -169,9 +165,7 @@ const SendData = async () => {
   };
 
   try {
-    const { data, error } = await patchData(`${STRINGS.urlApiExento}/${_id.value}`, updateItem);
-
-    if (!data && error) notify_error(`${STRINGS.errorEdit} ${STRINGS.exempt}`);
+    await ExentoService.update(_id.value, updateItem);
 
     emit('ActualizarTabla', true);
     notify_success(`${STRINGS.exempt} ${STRINGS.successEdit}`);
@@ -191,7 +185,7 @@ const SendData = async () => {
  * @param {string} detalles - Detalles adicionales del exento
  * @param {string} id - ID único del exento en la base de datos
  */
-const getUpDialogEdit = (row) => {
+const getUpDialogEdit = (row: any) => {
   backdropFilter.value = list;
   dialog.value = true;
 
@@ -254,11 +248,11 @@ const InputRegularExpressions = () => {
 /**
  * Verifica el estado completo del formulario y habilita/deshabilita el botón guardar
  * El botón se habilita solo cuando: campos no vacíos + regex válidas + hay cambios
- * @returns {string} cadena vacía si es válido, o STRINGS.desabilitar si no lo es
+ * @returns {string} cadena vacía si es válido, o UI.disabledClass si no lo es
  */
 const checkStatusInputs = () => {
   const isValid = InputEmpty() && InputRegularExpressions() && InputDifferent();
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  disabledBtnSave.value = isValid ? '' : UI.disabledClass;
   return disabledBtnSave.value;
 };
 
@@ -272,36 +266,32 @@ const Reset = () => {
   TextNombre_exento.value = '';
   TextNomenclador_exento.value = '';
   TextDetalles_exento.value = '';
-  disabledBtnSave.value = STRINGS.desabilitar;
+  disabledBtnSave.value = UI.disabledClass;
 };
 
 /* Dialog */
 const dialog = ref(false);
-const backdropFilter = ref(null);
-const list = STRINGS.OpacityDialog;
-const refDialogoEdit = ref(null);
+const backdropFilter = ref<string | undefined>();
+const list = UI.dialogBackdrop;
 
 // V-model
-const TextCodigo_exento = ref('');
-const TextNombre_exento = ref('');
-const TextNomenclador_exento = ref(null);
-const TextDetalles_exento = ref('');
+const TextCodigo_exento = ref<any>('');
+const TextNombre_exento = ref<any>('');
+const TextNomenclador_exento = ref<any>(null);
+const TextDetalles_exento = ref<any>('');
 const _id = ref(''); // TODO: Considerar renombrar a IdExento para mayor claridad
 
 // Copias de valores originales para detectar cambios
-const TextCodigo_exento_copy = ref('');
-const TextNombre_exento_copy = ref('');
-const TextNomenclador_exento_copy = ref(null);
-const TextDetalles_exento_copy = ref('');
+const TextCodigo_exento_copy = ref<any>('');
+const TextNombre_exento_copy = ref<any>('');
+const TextNomenclador_exento_copy = ref<any>(null);
+const TextDetalles_exento_copy = ref<any>('');
 
 // refs para acceso directo a los inputs
-const textNombre_exento = ref(null);
-const textCodigo_exento = ref(null);
-const textDetalles_exento = ref(null);
-const textNomenclador_exento = ref(null);
+const textCodigo_exento = ref<any>(null);
 
 const options = [1, 2, 3, 4];
-const disabledBtnSave = ref(STRINGS.desabilitar);
+const disabledBtnSave = ref(UI.disabledClass);
 
 watch(TextNomenclador_exento, () => {
   checkStatusInputs();

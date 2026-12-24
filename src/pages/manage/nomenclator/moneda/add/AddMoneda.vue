@@ -55,7 +55,7 @@
                   color="blue-8"
                   :rules="validaciones_generales.rulesExchangeRate"
                   type="text"
-                  :label="STRINGS.tasa_de_Cambio"
+                  :label="STRINGS.exchangeRate"
                   @keyup="checkStatusInputs"
                 />
               </div>
@@ -84,7 +84,7 @@
 
             <div class="col-5 flex justify-between">
               <div class="q-pt-sm">
-                <p>{{ STRINGS.moneda_base }}:</p>
+                <p>{{ STRINGS.baseCurrency }}:</p>
               </div>
               <div class="q-px-xs">
                 <q-radio
@@ -118,7 +118,7 @@
                   color="blue-8"
                   :rules="validaciones_generales.rulesCondorTextID"
                   type="text"
-                  :label="STRINGS.id_condor"
+                  :label="STRINGS.condorId"
                   @keyup="checkStatusInputs"
                 />
               </div>
@@ -129,7 +129,7 @@
             <div class="col-12 q-mt-xs">
               <div class="q-px-sm">
                 <p>{{ STRINGS.details }}:</p>
-                <div class="bg-grey-4">
+                <div class="app-surface-alt">
                   <q-input
                     ref="textDetalles_moneda"
                     v-model="TextDetalles_moneda"
@@ -172,41 +172,40 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, watch } from 'vue';
-import { STRINGS } from 'utils/string.js';
-import { useApi } from 'src/composables/useApi';
-import { expRegulares } from 'src/utils/expresiones_regulares.js';
-import CheckField from 'src/utils/utils_axios/nomencladores/CheckField.js';
-import validaciones_generales from 'src/utils/validaciones_generales';
-import { useNotify } from 'src/utils/notify/notify.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
+import { expRegulares } from 'src/utils/expresionesRegulares';
+import validaciones_generales from 'src/utils/validacionesGenerales';
+import { useNotify } from 'src/utils/notify/notify';
+import { MonedaService } from 'src/services/manage/moneda.service';
 
 /* =================================================== */
 /*  ===== DECLARACIONES ===== */
 /* =================================================== */
-const { notify_success, notify_error } = useNotify();
-const { fetchData, postData } = useApi();
+const { notify_success, notify_error, notify_warning } = useNotify();
 
 const emit = defineEmits(['ActualizarTabla']);
 
+const openModal = () => {
+  notify_warning('Implementar');
+};
+
 /* función para verificar si un valor existe en la API */
 const CheckCode = async () => {
-  const url = STRINGS.urlApiMoneda;
-  const result = await CheckField(
-    url,
+  return await MonedaService.exists(
     STRINGS.acronym.toLocaleLowerCase(),
     String(TextSiglas_moneda.value),
-    fetchData,
   );
-  return result;
 };
 
 /*Funcion de procesado de Datos*/
 const SendData = async () => {
-  if (checkStatusInputs() != STRINGS.desabilitar) {
+  if (checkStatusInputs() != UI.disabledClass) {
     if (await CheckCode()) {
       // Mostrar mensaje de error o alertar al usuario
-      notify_error(STRINGS.siglasRepetidas);
+      notify_error(STRINGS.duplicateAcronym);
       return textSiglas_monedas.value.focus();
     } else {
       const newItem = {
@@ -219,9 +218,7 @@ const SendData = async () => {
       };
 
       try {
-        const { data, error } = await postData(STRINGS.urlApiMoneda, newItem); // POST /items
-
-        if (!data && error) return notify_error(`${STRINGS.errorAdd} ${STRINGS.currency}`);
+        await MonedaService.create(newItem);
 
         // Mostrar alerta positiva de éxito
         notify_success(`${STRINGS.currency} ${STRINGS.successAdd}`);
@@ -250,7 +247,7 @@ const Reset = () => {
   Textnomenclador_moneda.value = '';
   TextmBase_moneda.value = '';
   TextIdCondor_moneda.value = '';
-  disabledBtnSave.value = STRINGS.desabilitar;
+  disabledBtnSave.value = UI.disabledClass;
   //TextDetalles_moneda.value = ''
 };
 
@@ -283,14 +280,14 @@ const InputRegularExpressions = () => {
 //Función para comprobar los campos y habilitar botón GUARDAR
 const checkStatusInputs = () => {
   const isValid = InputEmpty() && InputRegularExpressions();
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  disabledBtnSave.value = isValid ? '' : UI.disabledClass;
   return disabledBtnSave.value;
 };
 
 /* Variables del dialogo */
 const dialog = ref(false);
-const backdropFilter = ref(null);
-const list = STRINGS.OpacityDialog;
+const backdropFilter = ref<string | undefined>();
+const list = UI.dialogBackdrop;
 
 /* Referencias de los modelos de los campos */
 const TextSiglas_moneda = ref('');
@@ -303,10 +300,10 @@ const TextIdCondor_moneda = ref('');
 const options = [1, 2, 3, 4];
 
 /* Referencia del campo key */
-const textSiglas_monedas = ref(null);
+const textSiglas_monedas = ref<any>(null);
 
 /* Referencia del botón de enviar datos */
-const disabledBtnSave = ref(STRINGS.desabilitar);
+const disabledBtnSave = ref(UI.disabledClass);
 
 /* ("observadores") que permiten reaccionar a cambios en datos específicos del/los componente/s */
 watch(TextmBase_moneda, () => {

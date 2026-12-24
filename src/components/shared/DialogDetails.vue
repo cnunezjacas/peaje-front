@@ -47,31 +47,38 @@
   </q-dialog>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, watch } from 'vue';
-import { STRINGS } from 'utils/string.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
+import type { DetailField, EntityDetailsConfig } from 'src/config/detailsConfig';
 
-const props = defineProps({
-  modelValue: { type: Boolean, default: false },
-  config: { type: Object, default: () => ({}) },
-  data: { type: [Object, Array], default: () => null },
-});
+type DetailsData = Record<string, any>;
 
-const emit = defineEmits(['update:modelValue', 'close']);
+const props = defineProps<{
+  modelValue?: boolean;
+  config?: Partial<EntityDetailsConfig>;
+  data?: DetailsData | null;
+}>();
+
+const emit = defineEmits<{
+  'update:modelValue': [value: boolean];
+  close: [];
+}>();
 
 const dialog = ref(false);
-const backdropFilter = ref(STRINGS.OpacityDialog || 'blur(5px)');
-const currentConfig = ref({
+const backdropFilter = ref(UI.dialogBackdrop || 'blur(5px)');
+const currentConfig = ref<Partial<EntityDetailsConfig>>({
   title: STRINGS.details,
   icon: 'receipt_long',
   minWidth: '300px',
   fields: [],
 });
-const currentData = ref(null);
+const currentData = ref<DetailsData | null>(null);
 
 watch(
   () => props.modelValue,
-  (val) => (dialog.value = val),
+  (val) => (dialog.value = Boolean(val)),
 );
 
 watch(
@@ -97,16 +104,8 @@ watch(
 /**
  * Obtiene un valor de un objeto usando notación de punto (dot notation)
  * Soporta paths anidados como 'provincia.nombre' o 'cuentaCuc.banco.codigo'
- *
- * @param {Object} obj - Objeto fuente
- * @param {string} path - Ruta del campo (puede usar notación de punto)
- * @returns {any} Valor encontrado o undefined
- *
- * @example
- * getNestedValue({ provincia: { nombre: 'Granma' } }, 'provincia.nombre')
- * // => 'Granma'
  */
-const getNestedValue = (obj, path) => {
+const getNestedValue = (obj: DetailsData | null, path?: string): any => {
   if (!obj || !path) return undefined;
 
   // Si no hay punto, acceso directo (caso simple)
@@ -115,25 +114,16 @@ const getNestedValue = (obj, path) => {
   }
 
   // Dividir el path por puntos y recorrer el objeto anidado
-  return path.split('.').reduce((current, key) => {
+  return path.split('.').reduce<DetailsData | undefined>((current, key) => {
     return current && current[key] !== undefined ? current[key] : undefined;
   }, obj);
 };
 
 /**
  * Obtiene el valor formateado de un campo para mostrar en el diálogo de detalles
- * Soporta:
- * - Campos simples: 'nombre', 'codigo'
- * - Campos anidados: 'provincia.nombre', 'cuentaCuc.numero'
- * - Funciones de formato personalizadas
- * - Arrays (los une con comas)
- * - Booleanos (los convierte a Sí/No)
- *
- * @param {Object} field - Configuración del campo { key, label, format }
- * @param {Object} data - Datos completos de la fila seleccionada
- * @returns {string} Valor formateado para mostrar
+ * Soporta campos simples, anidados, funciones de formato, arrays y booleanos.
  */
-const getFieldValue = (field, data) => {
+const getFieldValue = (field: DetailField, data: DetailsData): string => {
   if (!data || !field.key) return '-';
 
   // 🔥 Obtener valor (soporta notación de punto para campos anidados)
@@ -164,7 +154,7 @@ const onClose = () => {
   emit('update:modelValue', false);
 };
 
-const show = (data, config = {}) => {
+const show = (data: DetailsData, config: Partial<EntityDetailsConfig> = {}) => {
   currentConfig.value = { ...currentConfig.value, ...config };
   currentData.value = data;
   dialog.value = true;
@@ -191,7 +181,7 @@ defineExpose({
 }
 
 .detail-row {
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--app-border-color);
   padding: 8px 0;
 }
 
@@ -206,7 +196,7 @@ defineExpose({
 
   .detail-row > div:first-child {
     margin-bottom: 4px;
-    color: #666;
+    color: var(--app-text-secondary);
     font-size: 0.9rem;
   }
 }

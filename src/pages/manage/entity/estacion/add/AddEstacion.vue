@@ -13,7 +13,7 @@
             <q-icon name="note_add" />
           </span>
           <span class="icon-text"
-            >{{ STRINGS.add.toUpperCase() }} - {{ STRINGS.name_estaciones.toUpperCase() }}</span
+            >{{ STRINGS.add.toUpperCase() }} - {{ STRINGS.station.toUpperCase() }}</span
           >
         </q-card-section>
 
@@ -27,7 +27,7 @@
                 color="blue-8"
                 :rules="validaciones_generales.rulesNumberAndHyphen"
                 type="text"
-                :label="STRINGS.codigo_estacion"
+                :label="STRINGS.code"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -39,7 +39,7 @@
                 color="blue-8"
                 type="text"
                 :rules="validaciones_generales.rulesOnlyText"
-                :label="STRINGS.nombre_estacion"
+                :label="STRINGS.stationName"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -79,7 +79,7 @@
                 color="blue-8"
                 :rules="validaciones_generales.rulesAddress"
                 type="text"
-                :label="STRINGS.direccion_estacion"
+                :label="STRINGS.address"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -91,7 +91,7 @@
                 color="blue-8"
                 type="text"
                 :rules="validaciones_generales.rulesOnlyNumbers"
-                :label="STRINGS.NIT_estacion"
+                :label="STRINGS.stationNit"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -102,7 +102,7 @@
             <div class="col-12 col-md-5 col-lg-5">
               <div class="row flex justify-between">
                 <div class="col-12 col-md-5 col-lg-5 q-mb-lg">
-                  <p class="no-margin">{{ STRINGS.cuentaCUC.toUpperCase() }}:</p>
+                  <p class="no-margin">{{ STRINGS.accountCUC.toUpperCase() }}:</p>
                   <q-input
                     v-model="TextCuenta_CUC"
                     ref="textCuenta_CUC"
@@ -110,20 +110,20 @@
                     maxlength="19"
                     type="text"
                     :rules="validaciones_generales.rulesCardOfBank"
-                    :label="STRINGS.cuenta"
+                    :label="STRINGS.accountNumber"
                     @keyup="checkStatusInputs"
                   />
                 </div>
 
                 <div class="col-12 col-md-5 col-lg-5 q-mb-lg">
-                  <p class="no-margin">{{ STRINGS.cuentaCUP.toUpperCase() }}:</p>
+                  <p class="no-margin">{{ STRINGS.accountCUP.toUpperCase() }}:</p>
                   <q-input
                     ref="textCuenta_CUP"
                     v-model="TextCuenta_CUP"
                     color="blue-8"
                     type="text"
                     :rules="validaciones_generales.rulesCardOfBank"
-                    :label="STRINGS.cuenta"
+                    :label="STRINGS.accountNumber"
                     @keyup="checkStatusInputs"
                   />
                 </div>
@@ -131,9 +131,9 @@
             </div>
 
             <div class="col-12 col-md-6 col-lg-5">
-              <p class="q-ml-md">{{ STRINGS.parametros.toUpperCase() }}</p>
+              <p class="q-ml-md">{{ STRINGS.parameters.toUpperCase() }}</p>
 
-              <div class="row disabled" style="border: 2px solid #ccc">
+              <div class="row disabled" style="border: 2px solid var(--app-border-color)">
                 <div class="col-4">
                   <q-radio
                     v-model="TextmBase_moneda"
@@ -141,7 +141,7 @@
                     checked-icon="task_alt"
                     unchecked-icon="panorama_fish_eye"
                     :val="STRINGS.yes"
-                    :label="STRINGS.abonados_locales_estacion"
+                    :label="STRINGS.localSubscribers"
                     @change="checkStatusInputs"
                   />
                 </div>
@@ -152,7 +152,7 @@
                     checked-icon="task_alt"
                     unchecked-icon="panorama_fish_eye"
                     :val="STRINGS.no"
-                    :label="STRINGS.comprobante_estacion"
+                    :label="STRINGS.voucher"
                     @change="checkStatusInputs"
                   />
                 </div>
@@ -164,7 +164,7 @@
                     checked-icon="task_alt"
                     unchecked-icon="panorama_fish_eye"
                     :val="STRINGS.no"
-                    :label="STRINGS.tarjetas_estacion"
+                    :label="STRINGS.cards"
                     @change="checkStatusInputs"
                   />
                 </div>
@@ -202,7 +202,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /**
  * @module AddEstacion
  * @description Componente de diálogo para crear nuevas estaciones de peaje
@@ -211,52 +211,43 @@
  */
 
 import { ref, onBeforeMount, watch } from 'vue';
-import { STRINGS } from 'utils/string.js';
-import { useApi } from 'src/composables/useApi';
-import CheckField from 'src/utils/utils_axios/nomencladores/CheckField';
-import searchIdAccount from 'utils/utils_axios/entity/searchIdAccount.js';
-import { expRegulares } from 'src/utils/expresiones_regulares.js';
-import validaciones_generales from 'src/utils/validaciones_generales';
-import getNomenclator from 'src/utils/utils_axios/nomencladores/getNomenclator';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
+import { expRegulares } from 'src/utils/expresionesRegulares';
+import validaciones_generales from 'src/utils/validacionesGenerales';
+import searchIdAccount, {
+  type AccountValidationResult,
+} from 'src/utils/utilsAxios/entity/searchIdAccount';
+import { EstacionService } from 'src/services/manage/estacion.service';
+import { CatalogoService } from 'src/services/nomenclador/catalogo.service';
 import Phone from 'src/pages/utils/PhoneNumberInput.vue';
-import { useNotify } from 'src/utils/notify/notify.js';
+import { useNotify } from 'src/utils/notify/notify';
 
 /* =================================================== */
 /*  ===== DECLARACIONES Y COMPOSABLES ===== */
 /* =================================================== */
 const { notify_success, notify_warning, notify_error } = useNotify();
-const { postData, fetchData } = useApi();
 
 /* Emisor */
 const emit = defineEmits(['ActualizarTabla']);
 
+interface SelectOption {
+  label: string;
+  value: string;
+}
+
 /**
  * Verifica si el código de estación ya existe en la base de datos
- * @async
- * @returns {Promise<boolean>} true si el código existe, false si está disponible
+ * @returns true si el código existe, false si está disponible
  */
 const CheckCode = async () => {
-  // Verificar si el código ya existe
-  const result = await CheckField(
-    STRINGS.urlApiEstacion,
-    STRINGS.codigoBD,
-    TextCodigo_estacion.value,
-    fetchData,
-  );
-
-  return result;
+  return await EstacionService.exists(STRINGS.codeField, TextCodigo_estacion.value);
 };
 
 /**
  * Valida que la cuenta bancaria exista y sea del tipo correcto (CUC/CUP)
- * @param {Object} objectAccount - Resultado de searchIdAccount
- * @param {string|null} objectAccount.id - ID de la cuenta si existe
- * @param {boolean} objectAccount.isValidType - true si el tipo coincide
- * @param {string} objectAccount.message - Mensaje descriptivo del resultado
- * @param {Ref} refInput - Referencia reactiva al input para hacer focus en caso de error
- * @returns {boolean} true si la cuenta es válida, false si hay algún error
  */
-const CheckAccount = (objectAccount, refInput) => {
+const CheckAccount = (objectAccount: AccountValidationResult, refInput: any) => {
   // Caso 1: La cuenta existe pero es de tipo incorrecto (warning)
   if (objectAccount.id !== null && !objectAccount.isValidType) {
     notify_warning(objectAccount.message);
@@ -282,15 +273,11 @@ const CheckAccount = (objectAccount, refInput) => {
 
 /**
  * Valida que todos los números telefónicos cumplan con el formato esperado
- * Usa for...of en lugar de forEach para poder salir con break al primer error
- * @param {string[]} phones - Array de números telefónicos a validar
- * @returns {boolean} true si todos los teléfonos son válidos (o están vacíos), false si alguno es inválido
  */
-const CheckPhoneNumbers = (phones) => {
+const CheckPhoneNumbers = (phones: string[]) => {
   // Si no hay teléfonos, es inválido (debe haber al menos uno)
   if (!phones || phones.length === 0) return false;
 
-  // Usamos for...of para poder hacer break y retornar false al primer error
   for (const element of phones) {
     // Si el campo está vacío, lo consideramos inválido (requerido)
     if (!element || element.trim() === '') {
@@ -310,24 +297,18 @@ const CheckPhoneNumbers = (phones) => {
 
 /**
  * Procesa y envía los datos de la nueva estación al backend
- * Flujo de validación:
- * 1. Verifica que el código no esté duplicado
- * 2. Valida que las cuentas CUC y CUP existan y sean del tipo correcto
- * 3. Envía los datos al backend mediante POST
- * 4. Emite evento de actualización y resetea el formulario si es exitoso
  */
-
 const SendData = async () => {
-  if (checkStatusInputs() != STRINGS.desabilitar) {
+  if (checkStatusInputs() != UI.disabledClass) {
     if (await CheckCode()) {
       // 1. Verificar código duplicado
-      notify_error(STRINGS.codigoRepetido);
+      notify_error(STRINGS.duplicateCode);
       textCodigo_estacion.value.focus();
       return;
     } else {
       // 2. Validar cuentas bancarias CUC y CUP
-      const idAccountCuc = await searchIdAccount(TextCuenta_CUC.value, STRINGS.CUC, fetchData);
-      const idAccountCup = await searchIdAccount(TextCuenta_CUP.value, STRINGS.CUP, fetchData);
+      const idAccountCuc = await searchIdAccount(TextCuenta_CUC.value, STRINGS.cuc);
+      const idAccountCup = await searchIdAccount(TextCuenta_CUP.value, STRINGS.cup);
 
       if (
         !CheckAccount(idAccountCuc, textCuenta_CUC) ||
@@ -335,23 +316,20 @@ const SendData = async () => {
       )
         return; // Detener si alguna cuenta es inválida
 
-      // 4. Enviar al backend
+      // 3. Enviar al backend
       const newItem = {
         nombre: TextNombre_estacion.value,
         codigo: TextCodigo_estacion.value,
         direccion: TextDireccion_estacion.value,
-        provincia: TextSelectNombre_prov.value['value'],
-        municipio: TextSelectNombre_mun.value['value'],
+        provincia_id: String(TextSelectNombre_prov.value?.value ?? ''),
+        municipio_id: String(TextSelectNombre_mun.value?.value ?? ''),
         telefonos: phoneNumbers.value,
         nit: Number(TextNit_estacion.value),
-        cuentaCuc: idAccountCuc.id,
-        cuentaCup: idAccountCup.id,
+        cuenta_cup_id: String(idAccountCup.id ?? ''),
       };
 
       try {
-        const { data, error } = await postData(STRINGS.urlApiEstacion, newItem);
-
-        if (!data && error) return notify_error(`${STRINGS.errorAdd} ${STRINGS.station}`);
+        await EstacionService.create(newItem);
 
         emit('ActualizarTabla', true);
         notify_success(`${STRINGS.station} ${STRINGS.successAdd}`);
@@ -366,7 +344,6 @@ const SendData = async () => {
 
 /**
  * Abre el diálogo de agregar estación
- * Configura el filtro de fondo y muestra el formulario
  */
 const getUpDialogAdd = () => {
   backdropFilter.value = list;
@@ -375,7 +352,6 @@ const getUpDialogAdd = () => {
 
 /**
  * Limpia todos los campos del formulario y cierra el diálogo
- * Restablece el estado del botón guardar y bloquea el select de municipios
  */
 const Reset = () => {
   dialog.value = false;
@@ -392,16 +368,13 @@ const Reset = () => {
 
 /**
  * Handler del evento UpdatePhone del componente Phone
- * Actualiza el array reactivo de teléfonos cuando el usuario modifica alguno
- * @param {string[]} phonesArray - Array actualizado de números telefónicos
  */
-const onPhoneUpdated = (phonesArray) => {
+const onPhoneUpdated = (phonesArray: string[]) => {
   phoneNumbers.value = phonesArray;
 };
 
 /**
  * Valida que todos los campos obligatorios no estén vacíos
- * @returns {boolean} true si todos los campos requeridos tienen contenido
  */
 const InputEmpty = () => {
   if (
@@ -419,7 +392,6 @@ const InputEmpty = () => {
 
 /**
  * Valida que los campos cumplan con las expresiones regulares correspondientes
- * @returns {boolean} true si todos los campos cumplen las regex definidas
  */
 const InputRegularExpressions = () => {
   if (
@@ -437,21 +409,28 @@ const InputRegularExpressions = () => {
 
 /**
  * Verifica el estado completo del formulario y habilita/deshabilita el botón guardar
- * El botón se habilita solo cuando: campos no vacíos + regex válidas
- * @returns {string} cadena vacía si es válido, o STRINGS.desabilitar si no lo es
  */
 const checkStatusInputs = () => {
   const isValid = InputEmpty() && InputRegularExpressions();
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  disabledBtnSave.value = isValid ? '' : UI.disabledClass;
   return disabledBtnSave.value;
 };
 
 /**
  * Carga la lista de provincias desde la API para el selector
- * @async
  */
 const loadProvincias = async () => {
-  return (optionsProvince.value = await getNomenclator.loadProvincias());
+  try {
+    const provincias = await CatalogoService.getProvincias();
+    optionsProvince.value = provincias.map((provincia) => ({
+      label: provincia.nombre,
+      value: provincia.id ?? provincia._id ?? '',
+    }));
+  } catch (error) {
+    console.error('Error al cargar provincias:', error);
+    optionsProvince.value = [];
+  }
+  return optionsProvince.value;
 };
 
 /* =================================================== */
@@ -460,40 +439,36 @@ const loadProvincias = async () => {
 
 // Configuración del diálogo
 const dialog = ref(false);
-const list = STRINGS.OpacityDialog;
-const backdropFilter = ref(null);
+const list = UI.dialogBackdrop;
+const backdropFilter = ref<string | undefined>();
 
 // Campos del formulario (v-model)
 const TextNombre_estacion = ref('');
 const TextCodigo_estacion = ref('');
 const TextDireccion_estacion = ref('');
-const TextSelectNombre_prov = ref('');
-const TextSelectNombre_mun = ref('');
+const TextSelectNombre_prov = ref<any>('');
+const TextSelectNombre_mun = ref<any>('');
 const TextNit_estacion = ref('');
 const disabledSelectMun = ref(true);
 const TextCuenta_CUC = ref('');
 const TextCuenta_CUP = ref('');
+const TextmBase_moneda = ref('');
 
 // Teléfono: componente y array de números
-const phoneRef = ref(null);
-const phoneNumbers = ref([]); // Aquí guardaremos los teléfonos
+const phoneRef = ref<any>(null);
+const phoneNumbers = ref<string[]>([]); // Aquí guardaremos los teléfonos
 
 // Referencias a los inputs para focus programático
-const textNombre_estacion = ref(null);
-const textCodigo_estacion = ref(null);
-const textDireccion_estacion = ref(null);
-const textSelectNombre_prov = ref(null);
-const textSelectNombre_mun = ref(null);
-const textNit_estacion = ref(null);
-const textCuenta_CUC = ref(null);
-const textCuenta_CUP = ref(null);
+const textCodigo_estacion = ref<any>(null);
+const textCuenta_CUC = ref<any>(null);
+const textCuenta_CUP = ref<any>(null);
 
 // Estado del botón guardar
-const disabledBtnSave = ref(STRINGS.desabilitar);
+const disabledBtnSave = ref(UI.disabledClass);
 
 // Opciones de los selectores (provincias y municipios)
-const optionsProvince = ref([]);
-const optionsMunicipio = ref([]);
+const optionsProvince = ref<SelectOption[]>([]);
+const optionsMunicipio = ref<SelectOption[]>([]);
 
 /* =================================================== */
 /*  ===== WATCHERS ===== */
@@ -504,16 +479,27 @@ const optionsMunicipio = ref([]);
  * Carga los municipios correspondientes y limpia el municipio seleccionado
  * Si la provincia no tiene municipios, deshabilita el select de municipios
  */
-watch(TextSelectNombre_prov, async (newVal) => {
-  if (newVal.label) {
-    const result = await getNomenclator.loadMunicipiosByProvincia(newVal, true);
+watch(TextSelectNombre_prov, async (newVal: any) => {
+  if (newVal?.label) {
+    try {
+      const municipios = await CatalogoService.getMunicipios(String(newVal.value ?? ''));
 
-    if (result === false) {
+      if (!municipios.length) {
+        notify_warning(STRINGS.noMunicipalities + ' ' + newVal.label);
+        disabledSelectMun.value = true;
+        TextSelectNombre_mun.value = '';
+      } else {
+        optionsMunicipio.value = municipios.map((municipio) => ({
+          label: municipio.nombre,
+          value: municipio.id ?? municipio._id ?? '',
+        }));
+        disabledSelectMun.value = false;
+      }
+    } catch (error) {
+      console.error('Error al cargar municipios:', error);
       disabledSelectMun.value = true;
+      optionsMunicipio.value = [];
       TextSelectNombre_mun.value = '';
-    } else {
-      optionsMunicipio.value = result;
-      disabledSelectMun.value = false;
     }
   }
   checkStatusInputs();

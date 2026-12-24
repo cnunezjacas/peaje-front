@@ -4,102 +4,96 @@
       clickable
       :header-inset-level="item.level"
       :content-inset-level="item.level"
-      switch-toggle-side
-      dense-toggle
-      expand-separator
       :active="isActiveItem(item)"
       :class="activeClassList"
+      :style="indentStyle"
       @click="handleItemClick"
       v-ripple
-      :style="getIndentStyle"
     >
       <q-item-section avatar>
         <q-icon :name="item.icon" size="20px" />
       </q-item-section>
       <q-item-section>
-        <div class="flex justify-between">
+        <div class="flex justify-between items-center">
           {{ item.label }}
-          <!-- Mostrar icono de expandir si tiene hijos -->
+          <!-- Icono de expandir si tiene hijos -->
           <q-icon
             v-if="hasChildren"
             :name="isExpanded ? 'expand_less' : 'expand_more'"
+            class="menu-expand-icon"
             @click.stop="toggleExpand"
-            style="cursor: pointer"
           />
         </div>
       </q-item-section>
     </q-item>
-    <!-- Renderizar hijos recursivamente -->
-    <transition name="accordion">
-      <q-list v-if="hasChildren && isExpanded" class="collapse-list">
-        <MenuItems
-          v-for="child in item.children"
-          :key="child.id"
-          :item="child"
-          @item-clicked="forwardItemClick"
-          :nav-link-on="navLinkOn"
-        />
-      </q-list>
-    </transition>
+
+    <!-- Hijos con animación fluida de altura -->
+    <div
+      v-if="hasChildren"
+      class="menu-children"
+      :class="{ 'menu-children--open': isExpanded }"
+      :aria-hidden="!isExpanded"
+    >
+      <div class="menu-children__inner">
+        <q-list>
+          <MenuItems
+            v-for="child in item.children"
+            :key="child.id"
+            :item="child"
+            :nav-link-on="navLinkOn"
+            @item-clicked="forwardItemClick"
+          />
+        </q-list>
+      </div>
+    </div>
   </div>
-  <!-- <gestGlobal ref="gestGlobalRef" style="display: none" /> -->
 </template>
 
-<script setup>
-import { defineEmits, defineProps, ref, computed } from 'vue';
+<script setup lang="ts">
+import { ref, computed, watch } from 'vue';
 import { useRoute } from 'vue-router';
-// import gestGlobal from 'viewsManage/gest_global.vue'
-import MenuItems from './MenuItems.vue'; // referencia recursiva
+import MenuItems from './MenuItems.vue';
+import type { MenuItem } from 'src/types/menu';
 
-//const router = useRouter()
 const route = useRoute();
-// const gestGlobalRef = ref(null)
 
-// Props
-const props = defineProps({
-  item: {
-    type: Object,
-    required: true,
+const props = withDefaults(
+  defineProps<{
+    item: MenuItem;
+    navLinkOn?: boolean;
+  }>(),
+  {
+    navLinkOn: false,
   },
-  navLinkOn: { type: Boolean, default: false }, // ✅ Booleano
-});
+);
 
-// 🔥 Computed para clases condicionales - VERSIÓN ROBUSTA
-const activeClassList = computed(() => {
-  const classes = [];
+const emit = defineEmits<{ 'item-clicked': [item: MenuItem] }>();
 
-  // 🔍 Debug del valor real
-  const navLinkValue = props.navLinkOn;
-
-  // Normalizar: convertir string "true"/"false" a booleano
-  const isNavLinkOn = navLinkValue === true || navLinkValue === 'true';
-
-  // Clase base según estado activo
-  if (isActiveItem(props.item)) {
-    classes.push(isNavLinkOn ? 'aside-menu-link' : 'simple-menu-link');
-  } else {
-    // Item no activo: también aplicar clase base
-    classes.push(isNavLinkOn ? 'aside-menu-item' : 'simple-menu-item');
-  }
-
-  return classes;
-});
-
-// Emite evento cuando un item es clickeado
-const emit = defineEmits(['item-clicked']);
-
-const hasChildren = computed(() => props.item.children && props.item.children.length > 0);
+const hasChildren = computed(() => !!props.item.children && props.item.children.length > 0);
 const isExpanded = ref(false);
 
-// Gestionar estado de expansión
+const isActiveItem = (item: MenuItem) => route.path === '/' + item.id;
+
+/** Indica si alguno de los hijos (a cualquier nivel) es la ruta actual. */
+const hasActiveChild = (item: MenuItem): boolean =>
+  (item.children ?? []).some(
+    (child) => (!!child.id && isActiveItem(child)) || hasActiveChild(child),
+  );
+
+const activeClassList = computed(() => {
+  const isNavLinkOn = props.navLinkOn === true || String(props.navLinkOn) === 'true';
+
+  if (isActiveItem(props.item)) {
+    return isNavLinkOn ? 'aside-menu-link' : 'simple-menu-link';
+  }
+
+  return isNavLinkOn ? 'aside-menu-item' : 'simple-menu-item';
+});
+
 const toggleExpand = () => {
   isExpanded.value = !isExpanded.value;
 };
 
-// Función para determinar si un item está activo
-const isActiveItem = (item) => route.path === '/' + item.id;
-
-// Cuando se hace clic en un elemento
 const handleItemClick = () => {
   if (hasChildren.value) {
     toggleExpand();
@@ -107,16 +101,50 @@ const handleItemClick = () => {
   emit('item-clicked', props.item);
 };
 
-// Para propagar el evento a componentes padres
-const forwardItemClick = (childItem) => {
+const forwardItemClick = (childItem: MenuItem) => {
   emit('item-clicked', childItem);
 };
 
-const getIndentStyle = computed(() => {
-  // Calculamos el padding-left en función del nivel
-  const indentationPx = 15; // cantidad de px por nivel
-  return {
-    paddingLeft: `${(props.item.level || 1 - 1) * indentationPx}px`,
-  };
-});
+// Abre el grupo si la ruta activa está dentro; no cierra lo que el usuario abrió.
+watch(
+  () => route.path,
+  () => {
+    if (hasChildren.value && hasActiveChild(props.item)) {
+      isExpanded.value = true;
+    }
+  },
+  { immediate: true },
+);
+
+const indentStyle = computed(() => ({
+  paddingLeft: `${(props.item.level || 0) * 15}px`,
+}));
 </script>
+
+<style scoped>
+.menu-expand-icon {
+  cursor: pointer;
+}
+
+.menu-children {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.22s ease;
+}
+
+.menu-children--open {
+  grid-template-rows: 1fr;
+}
+
+.menu-children__inner {
+  min-height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  transition: visibility 0s linear 0.22s;
+}
+
+.menu-children--open .menu-children__inner {
+  visibility: visible;
+  transition-delay: 0s;
+}
+</style>

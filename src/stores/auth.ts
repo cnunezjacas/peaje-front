@@ -1,23 +1,42 @@
 import { defineStore } from 'pinia';
+import type { AuthUser } from 'src/types/auth';
+import { tokenStorage } from 'src/utils/tokenStorage';
+import { hasAnyRole } from 'src/utils/permissions';
+
+interface AuthState {
+  isAuthenticated: boolean;
+  user: AuthUser | null;
+  access_token: string | null;
+  refresh_token: string | null;
+}
 
 export const useAuthStore = defineStore('auth', {
-  state: () => ({
+  state: (): AuthState => ({
     isAuthenticated: false,
-    user: null as null | { id: number; name: string; username: string },
-    access_token: null as null | string,
-    refresh_token: null as null | string,
+    user: null,
+    access_token: null,
+    refresh_token: null,
   }),
+
+  getters: {
+    roles: (state): string[] => state.user?.roles ?? [],
+    hasRole(): (role: string) => boolean {
+      return (role: string): boolean => this.roles.includes(role);
+    },
+    hasAnyRole(): (roles: readonly string[] | undefined) => boolean {
+      return (roles: readonly string[] | undefined): boolean => hasAnyRole(roles, this.roles);
+    },
+  },
 
   actions: {
     login(access_token: string, refresh_token: string) {
       this.isAuthenticated = true;
       this.access_token = access_token;
       this.refresh_token = refresh_token;
-      localStorage.setItem('access_token', access_token);
-      localStorage.setItem('refresh_token', refresh_token);
+      tokenStorage.saveTokens(access_token, refresh_token);
     },
 
-    setUser(user: { id: number; name: string; username: string }) {
+    setUser(user: AuthUser) {
       this.user = user;
     },
 
@@ -26,13 +45,12 @@ export const useAuthStore = defineStore('auth', {
       this.access_token = null;
       this.refresh_token = null;
       this.user = null;
-      localStorage.removeItem('access_token');
-      localStorage.removeItem('refresh_token');
+      tokenStorage.clearTokens();
     },
 
     checkAuth() {
-      const access_token = localStorage.getItem('access_token');
-      const refresh_token = localStorage.getItem('refresh_token');
+      const access_token = tokenStorage.getAccessToken();
+      const refresh_token = tokenStorage.getRefreshToken();
       if (access_token && refresh_token) {
         this.isAuthenticated = true;
         this.access_token = access_token;

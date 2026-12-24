@@ -68,7 +68,7 @@
                 color="blue-8"
                 :rules="validaciones_generales.rulesOnlyNumbers"
                 type="number"
-                :label="STRINGS.tasa_de_peajes"
+                :label="STRINGS.tollRate"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -104,43 +104,39 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /* Importaciones */
 import { ref, watch } from 'vue';
-import { STRINGS } from 'utils/string.js';
-import { useApi } from 'src/composables/useApi';
-import { expRegulares } from 'src/utils/expresiones_regulares.js';
-import CheckField from 'src/utils/utils_axios/nomencladores/CheckField.js';
-import validaciones_generales from 'src/utils/validaciones_generales';
-import { useNotify } from 'src/utils/notify/notify.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
+import { expRegulares } from 'src/utils/expresionesRegulares';
+import validaciones_generales from 'src/utils/validacionesGenerales';
+import { useNotify } from 'src/utils/notify/notify';
+import { VehiculoService } from 'src/services/manage/vehiculo.service';
 
 /* =================================================== */
 /*  ===== DECLARACIONES ===== */
 /* =================================================== */
-const { notify_success, notify_error } = useNotify();
-const { fetchData, postData } = useApi();
+const { notify_success, notify_error, notify_warning } = useNotify();
 
 const emit = defineEmits(['ActualizarTabla']);
 
+const openModal = () => {
+  notify_warning('Implementar');
+};
+
 /* función para verificar si un valor existe en la API */
 const CheckCode = async () => {
-  const url = STRINGS.urlApiVehiculo;
-  const result = await CheckField(
-    url,
-    STRINGS.codigoBD,
-    String(TextCodigo_vehiculo.value),
-    fetchData,
-  );
-  return result;
+  return await VehiculoService.exists(STRINGS.codeField, String(TextCodigo_vehiculo.value));
 };
 
 /*Funcion de procesado de Datos*/
 const SendData = async () => {
-  if (checkStatusInputs() != STRINGS.desabilitar) {
+  if (checkStatusInputs() != UI.disabledClass) {
     // Verificar si el código ya existe
     if (await CheckCode()) {
       // Mostrar mensaje de error o alertar al usuario
-      notify_error(STRINGS.codigoRepetido);
+      notify_error(STRINGS.duplicateCode);
       return textCodigo_vehiculo.value.focus();
     } else {
       const newItem = {
@@ -151,9 +147,7 @@ const SendData = async () => {
       };
 
       try {
-        const { data, error } = await postData(STRINGS.urlApiVehiculo, newItem); // POST /items
-
-        if (!data && error) return notify_error(`${STRINGS.errorAdd} ${STRINGS.vehicle}`);
+        await VehiculoService.create(newItem);
 
         // Mostrar alerta positiva de éxito
         notify_success(`${STRINGS.vehicle} ${STRINGS.successAdd}`);
@@ -199,7 +193,7 @@ const InputRegularExpressions = () => {
 //Función para comprobar los campos y habilitar botón GUARDAR
 const checkStatusInputs = () => {
   const isValid = InputEmpty() && InputRegularExpressions();
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  disabledBtnSave.value = isValid ? '' : UI.disabledClass;
   return disabledBtnSave.value;
 };
 
@@ -210,26 +204,26 @@ const Reset = () => {
   TextCodigo_vehiculo.value = '';
   TextTasaDePeaje_vehiculo.value = '';
   TextNomenclador_vehiculo.value = '';
-  disabledBtnSave.value = STRINGS.desabilitar;
+  disabledBtnSave.value = UI.disabledClass;
 };
 
 /* Variables del dialogo */
 const dialog = ref(false);
-const backdropFilter = ref(null);
-const list = STRINGS.OpacityDialog;
+const backdropFilter = ref<string | undefined>();
+const list = UI.dialogBackdrop;
 
 //V-model
-const TextCodigo_vehiculo = ref('');
-const TextNombre_vehiculo = ref('');
-const TextTasaDePeaje_vehiculo = ref('');
-const TextNomenclador_vehiculo = ref(null);
+const TextCodigo_vehiculo = ref<any>('');
+const TextNombre_vehiculo = ref<any>('');
+const TextTasaDePeaje_vehiculo = ref<any>('');
+const TextNomenclador_vehiculo = ref<any>(null);
 const options = [1, 2, 3, 4];
 
 /* Referencia del campo key */
-const textCodigo_vehiculo = ref(null);
+const textCodigo_vehiculo = ref<any>(null);
 
 /* Referencia del botón de enviar datos */
-const disabledBtnSave = ref(STRINGS.desabilitar);
+const disabledBtnSave = ref(UI.disabledClass);
 
 /* ("observador") que permite reaccionar a cambios en datos específicos del/los componente/s */
 watch(TextNomenclador_vehiculo, () => {

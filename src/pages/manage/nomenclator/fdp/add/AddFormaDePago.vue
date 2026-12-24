@@ -7,7 +7,7 @@
             <q-icon name="note_add" />
           </span>
           <span class="icon-text"
-            >{{ STRINGS.add.toUpperCase() }} - {{ STRINGS.method_of_payment.toUpperCase() }}</span
+            >{{ STRINGS.add.toUpperCase() }} - {{ STRINGS.paymentMethod.toUpperCase() }}</span
           >
         </q-card-section>
 
@@ -20,7 +20,7 @@
                 color="blue-8"
                 :rules="validaciones_generales.rulesNoEmpty"
                 type="text"
-                :label="STRINGS.descripcion"
+                :label="STRINGS.description"
                 @keyup="checkStatusInputs"
               />
             </div>
@@ -31,7 +31,7 @@
                 :options="options"
                 :rules="validaciones_generales.rulesNoEmpty"
                 color="blue-8"
-                :label="STRINGS.nomenclador_formas_pago"
+                :label="STRINGS.nomenclator"
                 @update:model-value="checkStatusInputs"
               >
                 <template v-slot:append>
@@ -43,8 +43,8 @@
 
           <div class="row flex justify-between q-mt-md">
             <div class="col-12">
-              <p>{{ STRINGS.detalles_formas_pago }}:</p>
-              <div class="bg-grey-4">
+              <p>{{ STRINGS.details }}:</p>
+              <div class="app-surface-alt">
                 <q-input
                   ref="textDetalles_fdp"
                   v-model="TextDetalles_fdp"
@@ -87,7 +87,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 /**
  * @module AddFormaDePago
  * @description Componente de diálogo para crear nuevas formas de pago
@@ -95,16 +95,16 @@
  */
 
 import { ref, watch } from 'vue';
-import { STRINGS } from 'utils/string.js';
-import { useApi } from 'src/composables/useApi';
-import validaciones_generales from 'src/utils/validaciones_generales';
-import { useNotify } from 'src/utils/notify/notify.js';
+import { STRINGS } from 'src/utils/strings';
+import { UI } from 'src/config/ui';
+import validaciones_generales from 'src/utils/validacionesGenerales';
+import { useNotify } from 'src/utils/notify/notify';
+import { FormaDePagoService } from 'src/services/manage/formaDePago.service';
 
 /* =================================================== */
 /*  ===== DECLARACIONES Y COMPOSABLES ===== */
 /* =================================================== */
 const { notify_success, notify_warning, notify_error } = useNotify();
-const { postData } = useApi();
 
 const emit = defineEmits(['ActualizarTabla']);
 
@@ -122,7 +122,7 @@ const openModal = () => {
  * Emite evento 'ActualizarTabla' para refrescar la lista tras operación exitosa
  */
 const SendData = async () => {
-  if (checkStatusInputs() != STRINGS.desabilitar) {
+  if (checkStatusInputs() != UI.disabledClass) {
     const newItem = {
       descripcion: TextDescripcion_fdp.value.toUpperCase(),
       nomenclador: Number(TextNomenclador_fdp.value),
@@ -130,16 +130,14 @@ const SendData = async () => {
     };
 
     try {
-      const { data, error } = await postData(STRINGS.urlApiFormaDePago, newItem);
-
-      if (!data && error) return notify_error(`${STRINGS.errorAdd} ${STRINGS.method_of_payment}`);
+      await FormaDePagoService.create(newItem);
 
       emit('ActualizarTabla', true);
-      notify_success(`${STRINGS.method_of_payment} ${STRINGS.successAdd}`);
+      notify_success(`${STRINGS.paymentMethod} ${STRINGS.successAdd}`);
       Reset();
     } catch (error) {
-      console.error(`Error al crear item ${STRINGS.method_of_payment}:`, error);
-      notify_error(`${STRINGS.errorAdd} ${STRINGS.method_of_payment}`);
+      console.error(`Error al crear item ${STRINGS.paymentMethod}:`, error);
+      notify_error(`${STRINGS.errorAdd} ${STRINGS.paymentMethod}`);
     }
   }
 };
@@ -164,11 +162,11 @@ const InputEmpty = () => {
 /**
  * Verifica el estado completo del formulario y habilita/deshabilita el botón guardar
  * El botón se habilita solo cuando los campos obligatorios están completos
- * @returns {string} cadena vacía si es válido, o STRINGS.desabilitar si no lo es
+ * @returns {string} cadena vacía si es válido, o UI.disabledClass si no lo es
  */
 const checkStatusInputs = () => {
   const isValid = InputEmpty();
-  disabledBtnSave.value = isValid ? '' : STRINGS.desabilitar;
+  disabledBtnSave.value = isValid ? '' : UI.disabledClass;
   return disabledBtnSave.value;
 };
 
@@ -181,7 +179,7 @@ const Reset = () => {
   TextDescripcion_fdp.value = '';
   TextNomenclador_fdp.value = '';
   TextDetalles_fdp.value = '';
-  disabledBtnSave.value = STRINGS.desabilitar;
+  disabledBtnSave.value = UI.disabledClass;
 };
 
 /* =================================================== */
@@ -190,13 +188,13 @@ const Reset = () => {
 
 // Configuración del diálogo
 const dialog = ref(false);
-const backdropFilter = ref(null);
-const list = STRINGS.OpacityDialog;
+const backdropFilter = ref<string | undefined>();
+const list = UI.dialogBackdrop;
 
 // Campos del formulario (v-model)
-const TextDescripcion_fdp = ref('');
-const TextNomenclador_fdp = ref('');
-const TextDetalles_fdp = ref('');
+const TextDescripcion_fdp = ref<any>('');
+const TextNomenclador_fdp = ref<any>('');
+const TextDetalles_fdp = ref<any>('');
 
 /**
  * TODO: Cargar opciones reales desde API de nomencladores
@@ -204,12 +202,9 @@ const TextDetalles_fdp = ref('');
 const options = [1, 2, 3, 4];
 
 // Referencias a los inputs (no utilizadas actualmente, reservadas para focus programático)
-const textDescripcion_fdp = ref(null);
-const textNomenclador_fdp = ref(null);
-const textDetalles_fdp = ref(null);
 
 // Estado del botón guardar
-const disabledBtnSave = ref(STRINGS.desabilitar);
+const disabledBtnSave = ref(UI.disabledClass);
 
 /**
  * Watch que reacciona a cambios en el select de nomenclador
