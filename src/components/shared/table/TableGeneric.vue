@@ -24,7 +24,7 @@
       :no-data-label="props.noDataLabel"
       :row-key="props.rowKey"
       :separator="props.separator"
-      selection="single"
+      selection="multiple"
       :selected-rows-label="customSelectedLabel"
       v-model:selected="selectedRows"
       @update:selected="onSelectedRowsChange"
@@ -48,7 +48,7 @@
  * basado en q-table de Quasar. Incluye:
  * - Breadcrumbs automáticos basados en la ruta
  * - Esqueleto de carga
- * - Selección única de filas con emisión de eventos
+ * - Selección múltiple de filas con emisión de eventos
  * - Scroll virtual para grandes volúmenes de datos
  * - Encabezado sticky con diseño personalizado
  */
@@ -103,12 +103,12 @@ const props = withDefaults(defineProps<Props>(), {
 
 /**
  * Eventos emitidos al componente padre
- * - seleccionado: envía la fila seleccionada o null
+ * - seleccionado: envía las filas seleccionadas (arreglo vacío si no hay)
  * - onBlockTabs: indica si deben bloquearse/desbloquearse los tabs de acción
  * - request: solicita una página al padre en modo servidor
  */
 const emit = defineEmits<{
-  seleccionado: [row: any | null];
+  seleccionado: [rows: any[]];
   onBlockTabs: [blocked: boolean];
   request: [request: { page: number; rowsPerPage: number }];
 }>();
@@ -158,7 +158,7 @@ const onRequest = (requestProp: TableRequest) => {
   if (changed) {
     selectedRows.value = [];
     EnableItemsTabs.value = true;
-    emit('seleccionado', null);
+    emit('seleccionado', []);
     emit('onBlockTabs', true);
   }
 
@@ -199,15 +199,9 @@ const customSelectedLabel = (count: number): string => {
  * @param newSelected - Array con las filas actualmente seleccionadas
  */
 const onSelectedRowsChange = (newSelected: readonly any[]) => {
-  if (newSelected.length > 0) {
-    emit('seleccionado', newSelected[0]);
-    EnableItemsTabs.value = false;
-    emit('onBlockTabs', EnableItemsTabs.value);
-  } else {
-    emit('seleccionado', null);
-    EnableItemsTabs.value = true;
-    emit('onBlockTabs', EnableItemsTabs.value);
-  }
+  EnableItemsTabs.value = newSelected.length === 0;
+  emit('seleccionado', [...newSelected]);
+  emit('onBlockTabs', EnableItemsTabs.value);
 };
 
 /**

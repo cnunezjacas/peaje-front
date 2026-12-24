@@ -6,9 +6,10 @@
           <span class="icon-text q-mx-sm">
             <q-icon name="delete" />
           </span>
-          <span class="icon-text"
-            >{{ STRINGS.delete.toUpperCase() }} - {{ CategoryItemDelete.toUpperCase() }}</span
-          >
+          <span class="icon-text">
+            {{ STRINGS.delete.toUpperCase() }} - {{ CategoryItemDelete.toUpperCase() }}
+            <template v-if="rowsToDelete.length > 1">({{ rowsToDelete.length }})</template>
+          </span>
         </q-card-section>
 
         <q-card-section>
@@ -18,9 +19,11 @@
             </div>
 
             <div class="col-12 text-center q-pt-md">
-              <!-- OPTIMIZACIÓN: Como UtilsDelete ya devuelve el texto correcto,
-                   ya no necesitamos el fallback a siglasItemDelete -->
-              <p>{{ titleContent }} {{ CategoryItemDelete }}: {{ nameItemDelete }} ?</p>
+              <p v-if="rowsToDelete.length > 1">{{ STRINGS.deleteMultipleConfirm }}</p>
+              <p v-else>{{ titleContent }} {{ CategoryItemDelete }}: {{ nameItemDelete }} ?</p>
+              <p v-if="rowsToDelete.length > 1" class="text-caption text-grey-7">
+                {{ rowsToDelete.length }} {{ STRINGS.selectedItems }}
+              </p>
             </div>
 
             <div class="col-12 text-center no-margin no-padding" v-if="ShowIfChildNodesToDelete">
@@ -69,7 +72,7 @@ import imports from 'src/utils/imports';
 import { useNotify } from 'src/utils/notify/notify';
 import { UtilsDelete } from 'src/utils/utilsDelete';
 import { CatalogoService } from 'src/services/nomenclador/catalogo.service';
-import { deleteResource } from 'src/services/manage/deleteResource.service';
+import { deleteManyResources } from 'src/services/manage/deleteResource.service';
 
 /* =================================================== */
 /*  ===== DECLARACIONES Y COMPOSABLES ===== */
@@ -79,20 +82,38 @@ const { notify_success, notify_error } = useNotify();
 const emit = defineEmits<{ ActualizarTabla: [value: boolean] }>();
 
 /**
- * Ejecuta la eliminación del elemento en la base de datos según su categoría
- * Emite el evento 'ActualizarTabla' para refrescar la vista tras la operación
+ * Ejecuta la eliminación de uno o varios elementos seleccionados según su categoría.
+ * Emite el evento 'ActualizarTabla' para refrescar la vista tras la operación.
  */
 const DeleteItem = async () => {
-  try {
-    const deleted = await deleteResource(AutenticCategoryItemDelete.value, idDelete.value);
+  const category = AutenticCategoryItemDelete.value;
+  const ids = rowsToDelete.value
+    .map((row) => String(row.id ?? row._id ?? ''))
+    .filter((id) => id !== '');
 
-    if (!deleted) {
+  if (ids.length === 0) {
+    notify_error(STRINGS.errorDelete);
+    Reset();
+    return;
+  }
+
+  try {
+    const result = await deleteManyResources(category, ids);
+
+    if (result.unsupported) {
       notify_error('Módulo no soportado para eliminación');
-      return Reset();
+      Reset();
+      return;
     }
 
-    notify_success(STRINGS.successDelete);
-    emit('ActualizarTabla', true);
+    if (result.deleted > 0) {
+      notify_success(ids.length > 1 ? STRINGS.deleteMultipleSuccess : STRINGS.successDelete);
+      emit('ActualizarTabla', true);
+    }
+
+    if (result.failed > 0) {
+      notify_error(STRINGS.deletePartialError);
+    }
   } catch (error) {
     console.error('Error al eliminar el elemento:', error);
     notify_error(STRINGS.errorDelete);
@@ -103,24 +124,30 @@ const DeleteItem = async () => {
 
 /**
  * Prepara y muestra el diálogo de confirmación de eliminación
- * @param row - Objeto completo de la fila seleccionada en la tabla
+ * @param selection - Fila o filas seleccionadas en la tabla
  * @param path - Segmentos de la ruta actual
  */
-const getUpDialogDelete = async (row: Record<string, any>, path: string[]) => {
-  // Extraer ID y segmentos de ruta
-  idDelete.value = row.id;
-  Ruta.value = path;
-  CategoryItemDelete.value = Ruta.value[1] ?? '';
-  AutenticCategoryItemDelete.value = Ruta.value[1] ?? '';
+const getUpDialogDelete = async (
+  selection: Record<string, any> | Record<string, any>[],
+  path: string[],
+) => {
+  const selectedRows = (Array.isArray(selection) ? selection : [selection]).filter(
+    (row) => row != null,
+  );
+  const firstRow = selectedRows[0];
+  if (!firstRow) return;
 
-  //Se toma el objeto 'row' para cualquier uso en el resto de funciones
-  rows.value = row;
+  rowsToDelete.value = selectedRows;
+
+  const category = path[1] ?? '';
+  CategoryItemDelete.value = category;
+  AutenticCategoryItemDelete.value = category;
 
   // Usar utilidad para extraer dinámicamente el nombre o siglas a mostrar según la categoría
-  nameItemDelete.value = UtilsDelete(CategoryItemDelete.value, row);
+  nameItemDelete.value = UtilsDelete(category, firstRow);
 
   // Formatear el nombre de la categoría para mostrar en el título (ej: 'provincia' -> 'Provincia')
-  CategoryItemDelete.value = imports.JoinCamelCase(CategoryItemDelete.value);
+  CategoryItemDelete.value = imports.JoinCamelCase(category);
 
   // Determinar artículo femenino o masculino para la pregunta de confirmación
   const gestFemale = imports.getGestFemale();
@@ -137,16 +164,24 @@ const getUpDialogDelete = async (row: Record<string, any>, path: string[]) => {
 };
 
 /**
- * Busca elementos hijos relacionados con el elemento a eliminar
- * Advierte al usuario sobre posibles eliminaciones en cascada
+ * Busca elementos hijos relacionados con los elementos a eliminar.
+ * Advierte al usuario sobre posibles eliminaciones en cascada.
  */
 const SearchChildNodesToDelete = async (): Promise<boolean> => {
   switch (AutenticCategoryItemDelete.value) {
     //Caso Provincia
     case STRINGS.provinceKey: {
       try {
-        const municipios = await CatalogoService.getMunicipios(idDelete.value);
-        elementChildrenDelete.value = municipios.length !== 0;
+        for (const row of rowsToDelete.value) {
+          const id = String(row.id ?? row._id ?? '');
+          if (!id) continue;
+          const municipios = await CatalogoService.getMunicipios(id);
+          if (municipios.length !== 0) {
+            elementChildrenDelete.value = true;
+            return true;
+          }
+        }
+        elementChildrenDelete.value = false;
       } catch (error) {
         console.error('Error al cargar municipios:', error);
         notify_error(STRINGS.tablesLoadError);
@@ -178,13 +213,11 @@ const backdropFilter = ref<string | undefined>();
 
 /* v-model */
 const nameItemDelete = ref('');
-const idDelete = ref('');
-const Ruta = ref<string[]>([]);
 const titleContent = ref('');
 const CategoryItemDelete = ref('');
 const AutenticCategoryItemDelete = ref('');
 const elementChildrenDelete = ref(false);
-const rows = ref<Record<string, any>>({});
+const rowsToDelete = ref<Record<string, any>[]>([]);
 const ShowIfChildNodesToDelete = ref(false);
 
 /* Método para exponer funciones al componente Padre */

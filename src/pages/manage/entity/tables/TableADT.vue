@@ -32,7 +32,7 @@
       :no-data-label="STRINGS.noDataAvailable"
       row-key="_id"
       :separator="separator"
-      selection="single"
+      selection="multiple"
       v-model:selected="selectedRows"
       @update:selected="onSelectedRowsChange"
     />
@@ -117,12 +117,9 @@ const EnableItemsTabs = ref(true);
 
 // Manejador de selección
 const onSelectedRowsChange = (newSelected: readonly any[]) => {
-  if (newSelected.length > 0) {
-    emit('seleccionado', newSelected.length > 0 ? newSelected[0] : null);
-    emit('onBlockTabs', (EnableItemsTabs.value = false));
-  } else {
-    emit('onBlockTabs', (EnableItemsTabs.value = true));
-  }
+  EnableItemsTabs.value = newSelected.length === 0;
+  emit('seleccionado', [...newSelected]);
+  emit('onBlockTabs', EnableItemsTabs.value);
 };
 
 /*const UpdateTable = async () => {

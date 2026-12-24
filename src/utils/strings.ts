@@ -205,6 +205,10 @@ export const STRINGS = {
   tablesLoadError: 'Problemas al intentar cargar las tablas. Por favor, intenta nuevamente.',
   deleteConfirmMasculine: '¿Está seguro de eliminar el ',
   deleteConfirmFeminine: '¿Está seguro de eliminar la ',
+  deleteMultipleConfirm: '¿Está seguro de eliminar los elementos seleccionados?',
+  deleteMultipleSuccess: 'Elementos eliminados con éxito',
+  deletePartialError: 'Algunos elementos no se pudieron eliminar',
+  selectedItems: 'elementos seleccionados',
 
   // ===== Validaciones de formularios =====
   inputEmpty: 'El campo no puede estar vacío',

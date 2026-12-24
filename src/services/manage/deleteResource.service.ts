@@ -56,3 +56,36 @@ export async function deleteResource(category: string, id: string): Promise<bool
   await service.remove(id);
   return true;
 }
+
+export interface DeleteManyResult {
+  deleted: number;
+  failed: number;
+  unsupported: boolean;
+}
+
+/**
+ * Elimina varios recursos de una categoría. Continúa aunque falle alguno
+ * y devuelve cuántos se eliminaron y cuántos fallaron.
+ */
+export async function deleteManyResources(
+  category: string,
+  ids: string[],
+): Promise<DeleteManyResult> {
+  const service = DELETE_SERVICES[category];
+  if (!service) return { deleted: 0, failed: ids.length, unsupported: true };
+
+  let deleted = 0;
+  let failed = 0;
+
+  for (const id of ids) {
+    try {
+      await service.remove(id);
+      deleted += 1;
+    } catch (error) {
+      failed += 1;
+      console.error(`Error al eliminar ${category}/${id}:`, error);
+    }
+  }
+
+  return { deleted, failed, unsupported: false };
+}

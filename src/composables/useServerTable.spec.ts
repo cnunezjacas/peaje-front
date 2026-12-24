@@ -106,17 +106,32 @@ describe('useServerTable', () => {
     expect(list).toHaveBeenCalledWith({ page: 3, limit: 20, search: undefined });
   });
 
-  it('emite onSelected con la fila o null', () => {
+  it('emite onSelected con las filas seleccionadas o lista vacía', () => {
     const list = createList();
     const { table, emitted } = mountTable(list);
 
-    table.DataSelected({ id: '9' });
+    table.DataSelected([{ id: '9' }, { id: '10' }]);
     table.DataSelected(null);
+    table.DataSelected([{ id: '' }]);
 
     expect(emitted).toEqual([
-      ['onSelected', { id: '9' }],
-      ['onSelected', null],
+      ['onSelected', [{ id: '9' }, { id: '10' }]],
+      ['onSelected', []],
+      ['onSelected', []],
     ]);
+  });
+
+  it('UpdateTable limpia la selección y avisa al padre', async () => {
+    const list = createList();
+    const { table, emitted } = mountTable(list);
+    await flushPromises();
+    emitted.length = 0;
+
+    table.tableGeneric.value = { selectedRows: [{ id: '1' }] };
+    await table.UpdateTable();
+
+    expect(table.tableGeneric.value.selectedRows).toEqual([]);
+    expect(emitted).toContainEqual(['onSelected', []]);
   });
 
   it('getAllRows pide todas las filas con el total actual', async () => {

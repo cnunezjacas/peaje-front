@@ -7,6 +7,7 @@ import { getDetailsConfig } from 'src/config/detailsConfig';
 import { getPath } from 'src/utils/utilsRoutes/utilsRoutes';
 import { useTableExport } from 'src/composables/useTableExport';
 import type { TabsGroupConfig, TabsItemConfig } from 'src/types/tabs';
+import { getSelectionTabState, normalizeSelectionRows } from 'src/utils/selection';
 
 type ComponentKind = 'add' | 'update' | 'table';
 
@@ -21,16 +22,19 @@ export function useTabsManager(config: TabsGroupConfig) {
 
   const tab = ref('');
   const TextSearch = ref('');
-  const objectSelected = ref<any>({});
+  const objectSelected = ref<{ row?: any; rows?: any[] }>({});
   const detailsDialog = ref<any>(null);
   const detailsDialogOpen = ref(false);
   const detailsConfig = ref<any>({});
   const deleteDialog = ref<any>(null);
 
-  const disabledEdit = ref('text-xs text-bold disabled');
-  const disabledDelete = ref('text-xs text-bold disabled');
-  const disabledDetails = ref('text-xs text-bold disabled');
-  const disabledUpdate = ref('text-xs text-bold');
+  const enabledTabClass = 'text-xs text-bold';
+  const disabledTabClass = `${enabledTabClass} ${UI.disabledClass}`;
+
+  const disabledEdit = ref(disabledTabClass);
+  const disabledDelete = ref(disabledTabClass);
+  const disabledDetails = ref(disabledTabClass);
+  const disabledUpdate = ref(enabledTabClass);
 
   const componentRefs: Record<string, any> = {};
 
@@ -59,29 +63,34 @@ export function useTabsManager(config: TabsGroupConfig) {
 
   const isActive = (item: TabsItemConfig) => activeItem.value?.routeKey === item.routeKey;
 
-  const BlockTabs = (value: boolean) => {
-    const style = 'text-xs text-bold';
-    const disabled = 'disabled';
-
-    disabledEdit.value = value ? `${style} ${disabled}` : `${style}`;
-    disabledDelete.value = value ? `${style} ${disabled}` : `${style}`;
-    disabledDetails.value = value ? `${style} ${disabled}` : `${style}`;
+  /**
+   * Ajusta las pestañas según la cantidad de filas seleccionadas:
+   * - 0 filas: Editar, Eliminar y Detalles deshabilitados.
+   * - 1 fila: Editar, Eliminar y Detalles habilitados.
+   * - 2 o más filas: solo Eliminar queda habilitado; Editar y Detalles se bloquean.
+   * Agregar, Exportar (todos los registros) y Actualizar no dependen de la selección.
+   */
+  const applySelection = (rows: any[]) => {
+    const state = getSelectionTabState(rows.length);
+    disabledEdit.value = state.editDisabled ? disabledTabClass : enabledTabClass;
+    disabledDelete.value = state.deleteDisabled ? disabledTabClass : enabledTabClass;
+    disabledDetails.value = state.detailsDisabled ? disabledTabClass : enabledTabClass;
   };
 
-  const RowSelection = (row?: any) => {
-    if (!row) {
-      objectSelected.value = {};
-      BlockTabs(true);
-      return;
-    }
+  /** `true` significa que la tabla quedó sin selección (cambio de página, refresco, etc.). */
+  const BlockTabs = (cleared: boolean) => {
+    if (!cleared) return;
+    objectSelected.value = {};
+    applySelection([]);
+  };
 
-    objectSelected.value.row = row;
+  const RowSelection = (selection?: unknown) => {
+    const rows = normalizeSelectionRows(selection);
 
-    if (objectSelected.value.row != null) {
-      BlockTabs(false);
-    } else {
-      notify_error(STRINGS.selectionError);
-    }
+    objectSelected.value = rows.length
+      ? { rows, row: rows.length === 1 ? rows[0] : undefined }
+      : {};
+    applySelection(rows);
   };
 
   const tableUpdater = (isConfirm = false) => {
@@ -162,7 +171,10 @@ export function useTabsManager(config: TabsGroupConfig) {
       }
       case STRINGS.delete:
         if (!disabledDelete.value.includes(UI.disabledClass)) {
-          deleteDialog.value?.getUpDialogDelete?.(objectSelected.value?.row, getPath(route));
+          deleteDialog.value?.getUpDialogDelete?.(
+            objectSelected.value?.rows ?? [],
+            getPath(route),
+          );
         }
         break;
       case STRINGS.export:

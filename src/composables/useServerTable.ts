@@ -55,12 +55,11 @@ export function useServerTable<T extends { id?: string }>(
     emit('onBlockTabs', !!value);
   };
 
-  const DataSelected = (row: T | null) => {
-    if (row && row.id) {
-      emit('onSelected', row);
-    } else {
-      emit('onSelected', null);
-    }
+  const DataSelected = (rows: T[] | null) => {
+    emit(
+      'onSelected',
+      (rows ?? []).filter((row) => row?.id),
+    );
   };
 
   const onRequest = async (request: { page: number; rowsPerPage: number }) => {
@@ -72,11 +71,13 @@ export function useServerTable<T extends { id?: string }>(
   const UpdateTable = async () => {
     if (tableGeneric.value) tableGeneric.value.selectedRows = [];
     BlockTabs(true);
+    emit('onSelected', []);
     return await InitDataTable();
   };
 
   const EmptySelected = () => {
     if (tableGeneric.value) tableGeneric.value.selectedRows = [];
+    emit('onSelected', []);
   };
 
   const getAllRows = async (): Promise<T[]> => {
@@ -102,7 +103,7 @@ export function useServerTable<T extends { id?: string }>(
     searchTimer = setTimeout(async () => {
       currentPage.value = 1;
       tableGeneric.value?.resetPagination?.();
-      await InitDataTable();
+      await UpdateTable();
     }, 300);
   });
 
