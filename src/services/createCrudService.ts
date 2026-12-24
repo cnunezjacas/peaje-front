@@ -42,15 +42,24 @@ function toNumber(value: unknown, fallback: number): number {
 
 function normalizePage<T>(payload: unknown, query: PageQuery): PageResult<T> {
   const record = asRecord(payload) ?? {};
+  const dataRecord = asRecord(record.data);
   const meta =
-    asRecord(record.meta) ?? asRecord(record.pagination) ?? asRecord(record.data) ?? {};
+    asRecord(record.meta) ??
+    asRecord(record.pagination) ??
+    asRecord(dataRecord?.meta) ??
+    asRecord(dataRecord?.pagination) ??
+    dataRecord ??
+    {};
   const items = pickItems<T>(payload);
 
   return {
     items,
-    total: toNumber(record.total ?? meta.total ?? record.totalItems ?? meta.totalItems, items.length),
-    page: toNumber(record.page ?? meta.page, query.page ?? 1),
-    limit: toNumber(record.limit ?? meta.limit, query.limit ?? 10),
+    total: toNumber(
+      record.total ?? dataRecord?.total ?? meta.total ?? record.totalItems ?? meta.totalItems,
+      items.length,
+    ),
+    page: toNumber(record.page ?? dataRecord?.page ?? meta.page, query.page ?? 1),
+    limit: toNumber(record.limit ?? dataRecord?.limit ?? meta.limit, query.limit ?? 10),
   };
 }
 
