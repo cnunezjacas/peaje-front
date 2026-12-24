@@ -18,6 +18,9 @@ export const STRINGS = {
   help: 'Ayuda',
   logout: 'Cerrar Sección',
   search: 'Buscar...',
+  loading: 'Cargando...',
+  themeLight: 'Tema claro',
+  themeDark: 'Tema oscuro',
 
   // ===== Acciones =====
   add: 'Adicionar',

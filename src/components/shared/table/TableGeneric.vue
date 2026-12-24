@@ -7,10 +7,12 @@
       </div>
     </div>
 
-    <!-- Spinner de carga mientras se obtienen los datos -->
-    <div v-if="props.Loading" class="flex justify-center items-center" style="height: 300px">
-      <q-spinner size="50px" color="blue" />
-    </div>
+    <!-- Esqueleto de carga mientras se obtienen los datos -->
+    <SkeletonTable
+      v-if="props.Loading"
+      :columns="Math.min(Math.max(props.columns.length, 2), 5)"
+      :rows="6"
+    />
 
     <!-- Tabla principal con scroll virtual y selección única -->
     <q-table
@@ -46,7 +48,7 @@
  * @description Componente genérico reutilizable para mostrar tablas de datos
  * basado en q-table de Quasar. Incluye:
  * - Breadcrumbs automáticos basados en la ruta
- * - Spinner de carga
+ * - Esqueleto de carga
  * - Selección única de filas con emisión de eventos
  * - Scroll virtual para grandes volúmenes de datos
  * - Encabezado sticky con diseño personalizado
@@ -54,6 +56,7 @@
 
 import { ref, watch } from 'vue';
 import AutoBreadcrumbs from 'viewsManage/breadcrumbs/AutoBreadcrumbs.vue';
+import SkeletonTable from 'src/components/shared/skeleton/SkeletonTable.vue';
 
 interface TablePagination {
   page: number;

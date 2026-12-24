@@ -7,6 +7,7 @@ import {
 } from 'vue-router';
 import routes from './routes';
 import { useAuthStore } from 'src/stores/auth';
+import { isRouteLoading } from './routeLoading';
 
 /*
  * If not building with SSR mode, you can
@@ -35,6 +36,7 @@ export default defineRouter(function (/* { store, ssrContext } */) {
   });
 
   Router.beforeEach((to, from, next) => {
+    isRouteLoading.value = true;
     const authStore = useAuthStore();
     authStore.checkAuth();
 
@@ -53,6 +55,14 @@ export default defineRouter(function (/* { store, ssrContext } */) {
     } else {
       next();
     }
+  });
+
+  Router.afterEach(() => {
+    isRouteLoading.value = false;
+  });
+
+  Router.onError(() => {
+    isRouteLoading.value = false;
   });
 
   return Router;

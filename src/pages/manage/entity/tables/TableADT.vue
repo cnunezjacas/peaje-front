@@ -16,10 +16,8 @@
         </q-breadcrumbs>
       </div>
     </div>
-    <!-- Mostrar spinner cuando está cargando -->
-    <div v-if="isLoading" class="flex justify-center items-center" style="height: 300px">
-      <q-spinner size="50px" color="blue-8" />
-    </div>
+    <!-- Esqueleto de carga mientras se obtienen los datos -->
+    <SkeletonTable v-if="isLoading" :rows="4" :columns="2" />
     <!-- Mostrar la tabla cuando no está cargando -->
 
     <q-table
@@ -45,6 +43,7 @@
 import { ref, onBeforeMount } from 'vue';
 import type { QTableColumn } from 'quasar';
 import { STRINGS } from 'src/utils/strings';
+import SkeletonTable from 'src/components/shared/skeleton/SkeletonTable.vue';
 //import api from 'src/axios.js'
 import imports from 'src/utils/imports';
 
