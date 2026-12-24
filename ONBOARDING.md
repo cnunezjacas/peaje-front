@@ -17,7 +17,7 @@ Antes de tocar **UNA SOLA LÍNEA** de código, debes leer **COMPLETAMENTE** los 
 ### 2️⃣ FASES_MIGRACION.md
 
 **Qué contiene:** Plan de fases de migración a TypeScript.  
-**Acción requerida:** Identifica qué fase está pendiente (actualmente: **Fase 7 — Módulo Almacén**).
+**Acción requerida:** Identifica qué fase está pendiente (actualmente: **Fase 9 — Calidad y limpieza**).
 
 ### 3️⃣ BEST_PRACTICES_AND_TS_MIGRATION.md
 
@@ -51,9 +51,11 @@ d) **Cualquier duda o riesgo que hayas detectado** al leer la documentación.
 - **Nombre del repo:** `peaje-front`
 - **Propósito:** Fork dedicado **exclusivamente** al refactor y migración a TypeScript.
 - **Repositorio original:** `vialidad-peaje` (NO debe ser tocado durante este refactor).
-- **Estado actual:** El agente anterior (Buffy) completó las **Fases 0 a 6**, la normalización de nombres y la implementación de `TabsManager`.
-- **Siguiente fase:** **Fase 7 — Módulo Almacén** (tarjetas, proveedor, recepción), salvo que yo indique otra.
+- **Estado actual:** El agente anterior (Buffy) completó las **Fases 0 a 8**, la normalización de nombres, `TabsManager`, la navegación dinámica, los textos en TypeScript, el skeleton de carga y el tema claro/oscuro.
+- **Siguiente fase:** **Fase 9 — Calidad y limpieza** (tests, CI, roles y TypeScript estricto), salvo que yo indique otra.
 - **Convención de commits:** Conventional Commits en español (ver formato en `AGENT_CONTEXT.md`).
+- **Rama actual:** `feature/integrar-modulos` (el usuario revisa y hace push).
+- **Textos y configuración:** `src/utils/strings.ts` (textos), `src/config/apiEndpoints.ts` (URLs de API) y `src/config/ui.ts` (constantes de UI). El antiguo `src/utils/string.js` ya no existe.
 
 ---
 
@@ -118,7 +120,7 @@ Si algo falla, arréglalo ANTES de commitear.
 6. NO HACER
    ❌ No introducir librerías nuevas sin aprobación.
    ❌ No desactivar reglas de ESLint ni vue-tsc para "hacer pasar" un cambio.
-   ❌ No modificar src/utils/string.js masivamente (añadir claves, no borrar).
+   ❌ No modificar src/utils/strings.ts de forma masiva (añadir claves en inglés, no borrar). Las URLs de API van en src/config/apiEndpoints.ts y las constantes de UI en src/config/ui.ts.
    ❌ No cambiar vueRouterMode: 'hash' ni la lista boot de quasar.config.ts.
    ❌ No subir .env ni credenciales.
    ❌ No refactorizar archivos ajenos al encargo.

@@ -1,6 +1,6 @@
 # FASES_MIGRACION.md — Plan de migración a TypeScript de `vialidad-peaje`
 
-> Última actualización: 2026-12-23 (Pre-Fases de navegación dinámica completadas).
+> Última actualización: 2026-12-24 (Pre-Fase 9: textos en TypeScript, skeleton de carga y tema claro/oscuro).
 > Documento de seguimiento del orden de migración del front (fork `peaje-front`).
 > El detalle de cada fase ejecutada está en `AGENT_CONTEXT.md` (sección **Registro de cambios**).
 
@@ -21,6 +21,7 @@
 | Fase 8 | ✅ Hecha | Componentes compartidos, layouts, páginas y utilidades restantes |
 | Navegación A | ✅ Hecha | Configuración `navigation.ts` y rutas dinámicas |
 | Navegación B | ✅ Hecha | Menú dinámico desde configuración y limpieza |
+| Pre-Fase 9 A | ✅ Hecha | Textos en TS, URLs/UI separadas, skeleton de carga y tema claro/oscuro |
 | Fase 9 | ⏳ Pendiente | Calidad: tests, CI, roles, TS estricto y limpieza |
 
 Reglas acordadas:
@@ -120,6 +121,13 @@ Reglas acordadas:
 - Resultado: añadir un módulo requiere un nodo en `src/config/navigation.ts` y su entrada en el `*Tabs.ts` del dominio; no se tocan `routes.ts` ni `MainLayout.vue`.
 - Verificación: `npx vue-tsc --noEmit`, `npm run lint` y `npm run build` en 0. Sin prueba en navegador.
 
+### Pre-Fase 9 A — Textos en TypeScript, skeleton de carga y tema claro/oscuro ✅
+- `src/utils/strings.ts` (184 claves usadas, claves en inglés camelCase, valores en español), `src/config/apiEndpoints.ts` (16 URLs) y `src/config/ui.ts`; se eliminó `src/utils/string.js`.
+- Se corrigieron 23 referencias a claves inexistentes que pintaban textos vacíos.
+- `SkeletonTable` genérico; `TableGeneric` y `TableADT` lo usan; los 3 `ContentPage.vue` pierden overlay, timers y polling; barra de progreso de rutas con `isRouteLoading`.
+- Tema claro/oscuro: `useTheme`, plugin `Dark`, botón en la barra superior y ajustes `body.body--dark` en `app.scss`.
+- Verificación: `npx vue-tsc --noEmit`, `npm run lint` y `npm run build` en 0. Sin prueba en navegador.
+
 ---
 
 ## Fases por realizar
@@ -133,5 +141,4 @@ Objetivo: cerrar la migración con pruebas y reglas más estrictas.
 - Endurecer TypeScript de forma progresiva: reglas ESLint TS, `strict` y `noUnusedLocals`.
 - Sacar `.env` del índice y añadirlo a `.gitignore`; rotar secretos si aplica.
 - Eliminar restos de plantilla (`ExampleComponent`, `EssentialLink`, `exampleStore`, `.eslintrc.js`).
-- Separar `STRINGS` en etiquetas, URLs de API y configuración/estilos si se aprueba.
 - Actualizar documentación final (`README.md`, `AGENT_CONTEXT.md`).

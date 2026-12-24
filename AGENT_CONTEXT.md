@@ -1,6 +1,6 @@
 # AGENT_CONTEXT.md — Bitácora y Handoff para Agentes
 
-> Última actualización: 2026-12-23 (Pre-Fases de navegación dinámica: configuración única en `src/config/navigation.ts` para menú y rutas de gestión).
+> Última actualización: 2026-12-24 (Pre-Fase 9: textos en `src/utils/strings.ts`, URLs en `src/config/apiEndpoints.ts`, constantes en `src/config/ui.ts`, skeleton de carga y tema claro/oscuro).
 > Lee este archivo completo antes de tocar código. Después actualiza la sección **Registro de Cambios**.
 
 ---
@@ -21,6 +21,8 @@
 - **Pestañas de gestión:** `TabsManager.vue` genérico dirigido por configuración (`nomenclatorTabs.ts`, `entityTabs.ts`, `storeTabs.ts`) con el composable `useTabsManager`; sustituye a `TabsNomenclator`, `TabsEntity` y `TabsStore`. Se eliminaron los agregadores `importFilesNomenclador.js`, `importFilesStore.js` y `filesEntity.js`.
 - Componentes compartidos: `TableGeneric` (con modo servidor opcional: `serverSide`, `total`, evento `request`), `DialogDetails` (campos por entidad desde `detailsConfig.ts`), `DeleteGeneric` (borrado genérico con aviso de dependencias para provincia).
 - **Fase 8 (compartidos, layouts, páginas y utilidades):** `TableGeneric`, `DialogDetails`, `DeleteGeneric`, `MenuItems`, `TreeItems`, `PrincipalNavLeft`, `AutoBreadcrumbs`, `PhoneNumberInput`, `nomenclator/view/ContentPage`, `useTableExport`, `imports`, `notify`, `boot/notify` y `utilsRoutes` están en TypeScript. Todo `.vue` con script usa `lang="ts"`; el único `.js` de `src/` es `utils/string.js`. `DeleteGeneric` borra con `deleteResource` (`DELETE_SERVICES` por categoría); no quedan usos de `useApi`, `getNomenclator` ni `checkField` en componentes y se eliminaron `getNomenclator.js` y `checkField.js`.
+- **Textos y configuración separados (pre-Fase 9):** `src/utils/strings.ts` contiene solo textos (claves en inglés camelCase, valores en español, 184 claves, todas usadas y agrupadas por sección); `src/config/apiEndpoints.ts` tiene las 16 URLs de API; `src/config/ui.ts` tiene versión, año, tamaño de botón, backdrop de diálogo y clase `disabled`. Se eliminó `src/utils/string.js` y se corrigieron 23 referencias a claves inexistentes que pintaban textos vacíos (`nombre_ADT`, `numero_recepcion`, `anverso`, `fichero_chip`, etc.).
+- **Carga y tema (pre-Fase 9):** los 3 `ContentPage.vue` ya no tienen overlay ni timers; `TableGeneric` y `TableADT` muestran `SkeletonTable` (`src/components/shared/skeleton/SkeletonTable.vue`) mientras cargan datos; `isRouteLoading` (`src/router/routeLoading.ts`) pinta una barra fina en el header durante la carga diferida de rutas. Tema claro/oscuro con `useTheme` (`src/composables/useTheme.ts`), plugin `Dark` en `quasar.config.ts` y botón sol/luna en la barra superior; preferencia en `localStorage` (`cubapeaje.theme`).
 - **Navegación dinámica (pre-Fase 9):** `src/config/navigation.ts` es la fuente única del menú y de las 22 rutas de gestión. `getMenuItems()` alimenta el drawer y el dropdown de `MainLayout`; `getModuleRoutes()` genera las rutas hijas de `MainLayout` en `router/routes.ts`. Cada módulo declara `id`, `label`, `icon` y `view` (`nomenclator` | `entity` | `store`). Añadir un módulo requiere un nodo en `navigation.ts` y su entrada en el `*Tabs.ts` del dominio.
 - Utilidades: notificaciones, validaciones y regex (migradas a `.ts` en Fase 4), exportación a Excel/CSV/PDF (`useTableExport`), carga de catálogos (`getNomenclator`, `CheckField`).
 - Base TypeScript: `tsconfig.json`, `env.d.ts`, `boot/axios.ts`, `router/*.ts`, `stores/*.ts`, `services/*.ts`, ESLint con `@vue/eslint-config-typescript` y `vue-tsc`.
@@ -28,7 +30,7 @@
 
 ### Parcial / en progreso
 
-- **Migración a TypeScript:** todos los componentes `.vue` con script usan `lang="ts"`; utilidades, composables, layouts, páginas y servicios están en TS. Solo queda `src/utils/string.js` en JS (fuente de textos y URLs). `strict: false` y varias reglas TS desactivadas (pendiente en Fase 9).
+- **Migración a TypeScript:** todos los archivos de `src/` están en TS (ya no queda ningún `.js`; `string.js` se eliminó). `strict: false` y varias reglas TS desactivadas (pendiente en Fase 9).
 - **Capa de servicios:** `createCrudService` (Fase 5) genera `list` paginado (`search`, `page`, `limit`), `create`, `update` (PATCH), `remove` y `exists`. Lo usan `ProvinciaService`, los 9 servicios de nomencladores y los servicios de entidad `CuentaService` (con `existsByNumeroBanco`) y `EstacionService` (`src/services/manage/*.service.ts`). `useServerTable` centraliza la lógica de las 12 tablas paginadas en servidor. `CatalogoService` (Fase 6) devuelve monedas, bancos, tipos de cuenta, provincias, organismos y municipios tipados desde los servicios. `utils/imports.js` ya no hace llamadas HTTP. Los componentes de almacén ya no usan `useApi()` ni `CheckField`: usan `TarjetaBlancaService`, `TarjetaProducidaService`, `ProveedorService` y `RecepcionTarjetaBlancaService`, que validan códigos y números duplicados. `DeleteGeneric` borra con `deleteResource` (`DELETE_SERVICES` por categoría en `deleteResource.service.ts`). `CatalogoService` cubre municipio, comprobante y el aviso de dependencias de provincia. Se eliminaron `getNomenclator.js` y `checkField.js`.
 - **Almacén retirado:** `recepcion-tarjeta-producida`, `salida-tarjeta-producida` y `visualizar_movimientos_internos` se quitaron del menú, las rutas y la configuración de pestañas; el backend aún no tiene controladores ni servicios para ellos. Las claves de `STRINGS` se conservan para cuando se implementen.
 - **Módulos de menú sin implementar:** orden de trabajo, tarjeta, transacción, facturación, contabilización, colecta, reportes.
@@ -49,6 +51,15 @@
 
 Formato: `## [AAAA-MM-DD] — <título>`
 Incluye: agente/persona, archivos tocados, motivo, cómo se probó y riesgos.
+
+### [2026-12-24] — Pre-Fase 9: textos en TypeScript, skeleton de carga y tema claro/oscuro
+- **Agente:** Buffy (refactor TS, fork `peaje-front`).
+- **Archivos:** `src/utils/strings.ts`, `src/config/apiEndpoints.ts`, `src/config/ui.ts`, `src/components/shared/skeleton/SkeletonTable.vue`, `src/composables/useTheme.ts`, `src/router/routeLoading.ts` (nuevos); `src/utils/string.js` (eliminado); 88 archivos con usos de `STRINGS` actualizados; `src/components/shared/table/TableGeneric.vue`, `src/pages/manage/entity/tables/TableADT.vue`, los 3 `ContentPage.vue`, `src/router/index.ts`, `src/layouts/MainLayout.vue`, `src/App.vue`, `src/pages/LoginPage.vue`, `quasar.config.ts`, `src/css/app.scss`; `ONBOARDING.md`, `AGENT_CONTEXT.md`, `FASES_MIGRACION.md`.
+- **Motivo:** los spinners de `ContentPage` usaban `setTimeout(1500/3000 ms)`, polling con `requestAnimationFrame` y un tope de 5 s, con riesgo de loading eterno y sin estado real; `string.js` mezclaba textos, URLs de API y estilos con nombres en español e inglés y 70 claves sin uso; faltaba tema oscuro.
+- **Cambios:** `STRINGS` en TS con 184 claves usadas (se quitaron 70 sin uso), claves en inglés camelCase y valores en español; URLs a `API_ENDPOINTS`; constantes de UI a `UI` (se quitaron `TableAlign`, `timeLoadTables` e `iconSm`). Se corrigieron 23 referencias a claves inexistentes que pintaban vacío. `SkeletonTable` genérico con shimmer y soporte de tema; `TableGeneric` y `TableADT` lo usan; los `ContentPage` de los 3 dominios se reducen a `TabsManager`; barra de progreso de rutas con estado real del router. Tema claro/oscuro con `useTheme`, `Dark` en `framework.plugins`, botón sol/luna en `MainLayout` y ajustes `body.body--dark` en `app.scss`.
+- **Commits:** `refactor(utils): migrar textos a TypeScript y extraer URLs y constantes de UI` (`e4e17ad`), `fix(ui): reemplazar spinner frágil por skeleton genérico y barra de progreso de rutas` (`1e86d91`), `feat(theme): agregar cambio de tema claro/oscuro en la barra superior` (`de94932`) y el commit de documentación.
+- **Pruebas:** `npx vue-tsc --noEmit`, `npm run lint` y `npm run build` en 0. Sin prueba en navegador.
+- **Riesgos:** comprobar en navegador que el skeleton se adapta al tema oscuro, que el botón de tema persiste tras recargar, que la barra de progreso aparece en conexiones lentas y que los textos que antes salían vacíos (ADT, recepción de tarjeta blanca, tarjeta producida) ahora se muestran. `codeFormat` es un texto nuevo para una regla sin consumidores. `UI` no usa `as const` para permitir cadena vacía o `disabled` en los botones.
 
 ### [2026-12-23] — Pre-Fases de navegación dinámica (configuración, rutas y menú)
 - **Agente:** Buffy (refactor TS, fork `peaje-front`).
@@ -173,7 +184,7 @@ Incluye: agente/persona, archivos tocados, motivo, cómo se probó y riesgos.
 ### No tocar sin motivo y autorización explícita
 
 1. **Mantener la convención de nombres**: componentes y vistas `.vue` en PascalCase; módulos `.ts`/`.js` y carpetas en camelCase. Al renombrar, actualiza todos los imports, rutas y etiquetas.
-2. **No modificar `src/utils/string.js`** de forma masiva: es la fuente de textos y URLs; un cambio de clave rompe muchos componentes. Añade claves, no las elimines ni renombres.
+2. **No modificar `src/utils/strings.ts`** de forma masiva: es la fuente de textos; un cambio de clave rompe muchos componentes. Añade claves en inglés, no las elimines ni renombres. Las URLs de API van en `src/config/apiEndpoints.ts` y las constantes de UI en `src/config/ui.ts`.
 3. **No cambiar `vueRouterMode: 'hash'`** sin revisar despliegue (los enlaces actuales dependen del `#/`).
 4. **No cambiar la lista `boot`** de `quasar.config.ts` (hoy `['axios', 'notify']`) sin entender el orden. La antigua `boot/api.js` fue eliminada en la Fase 1; no crees otra instancia de Axios.
 5. **No desactivar** reglas de ESLint ni `vue-tsc` para "hacer pasar" un cambio. Arregla la causa.
@@ -219,23 +230,31 @@ Prioridad: **Alta** = riesgo de fallo/seguridad; **Media** = mantenibilidad; **B
 | Resuelta | Dos instancias Axios; `src/boot/api.js` sin interceptores de token | `boot/api.js`, usado por `utils/imports.js` | Resuelto en Fase 1: `api.js` eliminado; todos usan `boot/axios.ts` |
 | Resuelta | Componentes gigantes con lógica de 10 entidades | `TabsNomenclator.vue` (954 líneas), `TabsEntity.vue` (630), `TabsStore.vue` (487) | Resuelto en refactor pre-Fase 7: `TabsManager.vue`, `useTabsManager.ts`, `src/types/tabs.ts` y configuración en `src/config/*Tabs.ts` |
 | Alta | Duplicación de lógica CRUD en ~60 componentes add/update/table | `pages/manage/**/{add,table,update}` | Extraer `useCrudTable`, `useCrudForm` o fábrica de columnas/servicios |
-| Alta | `.env` versionado y modificado en git | `.env`, `git status` | Añadir `.env` a `.gitignore` y sacarlo del índice; rotar secretos si los hubo |
+| Media | `.env` sin versionar pero fuera de `.gitignore` (aparece como `?? .env`) | `.env`, `.gitignore` | Añadir `.env` a `.gitignore`; rotar secretos si los hubo |
 | Resuelta | Componentes de almacén seguían llamando a la API con `useApi()` | Componentes de `pages/manage/store` | Resuelto en Fase 7: servicios tipados de almacén; sin `useApi` ni `CheckField` en `store/` |
 | Resuelta | Tablas de almacén cargaban todos los registros | Las 4 tablas de almacén | Resuelto en Fase 7: `useServerTable` con búsqueda y paginación en servidor |
 | Resuelta | Catálogos por `api.get` directo fuera de servicios | `utils/imports.js` y `dialog_add_terminal.vue` | Resuelto en Fase 2: `CatalogoService` tipado; `imports.js` sin HTTP; funciones sin uso eliminadas |
 | Resuelta | Consumidores JS de `useApi` sin genéricos: `data` queda como `unknown` | Componentes `.vue` usando `useApi` | Resuelto en Fase 8: ningún componente usa `useApi`; `useApi.ts` queda sin consumidores y se puede retirar en Fase 9 |
-| Media | `STRINGS` mezcla etiquetas, URLs de API, estilos y configuración | `src/utils/string.js` (405 líneas) | Separar `constants/strings`, `config/api`, `config/ui` |
+| Resuelta | `STRINGS` mezcla etiquetas, URLs de API, estilos y configuración | `src/utils/string.js` | Resuelto en pre-Fase 9: `src/utils/strings.ts`, `src/config/apiEndpoints.ts` y `src/config/ui.ts` |
 | Resuelta | Lógica de rutas repetida: 26 rutas apuntan al mismo `ContentPage.vue` | `router/routes.ts` | Resuelto en pre-Fases: `getModuleRoutes()` genera las rutas desde `config/navigation.ts` |
 | Resuelta | Menú jerárquico definido a mano en `MainLayout.vue` (~330 líneas) con ids que deben coincidir con rutas | `MainLayout.vue` | Resuelto en pre-Fases: menú y rutas comparten `NAVIGATION` en `src/config/navigation.ts` |
 | Media | Eliminación y detalles repartidos en mapas por entidad | `deleteResource.service.ts` (`DELETE_SERVICES`), `UtilsDelete.ts`, `detailsConfig.ts` | Registro único de entidades (key, service, labelField, icon, details); en Fase 8 el borrado ya usa `DELETE_SERVICES` |
 | Resuelta | `recepcion-tarjeta-producida`, `salida-tarjeta-producida` y `visualizar_movimientos_internos` incompletos; `recepcion-tarjeta-blanca` sin edición | `routes.ts`, `MainLayout.vue`, `pages/manage/store` | Resuelto en Fase 7: los 3 módulos se retiraron del menú, rutas y `storeTabs.ts`; se agregó `UpdateRecepcionTarjetaBlanca`; queda pendiente implementar los módulos retirados cuando exista el backend |
-| Media | Spinner con polling frágil (`setTimeout` 1500 ms + `requestAnimationFrame` + timeout 5 s) | `pages/manage/*/view/content_page.vue` | Usar estado de carga real del hijo o `defineAsyncComponent` |
+| Resuelta | Spinner con polling frágil (`setTimeout` 1500 ms + `requestAnimationFrame` + timeout 5 s) | `pages/manage/*/view/content_page.vue` | Resuelto en pre-Fase 9: overlay eliminado; `SkeletonTable` en `TableGeneric` y `TableADT`; barra de progreso con estado real del router |
 | Media | Sin tests ni CI | — | Vitest + Vue Test Utils; pipeline lint + type-check + build |
 | Media | Documentación previa incorrecta (`format` no existe, referencias a `quasar.conf.js`) | `package.json`, README anterior | Corregido en esta auditoría; mantener sincronizado |
 | Baja | Imports mezclan alias (`utils/...`, `composables/...`) y rutas `src/...` | Diversos componentes y utilidades | Convención única de import |
 | Baja | Restos de plantilla y configuración antigua | `.eslintrc.js`, `ExampleComponent.vue`, `EssentialLink.vue`, `example-store.ts` | Eliminar cuando se confirme que nada los usa |
-| Baja | Colores hardcodeados (`#04499c`) y estilos duplicados en componentes | `TableGeneric.vue`, `custom.css` | Mover a variables SCSS/tema Quasar |
+| Baja | Colores hardcodeados (`#04499c`) y estilos duplicados en componentes | `TableGeneric.vue`, `custom.css` | Mover a variables SCSS/tema Quasar (ver Notas de diseño) |
 | Resuelta | `useNotify` declara funciones `async` sin `await`; sobran `console.log` de depuración | `utils/notify/notify.ts` | Resuelto en Fase 8: funciones síncronas y tipadas, sin logs |
+
+### Notas de diseño (para fase posterior)
+
+- Colores fijos repetidos (`#04499c`, `#1976d2`, `#dcdcdc`) en `custom.css`, `TableGeneric`, `TabsManager` y layouts; faltan tokens SCSS.
+- Tipografías muy pequeñas (9–11 px) y clases propias que pisan las de Quasar (`.text-sm`, `.text-md`, `.text-lg`, `.text-xxl`) con `!important`.
+- `custom.css` mezcla estilos de componentes, animaciones y utilidades; muchos `!important` y bordes duplicados (`border-box-bank`, `border-box-bank-box-small`).
+- Diálogos con anchos en línea (`style="width: 600px"`) además de las clases `dialog-*`.
+- El tema oscuro solo ajusta lo mínimo; al tocar diseño conviene definir tokens (color primario/secundario, fondos, texto, radios, tipografía) y unificarlos.
 
 ### Seguridad y calidad
 
