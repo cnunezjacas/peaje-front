@@ -24,6 +24,7 @@
 | Pre-Fase 9 A | ✅ Hecha | Textos en TS, URLs/UI separadas, skeleton de carga y tema claro/oscuro |
 | Pre-Fase 9 C | ✅ Hecha | Tokens de tema CSS, iconos centralizados en `utilsIcons.ts` y menú lateral fluido |
 | Fase 9 | ✅ Hecha | Calidad: tests, CI, roles, TS estricto y limpieza |
+| Fase 10 | ⏳ Pendiente | Permitir que todas las tablas de (nomenclador, entidades, almacén) realicen múltiple selección para borrado múltiple, ojo solo permitir editar cuando sea un solo elemento, cuando sean varios solo permitir las operaciones (Eliminar y Exportar(Este último exporta todos los registros))
 
 Reglas acordadas:
 - En tablas, `align` usa solo literales `'left' | 'right' | 'center'`, nunca `STRINGS.TableAlign`.
