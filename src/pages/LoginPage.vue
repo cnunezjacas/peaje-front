@@ -112,6 +112,10 @@ const onSubmit = () => {
   backdrop-filter: blur(10px);
 }
 
+body.body--dark .login-card {
+  background: rgba(30, 30, 30, 0.95);
+}
+
 .opacity-80 {
   opacity: 0.8;
 }

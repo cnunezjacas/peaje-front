@@ -19,6 +19,19 @@
 
         <q-separator dark vertical />
 
+        <!-- Cambio de tema claro/oscuro -->
+        <q-btn
+          flat
+          round
+          dense
+          class="q-mx-sm"
+          :icon="isDark ? 'light_mode' : 'dark_mode'"
+          :aria-label="isDark ? STRINGS.themeLight : STRINGS.themeDark"
+          @click="toggleTheme"
+        >
+          <q-tooltip>{{ isDark ? STRINGS.themeLight : STRINGS.themeDark }}</q-tooltip>
+        </q-btn>
+
         <!-- Menú de Usuario (integrado con auth store) -->
         <q-btn-dropdown
           class="text-sm text-bold"
@@ -60,6 +73,14 @@
           </div>
         </q-btn-dropdown>
       </q-toolbar>
+
+      <!-- Barra de carga real de la navegación (carga diferida de rutas) -->
+      <q-linear-progress
+        v-if="isRouteLoading"
+        indeterminate
+        color="secondary"
+        class="route-progress"
+      />
     </q-header>
 
     <!-- Drawer lateral izquierdo con menú de navegación -->
@@ -107,7 +128,6 @@
 import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { storeToRefs } from 'pinia';
-//import { useQuasar } from 'quasar';
 
 // Importaciones de componentes
 import TreeItems from 'layouts/TreeItems.vue';
@@ -121,12 +141,16 @@ import { useAuthStore } from 'src/stores/auth';
 import { STRINGS } from 'src/utils/strings';
 import { UI } from 'src/config/ui';
 import { getMenuItems } from 'src/config/navigation';
+import { useTheme } from 'src/composables/useTheme';
+import { isRouteLoading } from 'src/router/routeLoading';
 
 /* =================================================== */
 /*  ===== COMPOSABLES Y STORES ===== */
 /* =================================================== */
 const router = useRouter();
-//const $q = useQuasar();
+
+// Tema claro/oscuro
+const { isDark, toggleTheme } = useTheme();
 
 // Auth store (del proyecto nuevo)
 const authStore = useAuthStore();
@@ -251,3 +275,13 @@ onMounted(() => {
     });
 });
 </script>
+
+<style scoped>
+.route-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+}
+</style>

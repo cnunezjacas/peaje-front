@@ -1,1 +1,24 @@
 // app global css in SCSS form
+
+// Ajustes mínimos de superficies con colores fijos para el tema oscuro.
+// Los componentes estándar de Quasar cambian solos con el plugin Dark.
+body.body--dark {
+  .aside-menu-link {
+    background: #1d2733;
+    color: #e3e8ef !important;
+  }
+
+  .q-item--active {
+    background: #2a3440;
+    color: #ffffff;
+  }
+
+  .simple-menu-link {
+    background: #1d2733;
+    color: #e3e8ef;
+  }
+
+  .custom-horizontal-lines td {
+    border-bottom-color: #3a4450;
+  }
+}
