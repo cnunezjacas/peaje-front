@@ -1,6 +1,6 @@
 # AGENT_CONTEXT.md — Bitácora y Handoff para Agentes
 
-> Última actualización: 2026-12-24 (Pre-Fase 9: textos en `src/utils/strings.ts`, URLs en `src/config/apiEndpoints.ts`, constantes en `src/config/ui.ts`, skeleton de carga y tema claro/oscuro).
+> Última actualización: 2026-12-24 (Pre-Fase 9: textos en `src/utils/strings.ts`, URLs en `src/config/apiEndpoints.ts`, constantes en `src/config/ui.ts`, skeleton de carga, tema claro/oscuro con tokens CSS, iconos centralizados y menú lateral).
 > Lee este archivo completo antes de tocar código. Después actualiza la sección **Registro de Cambios**.
 
 ---
@@ -23,6 +23,9 @@
 - **Fase 8 (compartidos, layouts, páginas y utilidades):** `TableGeneric`, `DialogDetails`, `DeleteGeneric`, `MenuItems`, `TreeItems`, `PrincipalNavLeft`, `AutoBreadcrumbs`, `PhoneNumberInput`, `nomenclator/view/ContentPage`, `useTableExport`, `imports`, `notify`, `boot/notify` y `utilsRoutes` están en TypeScript. Todo `.vue` con script usa `lang="ts"`; el único `.js` de `src/` es `utils/string.js`. `DeleteGeneric` borra con `deleteResource` (`DELETE_SERVICES` por categoría); no quedan usos de `useApi`, `getNomenclator` ni `checkField` en componentes y se eliminaron `getNomenclator.js` y `checkField.js`.
 - **Textos y configuración separados (pre-Fase 9):** `src/utils/strings.ts` contiene solo textos (claves en inglés camelCase, valores en español, 184 claves, todas usadas y agrupadas por sección); `src/config/apiEndpoints.ts` tiene las 16 URLs de API; `src/config/ui.ts` tiene versión, año, tamaño de botón, backdrop de diálogo y clase `disabled`. Se eliminó `src/utils/string.js` y se corrigieron 23 referencias a claves inexistentes que pintaban textos vacíos (`nombre_ADT`, `numero_recepcion`, `anverso`, `fichero_chip`, etc.).
 - **Carga y tema (pre-Fase 9):** los 3 `ContentPage.vue` ya no tienen overlay ni timers; `TableGeneric` y `TableADT` muestran `SkeletonTable` (`src/components/shared/skeleton/SkeletonTable.vue`) mientras cargan datos; `isRouteLoading` (`src/router/routeLoading.ts`) pinta una barra fina en el header durante la carga diferida de rutas. Tema claro/oscuro con `useTheme` (`src/composables/useTheme.ts`), plugin `Dark` en `quasar.config.ts` y botón sol/luna en la barra superior; preferencia en `localStorage` (`cubapeaje.theme`).
+- **Tema por tokens (pre-Fase 9 C):** `src/css/app.scss` define variables CSS (`--app-primary`, `--app-secondary`, superficies, texto, menú, tablas, barras, skeleton y login) con variante en `body.body--dark`; `custom.css` y los componentes usan esas variables. Clases temáticas: `.first-color`, `.second-color`, `.app-toolbar`, `.app-table-header`, `.app-surface-alt`, `.app-drawer`. Para cambiar colores se editan solo los tokens de `app.scss`.
+- **Iconos centralizados (pre-Fase 9 C):** `src/utils/utilsIcons.ts` es la fuente única (`MODULE_ICONS`, `UI_ICONS`, `UtilsIcons()`); `navigation.ts` toma de ahí los iconos del menú y de `meta.icon`, y `AutoBreadcrumbs` resuelve el icono del módulo por nombre de ruta. Cambiar un icono en `utilsIcons.ts` actualiza menú, rutas y breadcrumbs.
+- **Menú lateral (pre-Fase 9 C):** el drawer tiene el logo fijo y el menú con scroll interno por rueda y barra oculta; los subniveles se animan con CSS grid; los grupos se abren solos si la ruta activa está dentro; el clic delega la navegación en `MainLayout` (`handleNavigation`).
 - **Navegación dinámica (pre-Fase 9):** `src/config/navigation.ts` es la fuente única del menú y de las 22 rutas de gestión. `getMenuItems()` alimenta el drawer y el dropdown de `MainLayout`; `getModuleRoutes()` genera las rutas hijas de `MainLayout` en `router/routes.ts`. Cada módulo declara `id`, `label`, `icon` y `view` (`nomenclator` | `entity` | `store`). Añadir un módulo requiere un nodo en `navigation.ts` y su entrada en el `*Tabs.ts` del dominio.
 - Utilidades: notificaciones, validaciones y regex (migradas a `.ts` en Fase 4), exportación a Excel/CSV/PDF (`useTableExport`), carga de catálogos (`getNomenclator`, `CheckField`).
 - Base TypeScript: `tsconfig.json`, `env.d.ts`, `boot/axios.ts`, `router/*.ts`, `stores/*.ts`, `services/*.ts`, ESLint con `@vue/eslint-config-typescript` y `vue-tsc`.
@@ -60,6 +63,14 @@ Incluye: agente/persona, archivos tocados, motivo, cómo se probó y riesgos.
 - **Commits:** `refactor(utils): migrar textos a TypeScript y extraer URLs y constantes de UI` (`e4e17ad`), `fix(ui): reemplazar spinner frágil por skeleton genérico y barra de progreso de rutas` (`1e86d91`), `feat(theme): agregar cambio de tema claro/oscuro en la barra superior` (`de94932`) y el commit de documentación.
 - **Pruebas:** `npx vue-tsc --noEmit`, `npm run lint` y `npm run build` en 0. Sin prueba en navegador.
 - **Riesgos:** comprobar en navegador que el skeleton se adapta al tema oscuro, que el botón de tema persiste tras recargar, que la barra de progreso aparece en conexiones lentas y que los textos que antes salían vacíos (ADT, recepción de tarjeta blanca, tarjeta producida) ahora se muestran. `codeFormat` es un texto nuevo para una regla sin consumidores. `UI` no usa `as const` para permitir cadena vacía o `disabled` en los botones.
+
+### [2026-12-24] — Pre-Fase 9 C: tokens de tema, iconos centralizados y menú lateral
+- **Agente:** Buffy (refactor TS, fork `peaje-front`).
+- **Archivos:** `src/css/app.scss`, `src/css/custom.css`, `src/utils/utilsIcons.ts`, `src/config/navigation.ts`, `src/pages/manage/breadcrumbs/AutoBreadcrumbs.vue`, `src/layouts/MainLayout.vue`, `src/layouts/MenuItems.vue`, `src/layouts/TreeItems.vue`, `src/components/PrincipalNavLeft.vue`, `src/components/shared/table/TableGeneric.vue`, `src/components/shared/skeleton/SkeletonTable.vue`, `src/components/shared/DialogDetails.vue`, `src/pages/LoginPage.vue`, `src/pages/manage/tabs/TabsManager.vue`, `src/pages/manage/entity/tables/TableADT.vue` y altas/ediciones con fondos o bordes fijos (`bg-grey-4`, `#e0e0e0`, `#ccc`); `AGENT_CONTEXT.md`, `FASES_MIGRACION.md`, `ONBOARDING.md`.
+- **Motivo:** el tema oscuro dejaba botones, menús y fondos con colores del tema claro; los iconos estaban repetidos entre menú, tablas y breadcrumbs; la barra lateral mostraba barra de desplazamiento al abrir nodos y sus transiciones lentas (1.5 s) hacían el menú poco fluido.
+- **Cambios:** tokens CSS claro/oscuro en `app.scss` y `custom.css` usando variables (primario, secundario, superficies, texto, menú, cabecera de tabla, barra de pestañas, skeleton y login); overrides oscuros para utilidades fijas de Quasar (`text-dark`, `text-grey-*`, `bg-dark`); `bg-grey-4` y bordes fijos sustituidos por clases/tokens. `utilsIcons.ts` con mapa completo de módulos, grupos y acciones; `navigation.ts` y `AutoBreadcrumbs` usan `UtilsIcons` y `meta.icon` sale del nodo. Menú lateral: drawer flex con logo fijo y menú con scroll interno por rueda sin barra visible; expansión animada con CSS grid; apertura automática del grupo activo; `PrincipalNavLeft` solo emite `nav-clicked` y `MainLayout` navega; `TreeItems` usa `v-model` para evitar doble expansión.
+- **Pruebas:** `npx vue-tsc --noEmit`, `npx eslint "src/**/*.{js,ts,vue}"` y `npm run build` en 0. Sin prueba en navegador.
+- **Riesgos:** revisar en navegador los dos temas (tablas, drawer, pestañas, diálogos, login, skeleton), que el menú lateral haga scroll con la rueda sin barra visible y que los breadcrumbs tomen el icono del módulo. `color="blue-8"` y `text-green-10` (TableADT) siguen siendo colores fijos de Quasar.
 
 ### [2026-12-23] — Pre-Fases de navegación dinámica (configuración, rutas y menú)
 - **Agente:** Buffy (refactor TS, fork `peaje-front`).
@@ -203,6 +214,8 @@ Incluye: agente/persona, archivos tocados, motivo, cómo se probó y riesgos.
 - Validaciones de formulario: reutiliza `validacionesGenerales` / `expRegulares`.
 - Tablas: envuelve `TableGeneric.vue`; no crees una `q-table` propia si no hace falta.
 - Pestañas de gestión: usa `TabsManager.vue` y agrega cada módulo en `src/config/nomenclatorTabs.ts`, `entityTabs.ts` o `storeTabs.ts`; no crees componentes de pestañas con listas manuales de entidades.
+- Colores y tema: usa los tokens de `src/css/app.scss` (`--app-primary`, `--app-secondary`, `--app-surface`, `--app-text-*`, etc.) y las clases `.first-color`, `.second-color`, `.app-toolbar`, `.app-table-header`, `.app-surface-alt`, `.app-drawer`; no escribas colores fijos en componentes.
+- Iconos de módulos: edita solo `src/utils/utilsIcons.ts`; el menú, las rutas y los breadcrumbs lo usan.
 - Formato: Prettier (`singleQuote`, `printWidth: 100`), 2 espacios, punto y coma al final de sentencias (el código actual lo usa en JS/TS).
 - Imports: respeta los alias configurados (`src`, `utils`, `composables`, `layouts`, `components`, `viewsManage`). No inventes alias nuevos sin añadirlos en `quasar.config.ts`.
 - Toca lo mínimo: no refactorices archivos ajenos al encargo ni reformatees masivamente (crea diffs enormes).
@@ -245,16 +258,16 @@ Prioridad: **Alta** = riesgo de fallo/seguridad; **Media** = mantenibilidad; **B
 | Media | Documentación previa incorrecta (`format` no existe, referencias a `quasar.conf.js`) | `package.json`, README anterior | Corregido en esta auditoría; mantener sincronizado |
 | Baja | Imports mezclan alias (`utils/...`, `composables/...`) y rutas `src/...` | Diversos componentes y utilidades | Convención única de import |
 | Baja | Restos de plantilla y configuración antigua | `.eslintrc.js`, `ExampleComponent.vue`, `EssentialLink.vue`, `example-store.ts` | Eliminar cuando se confirme que nada los usa |
-| Baja | Colores hardcodeados (`#04499c`) y estilos duplicados en componentes | `TableGeneric.vue`, `custom.css` | Mover a variables SCSS/tema Quasar (ver Notas de diseño) |
+| Resuelta | Colores hardcodeados (`#04499c`) y estilos duplicados en componentes | `TableGeneric.vue`, `custom.css` | Resuelto en pre-Fase 9 C: tokens CSS en `src/css/app.scss`; componentes y `custom.css` usan `var(--app-*)` |
 | Resuelta | `useNotify` declara funciones `async` sin `await`; sobran `console.log` de depuración | `utils/notify/notify.ts` | Resuelto en Fase 8: funciones síncronas y tipadas, sin logs |
 
 ### Notas de diseño (para fase posterior)
 
-- Colores fijos repetidos (`#04499c`, `#1976d2`, `#dcdcdc`) en `custom.css`, `TableGeneric`, `TabsManager` y layouts; faltan tokens SCSS.
+- Resuelto en pre-Fase 9 C: tokens de color en `src/css/app.scss` (`--app-primary`, `--app-secondary`, superficies, texto, menú, tablas, barras, skeleton y login) con variante `body.body--dark`. Para cambiar colores, edita solo esos tokens.
 - Tipografías muy pequeñas (9–11 px) y clases propias que pisan las de Quasar (`.text-sm`, `.text-md`, `.text-lg`, `.text-xxl`) con `!important`.
-- `custom.css` mezcla estilos de componentes, animaciones y utilidades; muchos `!important` y bordes duplicados (`border-box-bank`, `border-box-bank-box-small`).
+- `custom.css` mezcla estilos de componentes, animaciones y utilidades; quedan `!important` en tamaños de fuente y clases duplicadas (`border-box-bank`, `border-box-bank-box-small`).
 - Diálogos con anchos en línea (`style="width: 600px"`) además de las clases `dialog-*`.
-- El tema oscuro solo ajusta lo mínimo; al tocar diseño conviene definir tokens (color primario/secundario, fondos, texto, radios, tipografía) y unificarlos.
+- Quedan colores fijos de Quasar en botones/inputs (`color="blue-8"`) y `text-green-10` en los breadcrumbs de `TableADT`; el resto del tema se controla con tokens.
 
 ### Seguridad y calidad
 

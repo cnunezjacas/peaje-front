@@ -51,7 +51,7 @@ d) **Cualquier duda o riesgo que hayas detectado** al leer la documentación.
 - **Nombre del repo:** `peaje-front`
 - **Propósito:** Fork dedicado **exclusivamente** al refactor y migración a TypeScript.
 - **Repositorio original:** `vialidad-peaje` (NO debe ser tocado durante este refactor).
-- **Estado actual:** El agente anterior (Buffy) completó las **Fases 0 a 8**, la normalización de nombres, `TabsManager`, la navegación dinámica, los textos en TypeScript, el skeleton de carga y el tema claro/oscuro.
+- **Estado actual:** El agente anterior (Buffy) completó las **Fases 0 a 8**, la normalización de nombres, `TabsManager`, la navegación dinámica, los textos en TypeScript, el skeleton de carga, el tema claro/oscuro con tokens CSS, los iconos centralizados en `src/utils/utilsIcons.ts` y el menú lateral fluido.
 - **Siguiente fase:** **Fase 9 — Calidad y limpieza** (tests, CI, roles y TypeScript estricto), salvo que yo indique otra.
 - **Convención de commits:** Conventional Commits en español (ver formato en `AGENT_CONTEXT.md`).
 - **Rama actual:** `feature/integrar-modulos` (el usuario revisa y hace push).
@@ -114,6 +114,10 @@ Si algo falla, arréglalo ANTES de commitear.
 - Pestañas: usar TabsManager.vue + configuración en src/config/\*Tabs.ts.
 
 - Nombres: .vue en PascalCase, .ts/carpetas en camelCase.
+
+- Colores: usar los tokens de `src/css/app.scss` (`--app-*`) y las clases temáticas; no escribir colores fijos.
+
+- Iconos de módulos: editar solo `src/utils/utilsIcons.ts`.
 
 =========================================================
 

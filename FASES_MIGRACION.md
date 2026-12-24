@@ -22,6 +22,7 @@
 | Navegación A | ✅ Hecha | Configuración `navigation.ts` y rutas dinámicas |
 | Navegación B | ✅ Hecha | Menú dinámico desde configuración y limpieza |
 | Pre-Fase 9 A | ✅ Hecha | Textos en TS, URLs/UI separadas, skeleton de carga y tema claro/oscuro |
+| Pre-Fase 9 C | ✅ Hecha | Tokens de tema CSS, iconos centralizados en `utilsIcons.ts` y menú lateral fluido |
 | Fase 9 | ⏳ Pendiente | Calidad: tests, CI, roles, TS estricto y limpieza |
 
 Reglas acordadas:
@@ -127,6 +128,13 @@ Reglas acordadas:
 - `SkeletonTable` genérico; `TableGeneric` y `TableADT` lo usan; los 3 `ContentPage.vue` pierden overlay, timers y polling; barra de progreso de rutas con `isRouteLoading`.
 - Tema claro/oscuro: `useTheme`, plugin `Dark`, botón en la barra superior y ajustes `body.body--dark` en `app.scss`.
 - Verificación: `npx vue-tsc --noEmit`, `npm run lint` y `npm run build` en 0. Sin prueba en navegador.
+
+### Pre-Fase 9 C — Tokens de tema, iconos centralizados y menú lateral ✅
+- `src/css/app.scss` define tokens CSS claro/oscuro (`--app-primary`, `--app-secondary`, superficies, texto, menú, tablas, barras, skeleton y login); `custom.css` y los componentes usan `var(--app-*)` en lugar de colores fijos. Clases temáticas: `.first-color`, `.second-color`, `.app-toolbar`, `.app-table-header`, `.app-surface-alt`, `.app-drawer`.
+- `src/utils/utilsIcons.ts` es la fuente única de iconos (`MODULE_ICONS`, `UI_ICONS`, `UtilsIcons()`); `navigation.ts` y `AutoBreadcrumbs.vue` lo usan y `meta.icon` sale del nodo de navegación. `TableADT` toma el icono de `workAreaKey`.
+- Menú lateral: drawer con logo fijo y menú con scroll interno por rueda sin barra visible; subniveles con transición CSS grid; apertura automática del grupo activo; `PrincipalNavLeft` solo emite `nav-clicked` y `MainLayout` navega; `TreeItems` usa `v-model`.
+- `bg-grey-4` y bordes fijos de altas/ediciones se cambiaron por `app-surface-alt` y `var(--app-border-color)`.
+- Verificación: `npx vue-tsc --noEmit`, `npx eslint "src/**/*.{js,ts,vue}"` y `npm run build` en 0. Sin prueba en navegador.
 
 ---
 
