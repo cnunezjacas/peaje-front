@@ -1,24 +1,172 @@
 // app global css in SCSS form
 
-// Ajustes mínimos de superficies con colores fijos para el tema oscuro.
-// Los componentes estándar de Quasar cambian solos con el plugin Dark.
+// ============================================================================
+// Tokens de tema (colores de la aplicación)
+// Cambia un valor aquí y se actualiza toda la aplicación.
+// Los colores de marca de Quasar ($primary, $secondary...) siguen en
+// quasar.variables.scss.
+// ============================================================================
+
+:root {
+  /* Marca */
+  --app-primary: #1976d2; // cabecera, pie y encabezados de diálogos
+  --app-secondary: #04499c; // barras de sección
+  --app-on-primary: #ffffff;
+
+  /* Superficies */
+  --app-surface: #ffffff;
+  --app-surface-alt: #f1f4f8;
+  --app-hover-bg: rgba(4, 73, 156, 0.06);
+  --app-border-color: #dcdcdc;
+  --app-border-strong: #04499c;
+
+  /* Texto */
+  --app-text-primary: #1d2733;
+  --app-text-secondary: #4a5868;
+  --app-text-muted: #7a8794;
+  --app-link-color: #04499c;
+
+  /* Menú lateral */
+  --app-menu-bg: #04499c;
+  --app-menu-text: #ffffff;
+  --app-menu-active-bg: #ffffff;
+  --app-menu-active-text: #04499c;
+  --app-menu-hover-bg: rgba(255, 255, 255, 0.12);
+  --app-menu-separator: rgba(255, 255, 255, 0.35);
+  --app-logo-bg: #e6e9ed;
+
+  /* Tablas */
+  --app-table-header-bg: #04499c;
+  --app-table-header-text: #ffffff;
+  --app-table-border: #dcdcdc;
+
+  /* Barras de herramientas (pestañas de gestión) */
+  --app-toolbar-bg: #04499c;
+  --app-toolbar-text: #ffffff;
+
+  /* Carga (skeleton) */
+  --app-skeleton-header-bg: rgba(4, 73, 156, 0.18);
+  --app-skeleton-border: rgba(0, 0, 0, 0.06);
+  --app-skeleton-block: rgba(0, 0, 0, 0.07);
+  --app-skeleton-block-strong: rgba(0, 0, 0, 0.14);
+  --app-skeleton-header-block: rgba(255, 255, 255, 0.3);
+  --app-skeleton-header-block-strong: rgba(255, 255, 255, 0.55);
+
+  /* Login */
+  --app-login-gradient-start: #1976d2;
+  --app-login-gradient-end: #1565c0;
+  --app-login-card-bg: rgba(255, 255, 255, 0.95);
+}
+
 body.body--dark {
-  .aside-menu-link {
-    background: #1d2733;
-    color: #e3e8ef !important;
+  /* Marca */
+  --app-primary: #1565c0;
+  --app-secondary: #15304d;
+  --app-on-primary: #ffffff;
+
+  /* Superficies */
+  --app-surface: #1d1d1d;
+  --app-surface-alt: #262b33;
+  --app-hover-bg: rgba(255, 255, 255, 0.06);
+  --app-border-color: #3a4450;
+  --app-border-strong: #3d6db3;
+
+  /* Texto */
+  --app-text-primary: #e3e8ef;
+  --app-text-secondary: #c2c9d3;
+  --app-text-muted: #8d98a6;
+  --app-link-color: #8ab4f8;
+
+  /* Menú lateral */
+  --app-menu-bg: #0f2238;
+  --app-menu-text: #e3e8ef;
+  --app-menu-active-bg: #2a3440;
+  --app-menu-active-text: #ffffff;
+  --app-menu-hover-bg: rgba(255, 255, 255, 0.08);
+  --app-menu-separator: rgba(255, 255, 255, 0.15);
+  --app-logo-bg: #1a2a3d;
+
+  /* Tablas */
+  --app-table-header-bg: #15304d;
+  --app-table-header-text: #ffffff;
+  --app-table-border: #3a4450;
+
+  /* Barras de herramientas (pestañas de gestión) */
+  --app-toolbar-bg: #15304d;
+  --app-toolbar-text: #ffffff;
+
+  /* Carga (skeleton) */
+  --app-skeleton-header-bg: rgba(255, 255, 255, 0.08);
+  --app-skeleton-border: rgba(255, 255, 255, 0.08);
+  --app-skeleton-block: rgba(255, 255, 255, 0.08);
+  --app-skeleton-block-strong: rgba(255, 255, 255, 0.16);
+  --app-skeleton-header-block: rgba(255, 255, 255, 0.2);
+  --app-skeleton-header-block-strong: rgba(255, 255, 255, 0.4);
+
+  /* Login */
+  --app-login-gradient-start: #0f2a47;
+  --app-login-gradient-end: #121212;
+  --app-login-card-bg: rgba(30, 30, 30, 0.95);
+}
+
+// Utilidades de Quasar con colores fijos que no se adaptan al tema oscuro.
+body.body--dark {
+  .text-dark {
+    color: var(--app-text-primary) !important;
   }
 
-  .q-item--active {
-    background: #2a3440;
-    color: #ffffff;
+  .text-grey-9,
+  .text-grey-8,
+  .text-grey-7,
+  .text-grey {
+    color: var(--app-text-secondary) !important;
   }
 
-  .simple-menu-link {
-    background: #1d2733;
-    color: #e3e8ef;
+  .q-btn.bg-dark {
+    background: var(--app-surface-alt) !important;
+    color: var(--app-text-primary) !important;
+  }
+}
+
+// Barra lateral de navegación: el logo queda fijo y el menú hace scroll
+// interno con la rueda, sin mostrar barra de desplazamiento.
+.app-drawer {
+  background-color: var(--app-menu-bg) !important;
+  color: var(--app-menu-text);
+
+  .q-drawer__content {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
   }
 
-  .custom-horizontal-lines td {
-    border-bottom-color: #3a4450;
+  .app-drawer__logo {
+    flex: 0 0 auto;
+    background-color: var(--app-logo-bg);
+  }
+
+  .app-drawer__menu {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .menu-scroll-container {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .scrollable-menu {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
   }
 }

@@ -58,7 +58,7 @@
 
             <div class="col-12 q-mt-md">
               <p>{{ STRINGS.details }}:</p>
-              <div class="bg-grey-4 q-pb-lg">
+              <div class="app-surface-alt q-pb-lg">
                 <q-input
                   ref="textDetalles_exento"
                   v-model="TextDetalles_exento"

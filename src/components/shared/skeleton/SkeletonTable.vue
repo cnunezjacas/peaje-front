@@ -58,7 +58,7 @@ const cellWidth = (row: number, col: number): string =>
   margin-bottom: 6px;
   padding: 0 12px;
   border-radius: 4px;
-  background-color: rgba(4, 73, 156, 0.18);
+  background-color: var(--app-skeleton-header-bg);
 }
 
 .skeleton-table__row {
@@ -67,7 +67,7 @@ const cellWidth = (row: number, col: number): string =>
   gap: 12px;
   height: 42px;
   padding: 0 12px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  border-bottom: 1px solid var(--app-skeleton-border);
 }
 
 .skeleton-block {
@@ -76,9 +76,9 @@ const cellWidth = (row: number, col: number): string =>
   border-radius: 4px;
   background: linear-gradient(
     90deg,
-    rgba(0, 0, 0, 0.07) 25%,
-    rgba(0, 0, 0, 0.14) 37%,
-    rgba(0, 0, 0, 0.07) 63%
+    var(--app-skeleton-block) 25%,
+    var(--app-skeleton-block-strong) 37%,
+    var(--app-skeleton-block) 63%
   );
   background-size: 400% 100%;
   animation: skeleton-shimmer 1.4s ease infinite;
@@ -89,33 +89,15 @@ const cellWidth = (row: number, col: number): string =>
   height: 10px;
   background: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.25) 25%,
-    rgba(255, 255, 255, 0.5) 37%,
-    rgba(255, 255, 255, 0.25) 63%
+    var(--app-skeleton-header-block) 25%,
+    var(--app-skeleton-header-block-strong) 37%,
+    var(--app-skeleton-header-block) 63%
   );
   background-size: 400% 100%;
 }
 
 .skeleton-block--cell {
   height: 12px;
-}
-
-body.body--dark .skeleton-table__header {
-  background-color: rgba(255, 255, 255, 0.08);
-}
-
-body.body--dark .skeleton-table__row {
-  border-bottom-color: rgba(255, 255, 255, 0.08);
-}
-
-body.body--dark .skeleton-block--cell {
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.08) 25%,
-    rgba(255, 255, 255, 0.16) 37%,
-    rgba(255, 255, 255, 0.08) 63%
-  );
-  background-size: 400% 100%;
 }
 
 @keyframes skeleton-shimmer {

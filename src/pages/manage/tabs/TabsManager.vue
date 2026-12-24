@@ -1,41 +1,41 @@
 <template>
   <div class="q-pb-sm">
-    <q-toolbar class="second-color text-white shadow-2">
+    <q-toolbar class="app-toolbar shadow-2">
       <q-tabs v-model="tab" shrink bordered>
         <q-tab
           name="tab1"
-          icon="note_add"
+          :icon="UtilsIcons(STRINGS.add)"
           class="text-xs text-bold"
           @click="onItemClick(STRINGS.add)"
           >{{ STRINGS.add }}</q-tab
         >
-        <q-tab name="tab2" icon="edit" :class="disabledEdit" @click="onItemClick(STRINGS.edit)">{{
+        <q-tab name="tab2" :icon="UtilsIcons(STRINGS.edit)" :class="disabledEdit" @click="onItemClick(STRINGS.edit)">{{
           STRINGS.edit
         }}</q-tab>
         <q-tab
           name="tab3"
-          icon="delete"
+          :icon="UtilsIcons(STRINGS.delete)"
           :class="disabledDelete"
           @click="onItemClick(STRINGS.delete)"
           >{{ STRINGS.delete }}</q-tab
         >
         <q-tab
           name="tab6"
-          icon="picture_as_pdf"
+          :icon="UtilsIcons(STRINGS.export)"
           class="text-xs text-bold"
           @click="onItemClick(STRINGS.export)"
           >{{ STRINGS.export }}</q-tab
         >
         <q-tab
           name="tab7"
-          icon="receipt_long"
+          :icon="UtilsIcons(STRINGS.details)"
           :class="disabledDetails"
           @click="onItemClick(STRINGS.details)"
           >{{ STRINGS.details }}</q-tab
         >
         <q-tab
           name="tab8"
-          icon="update"
+          :icon="UtilsIcons(STRINGS.update)"
           :class="disabledUpdate"
           @click="onItemClick(STRINGS.update)"
           >{{ STRINGS.update }}</q-tab
@@ -112,6 +112,7 @@
  */
 
 import { STRINGS } from 'src/utils/strings';
+import { UtilsIcons } from 'src/utils/utilsIcons';
 import DialogDetails from 'src/components/shared/DialogDetails.vue';
 import DialogDeleteGeneric from 'src/components/shared/dialogsDelete/DeleteGeneric.vue';
 import { useTabsManager } from 'src/composables/useTabsManager';

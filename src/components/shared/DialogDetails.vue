@@ -181,7 +181,7 @@ defineExpose({
 }
 
 .detail-row {
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--app-border-color);
   padding: 8px 0;
 }
 
@@ -196,7 +196,7 @@ defineExpose({
 
   .detail-row > div:first-child {
     margin-bottom: 4px;
-    color: #666;
+    color: var(--app-text-secondary);
     font-size: 0.9rem;
   }
 }

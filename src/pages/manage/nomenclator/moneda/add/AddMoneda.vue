@@ -129,7 +129,7 @@
             <div class="col-12 q-mt-xs">
               <div class="q-px-sm">
                 <p>{{ STRINGS.details }}:</p>
-                <div class="bg-grey-4">
+                <div class="app-surface-alt">
                   <q-input
                     ref="textDetalles_moneda"
                     v-model="TextDetalles_moneda"

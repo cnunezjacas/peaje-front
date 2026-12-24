@@ -32,7 +32,7 @@
       @request="onRequest"
       class="shadow-2 custom-horizontal-lines my-sticky-virtscroll-table"
       :virtual-scroll="!props.serverSide"
-      table-header-class="second-color text-white"
+      table-header-class="app-table-header"
       ref="tableRef"
       flat
       bordered
@@ -240,7 +240,7 @@ defineExpose({
 
   .q-table__top,
   thead tr:first-child th /* bg color is important for th; just specify one */
-    background-color: #04499c
+    background-color: var(--app-table-header-bg)
 
   thead tr th
     position: sticky

@@ -137,7 +137,7 @@
             <div class="col-12 col-md-6 col-lg-5">
               <p class="q-ml-md">{{ STRINGS.parameters.toUpperCase() }}</p>
 
-              <div class="row disabled" style="border: 2px solid #ccc">
+              <div class="row disabled" style="border: 2px solid var(--app-border-color)">
                 <div class="col-4">
                   <q-radio
                     v-model="TextmBase_moneda"

@@ -443,7 +443,7 @@ defineExpose({
 
 <style scoped>
 .border-box-radio {
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--app-border-color);
   border-radius: 4px;
   padding: 4px;
 }

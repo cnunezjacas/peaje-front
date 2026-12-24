@@ -135,7 +135,7 @@
           <div class="row">
             <div class="col-12 q-mt-md">
               <p>{{ STRINGS.terminalDetails }}:</p>
-              <div class="bg-grey-4">
+              <div class="app-surface-alt">
                 <q-input v-model="TextDetalles_terminal" class="q-pa-md" color="blue-8" autogrow />
               </div>
             </div>

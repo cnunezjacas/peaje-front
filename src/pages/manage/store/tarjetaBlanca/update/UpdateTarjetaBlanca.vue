@@ -57,7 +57,7 @@
           <div class="row">
             <div class="col-12 q-mt-md">
               <p>{{ STRINGS.description }}:</p>
-              <div class="bg-grey-4">
+              <div class="app-surface-alt">
                 <q-input
                   v-model="TextDescripcion_TB"
                   @keyup="checkStatusInputs"
@@ -441,7 +441,7 @@ defineExpose({
 
 <style scoped>
 .border-box-radio {
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--app-border-color);
   border-radius: 4px;
   padding: 4px;
 }

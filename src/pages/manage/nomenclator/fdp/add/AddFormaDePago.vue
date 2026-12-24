@@ -44,7 +44,7 @@
           <div class="row flex justify-between q-mt-md">
             <div class="col-12">
               <p>{{ STRINGS.details }}:</p>
-              <div class="bg-grey-4">
+              <div class="app-surface-alt">
                 <q-input
                   ref="textDetalles_fdp"
                   v-model="TextDetalles_fdp"

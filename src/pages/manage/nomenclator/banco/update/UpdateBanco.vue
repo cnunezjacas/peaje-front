@@ -35,7 +35,7 @@
 
             <div class="col-12 q-mt-md">
               <p>{{ STRINGS.details }}:</p>
-              <div class="bg-grey-4">
+              <div class="app-surface-alt">
                 <q-input v-model="TextDetalles_banco" class="q-pa-md" color="blue-8" autogrow />
               </div>
             </div>
