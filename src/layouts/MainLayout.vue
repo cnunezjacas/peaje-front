@@ -130,7 +130,7 @@
  * Integra el sistema de menús modulares con el sistema de autenticación JWT.
  */
 
-import { ref, onMounted } from 'vue';
+import { computed, ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { storeToRefs } from 'pinia';
 
@@ -195,7 +195,7 @@ const linksNavsConfig = [
   },
 ];
 
-const linksNavLeft = getMenuItems();
+const linksNavLeft = computed(() => getMenuItems(authStore.roles));
 
 /* =================================================== */
 /*  ===== FUNCIONES DE NAVEGACIÓN ===== */
@@ -278,6 +278,8 @@ function toggleLeftDrawer(): void {
  * - Verificar que el token sigue siendo válido
  */
 onMounted(() => {
+  // El guard carga el usuario al navegar; se conserva este respaldo.
+  if (authStore.user) return;
   AuthService.userInfo()
     .then((res) => {
       authStore.setUser(res);

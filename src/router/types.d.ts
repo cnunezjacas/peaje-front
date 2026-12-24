@@ -6,5 +6,6 @@ declare module 'vue-router' {
     requiresGuest?: boolean;
     breadcrumb?: string;
     icon?: string;
+    roles?: string[];
   }
 }

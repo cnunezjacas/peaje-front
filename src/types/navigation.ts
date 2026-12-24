@@ -7,5 +7,6 @@ export interface NavigationNode {
   icon?: string;
   view?: ModuleView;
   breadcrumb?: string;
+  roles?: string[];
   children?: NavigationNode[];
 }

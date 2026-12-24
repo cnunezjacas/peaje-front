@@ -2,6 +2,7 @@ export interface AuthUser {
   id: number;
   name: string;
   username: string;
+  roles?: string[];
 }
 
 export interface LoginResponse {

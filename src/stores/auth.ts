@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import type { AuthUser } from 'src/types/auth';
 import { tokenStorage } from 'src/utils/tokenStorage';
+import { hasAnyRole } from 'src/utils/permissions';
 
 interface AuthState {
   isAuthenticated: boolean;
@@ -16,6 +17,16 @@ export const useAuthStore = defineStore('auth', {
     access_token: null,
     refresh_token: null,
   }),
+
+  getters: {
+    roles: (state): string[] => state.user?.roles ?? [],
+    hasRole(): (role: string) => boolean {
+      return (role: string): boolean => this.roles.includes(role);
+    },
+    hasAnyRole(): (roles: readonly string[] | undefined) => boolean {
+      return (roles: readonly string[] | undefined): boolean => hasAnyRole(roles, this.roles);
+    },
+  },
 
   actions: {
     login(access_token: string, refresh_token: string) {

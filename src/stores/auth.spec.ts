@@ -40,6 +40,21 @@ describe('useAuthStore', () => {
     expect(store.isAuthenticated).toBe(false);
   });
 
+  it('expone roles y comprueba permisos', () => {
+    const store = useAuthStore();
+    expect(store.roles).toEqual([]);
+    expect(store.hasAnyRole(undefined)).toBe(true);
+    expect(store.hasRole('admin')).toBe(false);
+
+    store.setUser({ id: 1, name: 'Ana', username: 'ana', roles: ['operador', 'supervisor'] });
+
+    expect(store.roles).toEqual(['operador', 'supervisor']);
+    expect(store.hasRole('operador')).toBe(true);
+    expect(store.hasRole('admin')).toBe(false);
+    expect(store.hasAnyRole(['admin', 'supervisor'])).toBe(true);
+    expect(store.hasAnyRole(['admin'])).toBe(false);
+  });
+
   it('logout limpia estado y tokens', () => {
     const store = useAuthStore();
     store.login('access-3', 'refresh-3');

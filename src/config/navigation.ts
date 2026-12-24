@@ -3,6 +3,7 @@ import { STRINGS } from 'src/utils/strings';
 import { UtilsIcons } from 'src/utils/utilsIcons';
 import type { MenuItem } from 'src/types/menu';
 import type { NavigationNode } from 'src/types/navigation';
+import { hasAnyRole, type RoleList } from 'src/utils/permissions';
 
 /**
  * Configuración única de navegación.
@@ -235,6 +236,16 @@ export const NAVIGATION: NavigationNode[] = [
   },
 ];
 
+const filterMenuNodes = (nodes: NavigationNode[], roles: RoleList): NavigationNode[] =>
+  nodes.flatMap((node) => {
+    if (node.type === 'separator') return [node];
+    if (!hasAnyRole(node.roles, roles)) return [];
+    if (!node.children?.length) return [node];
+
+    const children = filterMenuNodes(node.children, roles);
+    return children.length ? [{ ...node, children }] : [];
+  });
+
 const buildMenuItems = (
   nodes: NavigationNode[],
   level = 1,
@@ -260,8 +271,9 @@ const buildMenuItems = (
     return item;
   });
 
-/** Menú jerárquico listo para el drawer y el dropdown de gestión. */
-export const getMenuItems = (): MenuItem[] => buildMenuItems(NAVIGATION);
+/** Menú jerárquico listo para el drawer y el dropdown de gestión, filtrado por rol. */
+export const getMenuItems = (roles?: RoleList): MenuItem[] =>
+  buildMenuItems(filterMenuNodes(NAVIGATION, roles));
 
 const createModuleRoute = (node: NavigationNode): RouteRecordRaw | null => {
   if (!node.id || !node.view) return null;
@@ -273,6 +285,7 @@ const createModuleRoute = (node: NavigationNode): RouteRecordRaw | null => {
       breadcrumb: node.breadcrumb ?? node.label ?? node.id,
       icon: node.icon ?? 'post_add',
       requiresAuth: true,
+      ...(node.roles?.length ? { roles: node.roles } : {}),
     },
   };
 
