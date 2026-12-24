@@ -25,6 +25,7 @@
 | Pre-Fase 9 C | ✅ Hecha | Tokens de tema CSS, iconos centralizados en `utilsIcons.ts` y menú lateral fluido |
 | Fase 9 | ✅ Hecha | Calidad: tests, CI, roles, TS estricto y limpieza |
 | Fase 10 | ✅ Hecha | Selección múltiple en tablas, borrado múltiple, editar/detalles solo con una fila y exportar todos los registros |
+| Fase 11 | ⏳ Pendiente | Mejorar el dropdown de usuario, mejorar diseño de la puesta en escena de como se divisa el nombre de usuario y su rol, el tamaño de la imagen del usuario, y mejorar ítems inferiores, añadir un item (Usuarios) para manejar los usuarios del sistema(solo permitido para Admin), dicho modulo debe manejar todos los usuarios, permitir agregar usuarios, activarlos, por ahora solo el rol de Admin, luego se agregaran otros(se debe permitir añadir roles) y decidir a que módulos tendrá acceso dicho rol. 
 
 Reglas acordadas:
 - En tablas, `align` usa solo literales `'left' | 'right' | 'center'`, nunca `STRINGS.TableAlign`.
